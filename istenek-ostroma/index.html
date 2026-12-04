@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Istenek Ostroma</title>
+<link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud" hidden>
+  <div id="top"></div>
+  <div id="toasts"></div>
+  <div id="paused" hidden>SZÜNET</div>
+  <div id="bottom">
+    <div id="panel"></div>
+    <div id="side">
+      <div id="tbar">
+        <button class="tk" id="tbBox" data-act="boxsel">Keret</button>
+        <button class="tk" data-act="army">Sereg</button>
+        <button class="tk" data-act="keep">Vár</button>
+        <button class="tk" id="tbX" data-act="desel">Mégse</button>
+      </div>
+      <div id="powers"></div>
+      <canvas id="mini" width="180" height="180"></canvas>
+    </div>
+  </div>
+  <div id="tip" hidden></div>
+</div>
+
+<div id="start" class="overlay">
+  <div class="box wide">
+    <h1>Istenek Ostroma</h1>
+    <p class="sub">Építs várat, lépj korokon át a bronztól a lőporig, és döntsd romba az ellenség citadelláját – az istenek segítségével.</p>
+    <h2>Válassz pantheont</h2>
+    <div id="panths"></div>
+    <h2>Nehézség</h2>
+    <div id="diffs"></div>
+    <div class="row">
+      <button id="go" class="big">Csata indítása</button>
+      <button class="ghost" data-help>Irányítás</button>
+    </div>
+  </div>
+</div>
+
+<div id="help" class="overlay" hidden>
+  <div class="box">
+    <h2>Irányítás</h2>
+    <ul>
+      <li><b>Bal klikk / húzás</b> – kijelölés. Dupla klikk: minden azonos típusú egység a képernyőn.</li>
+      <li><b>Jobb klikk</b> – mozgás, támadás, gyűjtés (munkással fára, kőre, aranyra, bogyóra, farmra). Épületnél: gyülekezőpont.</li>
+      <li><b>T, majd klikk</b> – támadó menet: az egységek mindent megtámadnak útközben, és <b>áttörik a falat</b>. Ostromhoz ezt használd.</li>
+      <li><b>WASD / nyilak</b> – kamera. <b>Görgő</b> – nagyítás. <b>Középső gomb húzva</b> – térkép mozgatása.</li>
+      <li><b>1–9, 0</b> – a panel gombjai. <b>H</b> – Citadella. <b>V</b> – tétlen munkás. <b>F</b> – teljes sereg.</li>
+      <li><b>X</b> – állj. <b>Delete</b> – épület lebontása. <b>Szóköz</b> – ugrás a legutóbbi támadáshoz. <b>P</b> – szünet. <b>+</b> – sebesség.</li>
+      <li><b>Telefonon</b> – koppintás: kijelölés, majd koppintás a célra: mozgás, támadás, gyűjtés. Egy ujjal húzva a térkép mozog, két ujjal nagyítasz.</li>
+      <li><b>Csapat kijelölése telefonon</b> – tartsd rajta az ujjad, majd húzd, vagy nyomd meg a <b>Keret</b> gombot. Dupla koppintás: minden azonos egység. <b>Sereg</b>: az összes katona.</li>
+    </ul>
+    <h2>Tippek</h2>
+    <ul>
+      <li>A falat <b>húzással</b> rakod. Hagyj rajta <b>kaput</b>, különben a sajátjaid sem jutnak ki.</li>
+      <li>Az íjászok és tornyok <b>a fal fölött is átlőnek</b> – állítsd őket a fal mögé.</li>
+      <li>A <b>faltörő kost</b> a nyilak alig sebzik: közelharcossal állítsd meg.</li>
+      <li>A <b>szentély</b> kegyet termel: ebből lesznek a mitikus lények és az isteni erők.</li>
+      <li>Minden korszaklépés új egységeket ad, és erősebbé teszi a tornyaidat.</li>
+    </ul>
+    <div class="row"><button class="big" data-help>Rendben</button></div>
+  </div>
+</div>
+
+<div id="end" class="overlay" hidden>
+  <div class="box">
+    <h1 id="endTitle"></h1>
+    <p id="endText" class="sub"></p>
+    <div class="row"><button id="again" class="big">Új játék</button></div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js?v=2"></script>
+</body>
+</html>

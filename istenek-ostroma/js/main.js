@@ -1,0 +1,423 @@
+// Istenek Ostroma – kezelőfelület, bevitel, hang, fő ciklus
+import { TS, MW, MH, RES, RES_NAME, RES_TILE_NAME, AGES, PANTH, POWERS, UNITS, BLDS, BUILD_MENU, DIFF } from './data.js';
+import { newGame, step, cmdMove, cmdAttack, cmdGather, cmdFarm, cmdStop, canPlace, place, demolish, train, cancelTrain, trainList, ageUp, castPower, afford } from './sim.js';
+import { render, buildTerrain, drawMinimap, buildMiniBase } from './render.js';
+
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), mini = $('mini'), miniBase = document.createElement('canvas');
+miniBase.width = miniBase.height = mini.width;
+let g = null, ui = null, prefs = { pantheon: 'greek', diff: 'normal', mute: false };
+try { Object.assign(prefs, JSON.parse(localStorage.getItem('istenek-ostroma-v1') || '{}')); } catch (e) { /* nincs mentés */ }
+const savePrefs = () => { try { localStorage.setItem('istenek-ostroma-v1', JSON.stringify(prefs)); } catch (e) { /* privát mód */ } };
+
+// ---------- hang ----------
+let ac = null; const sndLast = {};
+function tone(f, dur, type, vol, slide) {
+  const o = ac.createOscillator(), gn = ac.createGain(), t = ac.currentTime;
+  o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+  gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(gn).connect(ac.destination); o.start(t); o.stop(t + dur);
+}
+function noise(dur, vol, freq) {
+  const n = ac.sampleRate * dur | 0, buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), gn = ac.createGain(); s.buffer = buf; f.type = 'lowpass'; f.frequency.value = freq; gn.gain.value = vol;
+  s.connect(f).connect(gn).connect(ac.destination); s.start();
+}
+function sfx(k) {
+  if (prefs.mute || !ac) return;
+  const now = performance.now(); if (now - (sndLast[k] || 0) < 70) return; sndLast[k] = now;
+  switch (k) {
+    case 'hit': noise(0.07, 0.12, 2400); break;
+    case 'arrow': tone(900, 0.08, 'triangle', 0.04, 500); break;
+    case 'bullet': noise(0.12, 0.25, 3500); break;
+    case 'rock': tone(180, 0.2, 'sine', 0.1, 90); break;
+    case 'ball': noise(0.35, 0.4, 900); tone(90, 0.3, 'sine', 0.3, 40); break;
+    case 'sun': tone(1200, 0.12, 'sine', 0.05, 1800); break;
+    case 'death': noise(0.18, 0.1, 700); break;
+    case 'crash': noise(0.5, 0.3, 500); break;
+    case 'build': tone(220, 0.08, 'square', 0.05, 140); break;
+    case 'done': tone(520, 0.1, 'triangle', 0.08); setTimeout(() => ac && tone(780, 0.14, 'triangle', 0.08), 90); break;
+    case 'train': tone(440, 0.08, 'triangle', 0.06, 660); break;
+    case 'err': tone(140, 0.14, 'sawtooth', 0.06); break;
+    case 'click': tone(660, 0.03, 'square', 0.03); break;
+    case 'horn': tone(110, 1.3, 'sawtooth', 0.14, 104); tone(165, 1.3, 'sawtooth', 0.08, 160); break;
+    case 'age': [392, 494, 587, 784].forEach((f, i) => setTimeout(() => ac && tone(f, 0.35, 'triangle', 0.1), i * 130)); break;
+    case 'lightning': noise(0.7, 0.6, 5000); tone(60, 0.6, 'sine', 0.4, 30); break;
+    case 'freeze': tone(1800, 0.9, 'sine', 0.08, 300); noise(0.6, 0.12, 6000); break;
+    case 'bless': [523, 659, 784].forEach((f, i) => setTimeout(() => ac && tone(f, 0.6, 'sine', 0.09), i * 90)); break;
+    case 'quake': noise(1.3, 0.6, 220); tone(45, 1.2, 'sine', 0.5, 30); break;
+    case 'trap': noise(0.1, 0.25, 3000); break;
+  }
+}
+
+// ---------- kezdőképernyő ----------
+function buildStart() {
+  $('panths').innerHTML = Object.entries(PANTH).map(([k, p]) => `
+    <button class="card ${k === prefs.pantheon ? 'on' : ''}" data-p="${k}" style="--c1:${p.pal.stone};--c2:${p.pal.roof}">
+      <span class="crest"></span><b>${p.name}</b><em>${p.god} népe</em>
+      <span>Hős: ${UNITS[p.hero].name}</span><span>Lények: ${p.myth.map(m => UNITS[m].name).join(', ')}</span>
+      <span>Isteni erő: ${POWERS[p.power].name}</span><small>${p.bonus}</small></button>`).join('');
+  $('diffs').innerHTML = Object.entries(DIFF).map(([k, d]) => `<button class="pill ${k === prefs.diff ? 'on' : ''}" data-d="${k}">${d.name}</button>`).join('');
+}
+$('panths').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { prefs.pantheon = b.dataset.p; buildStart(); } });
+$('diffs').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { prefs.diff = b.dataset.d; buildStart(); } });
+$('go').addEventListener('click', () => { savePrefs(); startGame(); });
+$('again').addEventListener('click', () => { $('end').hidden = true; $('hud').hidden = true; g = null; $('start').hidden = false; });
+document.querySelectorAll('[data-help]').forEach(b => b.addEventListener('click', () => { $('help').hidden = !$('help').hidden; }));
+
+function startGame() {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; }
+  const seed = +new URLSearchParams(location.search).get('seed') || 0;
+  g = newGame({ pantheon: prefs.pantheon, diff: prefs.diff, seed });
+  buildTerrain(g);
+  ui = { sel: new Set(), mode: null, drag: null, mx: -1, my: -1, inside: false, cam: { x: 0, y: 0, z: 1 }, pings: [], paused: false, speed: 1, shake: 0, lastPanel: '', lastTop: '', keys: {}, lastClick: { t: 0, type: null }, wallLine: null, miniT: 0, hudT: 0, tp: new Map(), boxMode: false, lp: 0, hudA: 40, hudB: 190 };
+  $('hud').hidden = false; refreshHud();
+  ui.cam.z = Math.max(0.6, Math.min(1, vw() / 384, (vh() - ui.hudA - ui.hudB) / 288));
+  const k = g.byId.get(g.players[0].keep); centerOn(k.x, k.y);
+  $('start').hidden = true; $('hud').hidden = false; $('end').hidden = true;
+  toast(`${PANTH[g.players[0].pantheon].god} népe vagy. Az ellenfél: ${PANTH[g.players[1].pantheon].name} (${PANTH[g.players[1].pantheon].god}). Építkezz, mielőtt megjön az első ostrom!`, 7000);
+  window.__ist = { g, ui };
+}
+
+// ---------- kamera, koordináták ----------
+const vw = () => cv.clientWidth, vh = () => cv.clientHeight, ZMIN = 0.45;
+function clampCam() { const c = ui.cam, mx = MW * TS - vw() / c.z, my = MH * TS - vh() / c.z + (ui.hudB + 20) / c.z; c.x = Math.max(-40, Math.min(mx + 40, c.x)); c.y = Math.max(-(ui.hudA + 20) / c.z, Math.min(my, c.y)); }
+function centerOn(tx, ty) { ui.cam.x = tx * TS - vw() / ui.cam.z / 2; ui.cam.y = ty * TS - (ui.hudA + (vh() - ui.hudA - ui.hudB) / 2) / ui.cam.z; clampCam(); }
+const toW = (sx, sy) => [(sx / ui.cam.z + ui.cam.x) / TS, (sy / ui.cam.z + ui.cam.y) / TS];
+function resize() { const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr; cv._dpr = dpr; }
+window.addEventListener('resize', resize); resize();
+
+function pick(wx, wy) {
+  let best = null, bd = 0.6;
+  for (const u of g.units) { const d = Math.hypot(u.x - wx, u.y - 0.35 - wy); if (d < bd) { bd = d; best = u; } }
+  if (best) return best;
+  const tx = wx | 0, ty = wy | 0; if (tx < 0 || ty < 0 || tx >= MW || ty >= MH) return null;
+  const b = g.byId.get(g.occ[ty * MW + tx]); if (b && !(b.type === 'trap' && b.owner !== 0)) return b;
+  return null;
+}
+const selEnts = () => [...ui.sel].map(i => g.byId.get(i)).filter(Boolean);
+const ownUnits = () => selEnts().filter(e => e.kind === 'u' && e.owner === 0);
+
+// ---------- üzenetek ----------
+function toast(msg, ms) {
+  const t = $('toasts'); if (t.lastChild && t.lastChild.textContent === msg) return;
+  const d = document.createElement('div'); d.textContent = msg; t.appendChild(d);
+  while (t.children.length > 4) t.firstChild.remove();
+  setTimeout(() => d.remove(), ms || 3500);
+}
+function fail(msg) { if (msg) { toast(msg); sfx('err'); } return !msg; }
+
+// ---------- parancsok ----------
+function command(wx, wy, amove) {
+  const us = ownUnits();
+  if (!us.length) { for (const e of selEnts()) if (e.kind === 'b' && e.owner === 0 && BLDS[e.type].train) { e.rally = { x: wx, y: wy }; marker(wx, wy, '#fff'); } return; }
+  const ids = us.map(u => u.id), e = pick(wx, wy), tx = wx | 0, ty = wy | 0, inb = tx >= 0 && ty >= 0 && tx < MW && ty < MH;
+  if (amove) { cmdMove(g, ids, wx, wy, true); marker(wx, wy, '#ff9d5e'); }
+  else if (e && e.owner !== 0) { cmdAttack(g, ids, e.id); marker(e.x, e.y, '#ff5e4e'); }
+  else if (inb && g.resT[ty * MW + tx]) {
+    const vil = us.filter(u => u.type === 'villager').map(u => u.id), rest = us.filter(u => u.type !== 'villager').map(u => u.id);
+    cmdGather(g, vil, tx, ty); if (rest.length) cmdMove(g, rest, wx, wy, false); marker(tx + 0.5, ty + 0.5, '#ffe680');
+  } else if (e && e.type === 'farm') {
+    if (!cmdFarm(g, ids, e.id)) toast('Ezen a farmon már dolgozik valaki.'); marker(e.x, e.y, '#ffe680');
+  } else { cmdMove(g, ids, wx, wy, false); marker(wx, wy, '#7dff8a'); }
+  sfx('click');
+}
+const marker = (x, y, col) => g.fx.push({ k: 'marker', x, y, t: 0, life: 0.5, col });
+
+function lineTiles(x0, y0, x1, y1) {
+  const out = [], dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let err = dx - dy;
+  for (let n = 0; n < 80; n++) { out.push([x0, y0]); if (x0 === x1 && y0 === y1) break; const e2 = 2 * err; if (e2 > -dy) { err -= dy; x0 += sx; } if (e2 < dx) { err += dx; y0 += sy; } }
+  return out;
+}
+function ghostTiles() {
+  const d = BLDS[ui.mode.type], [wx, wy] = toW(ui.mx, ui.my);
+  const tx = Math.floor(wx - d.w / 2 + 0.5), ty = Math.floor(wy - d.h / 2 + 0.5);
+  const tiles = ui.drag && ui.drag.t === 'wall' ? lineTiles(ui.drag.tx, ui.drag.ty, tx, ty) : [[tx, ty]];
+  const p = g.players[0], res = { ...p.res };
+  return tiles.map(([x, y]) => {
+    let ok = canPlace(g, ui.mode.type, x, y, 0) && p.age >= d.age;
+    if (ok) for (const k in d.cost) { if (res[k] < d.cost[k]) ok = false; }
+    if (ok) for (const k in d.cost) res[k] -= d.cost[k];
+    return [x, y, ok];
+  });
+}
+function placeTiles(tiles, keep) {
+  let err = null, n = 0;
+  for (const [x, y] of tiles) { const r = place(g, 0, ui.mode.type, x, y); if (r) err = err || r; else n++; }
+  if (!n) fail(err); else if (!keep && !BLDS[ui.mode.type].wall && !BLDS[ui.mode.type].trap) setMode(null);
+}
+function setMode(m) { ui.mode = m; ui.drag = null; cv.style.cursor = m ? 'crosshair' : 'default'; ui.lastPanel = ''; }
+
+function doAct(act) {
+  const [a, arg] = act.split(':'), p = g.players[0];
+  sfx('click');
+  if (a === 'build') { const d = BLDS[arg]; if (p.age < d.age) return fail('Ehhez előbb korszakot kell lépned.'); setMode({ t: 'place', type: arg }); }
+  else if (a === 'train') { const b = selEnts().find(e => e.kind === 'b' && e.owner === 0); if (b) fail(train(g, b, arg)); }
+  else if (a === 'cancel') { const b = selEnts().find(e => e.kind === 'b' && e.owner === 0); if (b) cancelTrain(g, b, +arg); }
+  else if (a === 'age') fail(ageUp(g, 0));
+  else if (a === 'stop') cmdStop(g, ownUnits().map(u => u.id));
+  else if (a === 'amove') setMode({ t: 'amove' });
+  else if (a === 'demolish') { for (const e of selEnts()) if (e.owner === 0 && e.kind === 'b') demolish(g, e.id); ui.sel.clear(); }
+  else if (a === 'power') { const d = POWERS[arg]; if (p.age < d.age) return fail('Ez az erő csak a Lőpor korában érhető el.'); if (p.res.favor < d.cost) return fail('Nincs elég kegy – építs szentélyt!'); if ((p.pcd[arg] || 0) > g.time) return fail('Az isteni erő még töltődik.'); setMode({ t: 'power', key: arg }); }
+  else if (a === 'desel') { ui.sel.clear(); setMode(null); ui.boxMode = false; }
+  else if (a === 'boxsel') { ui.boxMode = !ui.boxMode; if (ui.boxMode) { setMode(null); toast('Húzd az ujjad a csapat köré.', 2200); } }
+  else if (a === 'idle') selectIdle();
+  else if (a === 'army') { ui.sel = new Set(g.units.filter(u => u.owner === 0 && u.type !== 'villager').map(u => u.id)); if (!ui.sel.size) toast('Még nincs katonád – képezz a kaszárnyában.'); }
+  else if (a === 'keep') { const k = g.byId.get(p.keep); if (k) { ui.sel = new Set([k.id]); centerOn(k.x, k.y); } }
+  else if (a === 'pause') ui.paused = !ui.paused;
+  else if (a === 'speed') ui.speed = ui.speed === 1 ? 2 : ui.speed === 2 ? 3 : 1;
+  else if (a === 'mute') { prefs.mute = !prefs.mute; savePrefs(); }
+  ui.lastPanel = '';
+}
+function selectIdle() {
+  const idle = g.units.filter(u => u.owner === 0 && u.type === 'villager' && u.order.t === 'idle'); if (!idle.length) return toast('Nincs tétlen munkás.');
+  ui.idleI = ((ui.idleI || 0) + 1) % idle.length; const u = idle[ui.idleI]; ui.sel = new Set([u.id]); centerOn(u.x, u.y);
+}
+
+// ---------- egér / érintés ----------
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => {
+  if (!g || g.over) return;
+  cv.setPointerCapture(e.pointerId); ui.mx = e.offsetX; ui.my = e.offsetY; ui.inside = true;
+  const [wx, wy] = toW(e.offsetX, e.offsetY);
+  if (e.pointerType === 'touch') { touchDown(e); return; }
+  if (e.button === 1) { ui.drag = { t: 'pan', x0: e.offsetX, y0: e.offsetY, cx: ui.cam.x, cy: ui.cam.y }; e.preventDefault(); return; }
+  if (e.button === 2) { if (ui.mode) setMode(null); else command(wx, wy, e.ctrlKey); return; }
+  if (ui.mode) {
+    if (ui.mode.t === 'place') { if (BLDS[ui.mode.type].wall) { const t = ghostTiles()[0]; ui.drag = { t: 'wall', tx: t[0], ty: t[1] }; } else placeTiles(ghostTiles(), e.shiftKey); }
+    else if (ui.mode.t === 'power') { if (fail(castPower(g, 0, ui.mode.key, wx, wy))) setMode(null); }
+    else if (ui.mode.t === 'amove') { command(wx, wy, true); setMode(null); }
+    return;
+  }
+  ui.drag = { t: 'box', x0: e.offsetX, y0: e.offsetY, shift: e.shiftKey };
+});
+cv.addEventListener('pointermove', e => {
+  if (!g) return;
+  if (e.pointerType === 'touch') { if (!ui.tp.has(e.pointerId)) return; ui.tp.set(e.pointerId, [e.offsetX, e.offsetY]); if (ui.drag && ui.drag.t === 'pinch') { pinchMove(); return; } }
+  ui.mx = e.offsetX; ui.my = e.offsetY; ui.inside = true;
+  const d = ui.drag; if (!d) return;
+  if (d.t === 'pan' || d.t === 'touch') {
+    if (Math.hypot(e.offsetX - d.x0, e.offsetY - d.y0) > 8) d.moved = true;
+    if (d.t === 'pan' || d.moved) { ui.cam.x = d.cx - (e.offsetX - d.x0) / ui.cam.z; ui.cam.y = d.cy - (e.offsetY - d.y0) / ui.cam.z; clampCam(); }
+  }
+});
+cv.addEventListener('pointerleave', () => { if (ui) ui.inside = false; });
+cv.addEventListener('pointerup', e => {
+  if (!g) return;
+  if (e.pointerType === 'touch') {
+    clearTimeout(ui.lp); ui.tp.delete(e.pointerId);
+    if (ui.drag && ui.drag.t === 'pinch') { const r = [...ui.tp.values()][0]; ui.drag = r ? { t: 'touch', x0: r[0], y0: r[1], cx: ui.cam.x, cy: ui.cam.y, moved: true } : null; return; }
+  }
+  if (!ui.drag) return; const d = ui.drag; ui.drag = null;
+  const [wx, wy] = toW(e.offsetX, e.offsetY);
+  if (d.t === 'wall') { ui.drag = d; const tiles = ghostTiles(); ui.drag = null; placeTiles(tiles, true); }
+  else if (d.t === 'touch' && !d.moved) tap(wx, wy);
+  else if (d.t === 'box') {
+    if (Math.hypot(e.offsetX - d.x0, e.offsetY - d.y0) < (d.touch ? 12 : 6)) { if (d.touch) tap(wx, wy); else clickSelect(wx, wy, d.shift); }
+    else {
+      const [ax, ay] = toW(Math.min(d.x0, e.offsetX), Math.min(d.y0, e.offsetY)), [bx, by] = toW(Math.max(d.x0, e.offsetX), Math.max(d.y0, e.offsetY));
+      const us = g.units.filter(u => u.owner === 0 && u.x >= ax && u.x <= bx && u.y - 0.3 >= ay && u.y - 0.3 <= by);
+      if (us.length) { if (!d.shift) ui.sel.clear(); us.forEach(u => ui.sel.add(u.id)); if (d.touch) ui.boxMode = false; }
+    }
+    ui.lastPanel = '';
+  }
+});
+cv.addEventListener('pointercancel', e => { if (!ui) return; clearTimeout(ui.lp); ui.tp.delete(e.pointerId); ui.drag = null; });
+// érintés: egy ujj húzva = térkép, két ujj = nagyítás, hosszan nyomva húzás = keretes kijelölés
+function touchDown(e) {
+  ui.tp.set(e.pointerId, [e.offsetX, e.offsetY]); clearTimeout(ui.lp);
+  if (ui.tp.size >= 2) {
+    const [a, b] = [...ui.tp.values()], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, [wx, wy] = toW(mx, my);
+    ui.drag = { t: 'pinch', d0: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), z0: ui.cam.z, wx, wy }; return;
+  }
+  if (ui.mode && ui.mode.t === 'place' && BLDS[ui.mode.type].wall) { const t = ghostTiles()[0]; ui.drag = { t: 'wall', tx: t[0], ty: t[1] }; return; }
+  if (ui.boxMode && !ui.mode) { ui.drag = { t: 'box', x0: e.offsetX, y0: e.offsetY, touch: true }; return; }
+  const d = ui.drag = { t: 'touch', x0: e.offsetX, y0: e.offsetY, cx: ui.cam.x, cy: ui.cam.y, moved: false };
+  if (!ui.mode) ui.lp = setTimeout(() => { if (ui && ui.drag === d && !d.moved) { ui.drag = { t: 'box', x0: d.x0, y0: d.y0, touch: true }; if (navigator.vibrate) navigator.vibrate(15); } }, 420);
+}
+function pinchMove() {
+  const [a, b] = [...ui.tp.values()]; if (!b) return;
+  const d = ui.drag, c = ui.cam, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+  c.z = Math.max(ZMIN, Math.min(1.8, d.z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / d.d0));
+  c.x = d.wx * TS - mx / c.z; c.y = d.wy * TS - my / c.z; clampCam();
+}
+function clickSelect(wx, wy, shift) {
+  const e = pick(wx, wy), now = performance.now();
+  if (!e) { if (!shift) ui.sel.clear(); return; }
+  if (e.kind === 'u' && e.owner === 0 && now - ui.lastClick.t < 350 && ui.lastClick.type === e.type) {
+    const [ax, ay] = toW(0, 0), [bx, by] = toW(vw(), vh());
+    ui.sel = new Set(g.units.filter(u => u.owner === 0 && u.type === e.type && u.x >= ax && u.x <= bx && u.y >= ay && u.y <= by).map(u => u.id));
+  } else if (shift && e.owner === 0 && e.kind === 'u') { if (ui.sel.has(e.id)) ui.sel.delete(e.id); else ui.sel.add(e.id); }
+  else ui.sel = new Set([e.id]);
+  ui.lastClick = { t: now, type: e.type }; sfx('click');
+}
+function tap(wx, wy) {
+  if (ui.mode) {
+    if (ui.mode.t === 'place') placeTiles(ghostTiles(), true);
+    else if (ui.mode.t === 'power') { if (fail(castPower(g, 0, ui.mode.key, wx, wy))) setMode(null); }
+    else { command(wx, wy, true); setMode(null); }
+    return;
+  }
+  const e = pick(wx, wy);
+  if (e && e.owner === 0 && !(e.type === 'farm' && ownUnits().some(u => u.type === 'villager'))) { clickSelect(wx, wy, false); ui.lastPanel = ''; }
+  else if (ownUnits().length || selEnts().some(s => s.kind === 'b' && s.owner === 0)) command(wx, wy, false);
+  else { ui.sel = new Set(e ? [e.id] : []); ui.lastPanel = ''; }
+}
+cv.addEventListener('wheel', e => {
+  if (!g) return; e.preventDefault();
+  const [wx, wy] = toW(e.offsetX, e.offsetY), c = ui.cam;
+  c.z = Math.max(ZMIN, Math.min(1.8, c.z * (e.deltaY < 0 ? 1.1 : 0.9)));
+  c.x = wx * TS - e.offsetX / c.z; c.y = wy * TS - e.offsetY / c.z; clampCam();
+}, { passive: false });
+function miniGo(e) { const r = mini.getBoundingClientRect(); centerOn((e.clientX - r.left) / r.width * MW, (e.clientY - r.top) / r.height * MH); }
+mini.addEventListener('pointerdown', e => { if (!g) return; mini.setPointerCapture(e.pointerId); mini._d = true; miniGo(e); });
+mini.addEventListener('pointermove', e => { if (mini._d) miniGo(e); });
+mini.addEventListener('pointerup', () => { mini._d = false; });
+
+// ---------- billentyűk ----------
+window.addEventListener('keydown', e => {
+  if (!g) return; const k = e.key.toLowerCase(); ui.keys[k] = true;
+  if (k === 'escape') { if (!$('help').hidden) $('help').hidden = true; else if (ui.mode) setMode(null); else { ui.sel.clear(); ui.lastPanel = ''; } }
+  else if (k === 'p') doAct('pause');
+  else if (k === 'h') doAct('keep');
+  else if (k === '.' || k === 'v') doAct('idle');
+  else if (k === 'f') doAct('army');
+  else if (k === 't' && ownUnits().length) doAct('amove');
+  else if (k === 'x') doAct('stop');
+  else if (k === 'delete') doAct('demolish');
+  else if (k === ' ') { if (g.lastAlert) centerOn(g.lastAlert[0], g.lastAlert[1]); e.preventDefault(); }
+  else if (k === '+' || k === '=') doAct('speed');
+  else if (/^[0-9]$/.test(k)) { const b = $('panel').querySelector(`[data-key="${k}"]`); if (b && !b.classList.contains('dis')) doAct(b.dataset.act); else if (b) sfx('err'); }
+  if (k.startsWith('arrow')) e.preventDefault();
+});
+window.addEventListener('keyup', e => { if (ui) ui.keys[e.key.toLowerCase()] = false; });
+window.addEventListener('blur', () => { if (ui) ui.keys = {}; });
+
+// ---------- HUD ----------
+const costHTML = c => c ? Object.keys(c).map(k => `<i class="r ${k}"></i>${c[k]}`).join(' ') : '';
+const costTip = c => c ? Object.keys(c).map(k => `${c[k]} ${RES_NAME[k].toLowerCase()}`).join(', ') : '';
+function btn(act, label, cost, tip, dis, key, extra) {
+  return `<button class="btn ${dis ? 'dis' : ''} ${extra || ''}" data-act="${act}" ${key != null ? `data-key="${key}"` : ''} data-tip="${tip.replace(/"/g, '&quot;')}">${key != null ? `<kbd>${key}</kbd>` : ''}<b>${label}</b><span>${cost || ''}</span></button>`;
+}
+function buildButtons() {
+  const p = g.players[0];
+  return BUILD_MENU.map((t, i) => {
+    const d = BLDS[t], locked = p.age < d.age;
+    return btn('build:' + t, d.name, locked ? AGES[d.age].name : costHTML(d.cost), `${d.name} – ${d.desc} Ár: ${costTip(d.cost)}.`, locked || !afford(p, d.cost), (i + 1) % 10 > 0 && i < 9 ? i + 1 : i === 9 ? 0 : null, ui.mode && ui.mode.type === t ? 'on' : '');
+  }).join('');
+}
+function panelHTML() {
+  const p = g.players[0], es = selEnts();
+  if (ui.mode && ui.mode.t === 'power') return `<div class="info"><h3>${POWERS[ui.mode.key].name}</h3><p>Jelöld ki a célpontot a térképen.</p></div><div class="grid">${btn('desel', 'Mégse', '', 'Visszalépés', false, null)}</div>`;
+  if (ui.mode && ui.mode.t === 'amove') return `<div class="info"><h3>Támadó menet</h3><p>Kattints a célra: az egységek útközben mindenkit megtámadnak, és a falat is áttörik.</p></div><div class="grid">${btn('desel', 'Mégse', '', 'Visszalépés', false, null)}</div>`;
+  if (!es.length) return `<div class="info"><h3>Építés</h3><p>Válassz épületet, majd kattints a térképre. A fal húzással rakható.</p></div><div class="grid">${buildButtons()}</div>`;
+  const e = es[0];
+  if (e.owner !== 0) { const d = e.kind === 'u' ? UNITS[e.type] : BLDS[e.type]; return `<div class="info"><h3 class="foe">${d.name} <small>(ellenség)</small></h3><p>Életerő: ${Math.ceil(e.hp)} / ${e.maxHp}</p><p>${d.desc}</p></div><div class="grid">${btn('desel', 'Kijelölés törlése', '', 'Esc', false, null)}</div>`; }
+  if (e.kind === 'b') {
+    const d = BLDS[e.type]; let h = `<div class="info"><h3>${d.name}</h3><p>Életerő: ${Math.ceil(e.hp)} / ${e.maxHp}${e.built ? '' : ` · épül: ${Math.round(e.prog * 100)}%`}</p><p>${d.desc}</p>`;
+    if (e.queue.length) h += `<div class="queue">${e.queue.map((q, i) => `<button class="q" data-act="cancel:${i}" data-tip="Kattints a visszavonáshoz (az ár visszajár).">${UNITS[q].name}${i === 0 ? ` ${Math.round(e.qt / UNITS[q].time * 100)}%` : ''}</button>`).join('')}</div>`;
+    h += '</div><div class="grid">'; let key = 1;
+    if (e.built) for (const t of trainList(g, e)) { const u = UNITS[t], locked = p.age < u.age; h += btn('train:' + t, u.name, locked ? AGES[u.age].name : costHTML(u.cost), `${u.name} – ${u.desc} Életerő ${u.hp}, sebzés ${u.atk}${u.rng ? ', lőtáv ' + u.rng : ''}. Ár: ${costTip(u.cost)}.`, locked || !afford(p, u.cost), key++); }
+    if (e.type === 'keep') {
+      if (p.aging) h += btn('none', 'Korszaklépés…', `${Math.round(p.aging.t / p.aging.time * 100)}%`, 'Folyamatban.', true, null);
+      else if (p.age < 3) { const a = AGES[p.age + 1]; h += btn('age', '→ ' + a.name, costHTML(a.cost), `Lépj a következő korba: új egységek, épületek, erősebb tornyok. Ár: ${costTip(a.cost)}.`, !afford(p, a.cost), key++, 'gold'); }
+    } else h += btn('demolish', 'Lebontás', '', 'Az épület lebontása (Delete).', false, null);
+    return h + '</div>';
+  }
+  const us = es.filter(x => x.kind === 'u'), types = {}; for (const u of us) types[u.type] = (types[u.type] || 0) + 1;
+  const tk = Object.keys(types), d = UNITS[e.type];
+  let h = '<div class="info">';
+  if (us.length === 1) h += `<h3>${d.name}</h3><p>Életerő: ${Math.ceil(e.hp)} / ${e.maxHp} · Sebzés: ${d.atk}${d.rng ? ' · Lőtáv: ' + d.rng : ''}</p><p>${d.desc}</p>`;
+  else h += `<h3>${us.length} egység</h3><p>${tk.map(t => `${types[t]}× ${UNITS[t].name}`).join(', ')}</p>`;
+  h += '</div><div class="grid">';
+  if (tk.length === 1 && tk[0] === 'villager') return h + buildButtons() + '</div>';
+  return h + btn('amove', 'Támadó menet', 'T', 'Menet közben mindent megtámadnak, a falat is áttörik. Várostromhoz ezt használd!', false, 1, ui.mode && ui.mode.t === 'amove' ? 'on' : '') + btn('stop', 'Állj', 'X', 'Megállítja az egységeket.', false, 2) + btn('desel', 'Kijelölés törlése', 'Esc', '', false, null) + '</div>';
+}
+function powersHTML() {
+  const p = g.players[0];
+  return [PANTH[p.pantheon].power, 'quake'].map(k => {
+    const d = POWERS[k], cd = Math.max(0, (p.pcd[k] || 0) - g.time), locked = p.age < d.age;
+    return `<button class="pw ${locked || cd > 0 || p.res.favor < d.cost ? 'dis' : ''} ${ui.mode && ui.mode.key === k ? 'on' : ''}" data-act="power:${k}" data-tip="${d.name} – ${d.desc} Ár: ${d.cost} kegy.">
+      <b>${d.name}</b><span>${locked ? AGES[d.age].name : cd > 0 ? Math.ceil(cd) + ' mp' : `<i class="r favor"></i>${d.cost}`}</span></button>`;
+  }).join('');
+}
+const mmss = s => `${s / 60 | 0}:${String(s % 60 | 0).padStart(2, '0')}`;
+function topHTML() {
+  const p = g.players[0], idle = g.units.filter(u => u.owner === 0 && u.type === 'villager' && u.order.t === 'idle').length;
+  const wl = Math.max(0, g.ai.nextWave - g.time);
+  return RES.map(k => `<span class="res" data-tip="${RES_NAME[k]}"><i class="r ${k}"></i>${Math.floor(p.res[k])}</span>`).join('') +
+    `<span class="res ${p.pop >= p.cap ? 'warn' : ''}" data-tip="Népesség / férőhely">Nép: ${p.pop}/${p.cap}</span>` +
+    `<span class="age">${AGES[p.age].name}</span>` +
+    `<span class="wave ${wl < 30 ? 'warn' : ''}" data-tip="Ennyi idő múlva indul a következő ostrom."><span class="lg">Következő ostrom: </span><span class="sm">Ostrom: </span>${mmss(wl)}</span><span class="sp"></span>` +
+    (idle ? `<button class="tb warn" data-act="idle" data-tip="Tétlen munkás kijelölése (V)">Tétlen: ${idle}</button>` : '') +
+    `<span class="clock">${mmss(g.time)}</span>` +
+    `<button class="tb" data-act="speed" data-tip="Játéksebesség (+)">${ui.speed}×</button>` +
+    `<button class="tb" data-act="pause" data-tip="Szünet (P)">${ui.paused ? '▶' : 'Ⅱ'}</button>` +
+    `<button class="tb ${prefs.mute ? 'off' : ''}" data-act="mute" data-tip="Hang be/ki">♪</button>` +
+    `<button class="tb" data-act="helpx" data-tip="Irányítás és tippek">?</button>`;
+}
+function refreshHud() {
+  const ph = panelHTML(); if (ph !== ui.lastPanel) { ui.lastPanel = ph; $('panel').innerHTML = ph; }
+  const th = topHTML() + powersHTML(); if (th !== ui.lastTop) { ui.lastTop = th; $('top').innerHTML = topHTML(); $('powers').innerHTML = powersHTML(); }
+  $('paused').hidden = !ui.paused;
+  $('tbBox').classList.toggle('on', ui.boxMode); $('tbX').classList.toggle('dis', !ui.mode && !ui.sel.size && !ui.boxMode);
+  ui.hudB = $('bottom').offsetHeight; ui.hudA = $('top').offsetHeight;
+}
+$('hud').addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-act]'); if (!b || !g) return; e.preventDefault(); e.stopPropagation();
+  if (b.dataset.act === 'helpx') { $('help').hidden = false; return; }
+  if (b.id === 'tbX' && b.classList.contains('dis')) return;
+  if (b.classList.contains('dis') && !b.dataset.act.startsWith('power') && !b.dataset.act.startsWith('build')) { sfx('err'); const m = b.dataset.act.startsWith('train') ? 'Nincs elég nyersanyag, vagy korszakot kell lépned.' : null; if (m) toast(m); return; }
+  doAct(b.dataset.act);
+});
+$('hud').addEventListener('pointerup', e => { if (e.pointerType === 'touch') { clearTimeout(ui && ui.tipT); if (ui) ui.tipT = setTimeout(() => { $('tip').hidden = true; }, 2200); } });
+if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
+window.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') document.body.classList.add('touch'); }, true);
+$('hud').addEventListener('pointerover', e => {
+  const b = e.target.closest('[data-tip]'), tip = $('tip'); if (!b || !b.dataset.tip) { tip.hidden = true; return; }
+  tip.textContent = b.dataset.tip; tip.hidden = false;
+  const r = b.getBoundingClientRect(), below = r.top < 120; tip.style.left = Math.max(8, Math.min(window.innerWidth - 300, r.left)) + 'px';
+  tip.style.top = below ? r.bottom + 8 + 'px' : ''; tip.style.bottom = below ? '' : window.innerHeight - r.top + 8 + 'px';
+});
+$('hud').addEventListener('pointerout', e => { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('[data-tip]')) $('tip').hidden = true; });
+
+// ---------- fő ciklus ----------
+const DT = 1 / 30; let last = performance.now(), acc = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const el = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!g) return;
+  // kamera
+  const c = ui.cam, sp = 900 * el / c.z, K = ui.keys; let dx = 0, dy = 0;
+  if (K.arrowleft || K.a) dx--; if (K.arrowright || K.d) dx++; if (K.arrowup || K.w) dy--; if (K.arrowdown || K.s) dy++;
+  if (ui.inside && !ui.drag && document.fullscreenElement) { if (ui.mx < 10) dx--; if (ui.mx > vw() - 10) dx++; if (ui.my < 10) dy--; if (ui.my > vh() - 10) dy++; }
+  if (dx || dy) { c.x += dx * sp; c.y += dy * sp; clampCam(); }
+  if (!ui.paused && !g.over && $('help').hidden) { acc += el * ui.speed; let n = 0; while (acc >= DT && n < 10) { step(g, DT); acc -= DT; n++; } if (n === 10) acc = 0; }
+  // események
+  const [ax, ay] = toW(0, 0), [bx, by] = toW(vw(), vh());
+  for (const ev of g.events) {
+    const vis = ev.big || ev.x == null || (ev.x >= ax && ev.x <= bx && ev.y >= ay && ev.y <= by);
+    if (ev.msg) toast(ev.msg, ev.big ? 5000 : 3500);
+    if (ev.alert) { ui.pings.push({ x: ev.alert[0], y: ev.alert[1], t: g.time }); sfx('horn'); }
+    if (ev.s && vis) { sfx(ev.s); if (ev.s === 'lightning' || ev.s === 'quake') ui.shake = 0.6; else if (ev.s === 'crash' || ev.s === 'ball') ui.shake = Math.max(ui.shake, 0.2); }
+  }
+  g.events.length = 0;
+  if (ui.shake > 0) ui.shake -= el;
+  for (const id of [...ui.sel]) if (!g.byId.has(id)) { ui.sel.delete(id); ui.lastPanel = ''; }
+  if (cv.width !== (cv.clientWidth * cv._dpr | 0)) resize();
+  const v = { ctx, cam: c, w: vw(), h: vh(), dpr: cv._dpr, sel: ui.sel, alpha: ui.paused ? 1 : acc / DT, time: now / 1000, shake: ui.shake, place: null, power: null, box: null };
+  if (ui.mode && ui.mode.t === 'place' && ui.inside) v.place = { type: ui.mode.type, tiles: ghostTiles() };
+  if (ui.mode && ui.mode.t === 'power' && ui.inside) { const [wx, wy] = toW(ui.mx, ui.my); v.power = { key: ui.mode.key, x: wx, y: wy }; }
+  if (ui.drag && ui.drag.t === 'box') v.box = { x0: ui.drag.x0, y0: ui.drag.y0, x1: ui.mx, y1: ui.my };
+  render(g, v);
+  ui.hudT -= el; if (ui.hudT <= 0) { ui.hudT = 0.2; refreshHud(); }
+  ui.miniT -= el; if (ui.miniT <= 0) { ui.miniT = 0.25; if (g.resDirty) { g.resDirty = false; buildMiniBase(g, miniBase); } ui.pings = ui.pings.filter(p => g.time - p.t < 3); drawMinimap(g, mini, c, vw() / c.z, vh() / c.z, miniBase, ui.pings, g.time); }
+  if (g.over && $('end').hidden) {
+    const win = g.over.winner === 0; $('end').hidden = false;
+    $('endTitle').textContent = win ? 'Győzelem!' : 'Vereség'; $('endTitle').className = win ? 'win' : 'lose';
+    $('endText').textContent = win ? `Az ellenség citadellája elesett. ${PANTH[g.players[0].pantheon].god} büszke rád! Játékidő: ${mmss(g.over.time)}.` : `A citadellád romokban hever. Kitartottál ${mmss(g.over.time)} percig – próbáld újra erősebb falakkal!`;
+    if (win) sfx('age'); else sfx('quake');
+  }
+}
+buildStart();
+requestAnimationFrame(frame);
