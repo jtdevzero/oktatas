@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07121d">
 <title>Budapesti közlekedési figyelő</title>
 <meta name="description" content="Budapesti közlekedési és városi adatok ellenőrzött forrásokból, forrással, adatidővel és az utolsó ellenőrzés idejével.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
@@ -10,62 +11,75 @@
 </head>
 <body>
 <a class="skip" href="#tartalom">Ugrás a tartalomra</a>
-<header class="top">
+<header class="topbar">
   <div class="wrap">
-    <h1>Budapesti közlekedési figyelő</h1>
-    <p class="lede">Ellenőrzött forrásokból, kb. 10 percenként frissítve. A frissítés nem garantált és késhet; az adathiány nem jelenti, hogy nincs baleset, késés vagy korlátozás.</p>
-    <p class="agent-state"><span id="agent-state" aria-live="polite">Adatok betöltése…</span> <span id="agent-time"></span></p>
+    <div class="brand" aria-hidden="true">◈ BUDAPESTI <span>FIGYELŐ</span></div>
+    <nav class="nav" aria-label="Szekciók">
+      <a href="#attekintes">Áttekintés</a><a href="#idojaras">Időjárás</a><a href="#hungaria">Hungária krt.</a><a href="#kamerak">Kamerák</a>
+      <a href="#lezarasok">Lezárások</a><a href="#vasut">Vasút</a><a href="#legi">Légi</a><a href="#atrepules">Átrepülés</a>
+      <a href="#hajozas">Hajózás</a><a href="#hirek">Hírek</a><a href="#vasarok">Vásárok</a><a href="#allapot">Állapot</a>
+    </nav>
+    <div class="agent-pill"><span id="agent-state" aria-live="polite"><span class="badge b-na">Adatok betöltése…</span></span> <span id="agent-time"></span></div>
   </div>
-  <nav aria-label="Szekciók"><div class="wrap navrow">
-    <a href="#attekintes">Áttekintés</a><a href="#idojaras">Időjárás</a><a href="#hungaria">Hungária krt.</a><a href="#kamerak">Kamerák</a>
-    <a href="#lezarasok">Lezárások</a><a href="#vasut">Vasút</a><a href="#legi">Légi</a><a href="#atrepules">Átrepülés</a>
-    <a href="#hajozas">Hajózás</a><a href="#hirek">Hírek</a><a href="#vasarok">Vásárok</a><a href="#allapot">Állapot</a>
-  </div></nav>
 </header>
 <main id="tartalom" tabindex="-1"><div class="wrap">
   <div id="load-error" role="alert" hidden></div>
 
-  <section id="attekintes" aria-labelledby="h-att"><h2 id="h-att">Áttekintés</h2><div id="tiles" class="tiles"></div></section>
+  <section class="hero" id="attekintes" aria-labelledby="h-att">
+    <h1 id="h-att">Budapesti közlekedési figyelő</h1>
+    <p class="lead">Ellenőrzött forrásokból, kb. 10 percenként frissítve. A kártyák külön jelzik, mi <strong>aktuális</strong>, mi <strong>előrejelzés</strong>, mi <strong>tervezett</strong> és mi <strong>korábbi pillanatkép</strong>. A frissítés nem garantált és késhet; az adathiány nem jelenti, hogy nincs baleset, késés vagy korlátozás.</p>
+    <div id="tiles" class="overview"></div></section>
 
-  <section id="idojaras" aria-labelledby="h-ido"><h2 id="h-ido">Időjárás <span data-badge="weather"></span></h2>
-    <div data-meta="weather" class="meta"></div><div id="weather"></div></section>
+  <section class="block" id="idojaras" aria-labelledby="h-ido">
+    <div class="section-head"><div><div class="kicker">Időjárás · Budapest</div><h2 id="h-ido">Időjárás</h2></div><span class="badges"><span data-badge="weather"></span></span></div>
+    <article class="card"><div id="weather"></div><div data-meta="weather" class="meta"></div></article></section>
 
-  <section id="hungaria" aria-labelledby="h-hun"><h2 id="h-hun">Hungária körút <span data-badge="hungaria"></span></h2>
-    <div data-meta="hungaria" class="meta"></div><div id="hungaria-body"></div></section>
+  <section class="block" id="hungaria" aria-labelledby="h-hun">
+    <div class="section-head"><div><div class="kicker">Közúti forgalom</div><h2 id="h-hun">Hungária körút</h2></div><span class="badges"><span data-badge="hungaria"></span></span></div>
+    <article class="card"><div id="hungaria-body"></div><div data-meta="hungaria" class="meta"></div></article></section>
 
-  <section id="kamerak" aria-labelledby="h-kam"><h2 id="h-kam">Kamerák <span data-badge="cameras"></span></h2>
-    <div data-meta="cameras" class="meta"></div><div id="cameras-body"></div></section>
+  <section class="block" id="kamerak" aria-labelledby="h-kam">
+    <div class="section-head"><div><div class="kicker">Közúti forgalom</div><h2 id="h-kam">Kamerák</h2></div><span class="badges"><span data-badge="cameras"></span></span></div>
+    <article class="card"><div id="cameras-body"></div><div data-meta="cameras" class="meta"></div></article></section>
 
-  <section id="lezarasok" aria-labelledby="h-lez"><h2 id="h-lez">Rendezvények miatti lezárások és BKK-változások <span data-badge="closures"></span></h2>
-    <div data-meta="closures" class="meta"></div><div id="closures-body"></div></section>
+  <section class="block" id="lezarasok" aria-labelledby="h-lez">
+    <div class="section-head"><div><div class="kicker">Rendezvények · közösségi közlekedés</div><h2 id="h-lez">Rendezvények miatti lezárások és BKK-változások</h2></div><span class="badges"><span data-badge="closures"></span></span></div>
+    <article class="card"><div id="closures-body"></div><div data-meta="closures" class="meta"></div></article></section>
 
-  <section id="vasut" aria-labelledby="h-vas"><h2 id="h-vas">Vasút (MÁV, GYSEV) <span class="badge b-na">Nem érhető el</span></h2><div id="rail-body"></div></section>
+  <section class="block" id="vasut" aria-labelledby="h-vas">
+    <div class="section-head"><div><div class="kicker">Vasút</div><h2 id="h-vas">Vasút (MÁV, GYSEV)</h2></div><span class="badges"><span class="badge b-na">Nem érhető el</span></span></div>
+    <article class="card"><div id="rail-body"></div></article></section>
 
-  <section id="legi" aria-labelledby="h-leg"><h2 id="h-leg">Légi késések – Wizz Air és Ryanair <span data-badge="flights"></span></h2>
-    <div data-meta="flights" class="meta"></div><div id="flights-body"></div></section>
+  <section class="block" id="legi" aria-labelledby="h-leg">
+    <div class="section-head"><div><div class="kicker">Légi közlekedés</div><h2 id="h-leg">Légi késések – Wizz Air és Ryanair</h2></div><span class="badges"><span data-badge="flights"></span></span></div>
+    <article class="card"><div id="flights-body"></div><div data-meta="flights" class="meta"></div></article></section>
 
-  <section id="atrepules" aria-labelledby="h-atr"><h2 id="h-atr">Átrepülés a Hungária körút felett <span data-badge="overflights"></span></h2>
-    <div data-meta="overflights" class="meta"></div><div id="overflights-body"></div></section>
+  <section class="block" id="atrepules" aria-labelledby="h-atr">
+    <div class="section-head"><div><div class="kicker">Légi közlekedés · ADS-B</div><h2 id="h-atr">Átrepülés a Hungária körút felett</h2></div><span class="badges"><span data-badge="overflights"></span></span></div>
+    <article class="card"><div id="overflights-body"></div><div data-meta="overflights" class="meta"></div></article></section>
 
-  <section id="hajozas" aria-labelledby="h-haj"><h2 id="h-haj">Hajózás a Dunán <span data-badge="danube"></span></h2>
-    <div data-meta="danube" class="meta"></div><div id="danube-body"></div></section>
+  <section class="block" id="hajozas" aria-labelledby="h-haj">
+    <div class="section-head"><div><div class="kicker">Hajózás · Duna</div><h2 id="h-haj">Hajózás a Dunán</h2></div><span class="badges"><span data-badge="danube"></span></span></div>
+    <article class="card"><div id="danube-body"></div><div data-meta="danube" class="meta"></div></article></section>
 
-  <section id="hirek" aria-labelledby="h-hir"><h2 id="h-hir">Hírek <span data-badge="news"></span></h2>
-    <div id="featured"></div><div data-meta="news" class="meta"></div><div id="news-body"></div></section>
+  <section class="block" id="hirek" aria-labelledby="h-hir">
+    <div class="section-head"><div><div class="kicker">Hírek</div><h2 id="h-hir">Hírek</h2></div><span class="badges"><span data-badge="news"></span></span></div>
+    <article class="card"><div id="featured"></div><div id="news-body"></div><div data-meta="news" class="meta"></div></article></section>
 
-  <section id="vasarok" aria-labelledby="h-vsr"><h2 id="h-vsr">Karácsonyi vásárok</h2>
-    <div id="markets-meta" class="meta"></div>
-    <div class="split"><div id="map" class="map" role="region" aria-label="Térkép a karácsonyi vásárok helyével; a lista ugyanazt az információt tartalmazza"></div><div id="markets-list"></div></div></section>
+  <section class="block" id="vasarok" aria-labelledby="h-vsr">
+    <div class="section-head"><div><div class="kicker">Advent</div><h2 id="h-vsr">Karácsonyi vásárok</h2></div><span class="badges"></span></div>
+    <article class="card"><div class="split"><div id="map" class="map" role="region" aria-label="Térkép a karácsonyi vásárok helyével; a lista ugyanazt az információt tartalmazza"></div><div id="markets-list"></div></div><div id="markets-meta" class="meta"></div></article></section>
 
-  <section id="allapot" aria-labelledby="h-all"><h2 id="h-all">Állapot</h2>
-    <h3>Források állapota</h3><div class="scroll"><table id="status-table"><caption class="vh">Adatcsoportok állapota</caption></table></div>
+  <section class="block" id="allapot" aria-labelledby="h-all">
+    <div class="section-head"><div><div class="kicker">Az ügynök és a források</div><h2 id="h-all">Állapot</h2></div><span class="badges"></span></div>
+    <article class="card"><h3>Források állapota</h3><div class="scroll"><table id="status-table"><caption class="vh">Adatcsoportok állapota</caption></table></div>
     <h3>Értesítések</h3><div id="notify-body"></div>
     <h3>Eseménynapló</h3><div id="events-body"></div>
     <h3>Hogyan működik</h3>
     <p>Egy GitHub Actions-ügynök kb. 10 percenként lekérdezi a fenti nyilvános forrásokat, és csak sikeresen ellenőrzött adatot ír ki. Az ütemezés „best effort”: a futás késhet vagy kimaradhat. Fájlt csak érdemi változáskor ír, egyébként legfeljebb 30 percenként rögzíti az ellenőrzés idejét. Forráshiba esetén a legutóbbi megbízható adat marad látható „Elavult” jelöléssel. A „Friss / Elavult / Nem érhető el” állapotot ez az oldal számolja a mostani időhöz képest, így akkor is jelez, ha maga az ügynök állt le. Az oldal 10 percenként újratölti az adatokat. Ez nem teljes körű megfigyelés.</p>
-  </div></section>
+  </div></article></section>
 </div></main>
-<footer><div class="wrap"><p>Források: Open-Meteo (CC BY 4.0), police.hu, BKK, PannonRIS, Budapest Airport, adsb.lol / adsb.fi (ODbL), Telex, © OpenStreetMap közreműködők. Nem hivatalos tájékoztató oldal; döntés előtt mindig a forrást ellenőrizd.</p></div></footer>
+<footer class="foot"><div class="wrap"><p>Források: Open-Meteo (CC BY 4.0), police.hu, BKK, PannonRIS, Budapest Airport, adsb.lol / adsb.fi (ODbL), Telex, © OpenStreetMap közreműködők. Nem hivatalos tájékoztató oldal; döntés előtt mindig a forrást ellenőrizd.</p></div></footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
 <script src="assets/app.js" defer></script>
 </body>

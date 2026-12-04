@@ -58,12 +58,12 @@ function lineChart(box, pts, label) {
   const x = (i) => L + (i * (W - L - R)) / Math.max(1, pts.length - 1), y = (v) => T + ((hi - v) * (H - T - B)) / (hi - lo);
   const step = Math.max(1, Math.ceil((hi - lo) / 4));
   let g = '';
-  for (let v = lo; v <= hi; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e5e9"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}°</text>`;
+  for (let v = lo; v <= hi; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="c-grid"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}°</text>`;
   const xl = pts.map((p, i) => (i % 2 === 0 ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${p.time.slice(11, 13)} h</text>` : '')).join('');
   const path = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.temp).toFixed(1)}`).join(' ');
   const imin = ys.indexOf(Math.min(...ys)), imax = ys.indexOf(Math.max(...ys));
   const lab = [...new Set([0, imin, imax, pts.length - 1])].map((i) => `<text class="val" x="${x(i)}" y="${y(pts[i].temp) - 9}" text-anchor="${i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle'}">${pts[i].temp.toFixed(1)}°</text>`).join('');
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${g}${xl}<path d="${path}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>${pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.temp)}" r="4" fill="var(--s1)" stroke="#fff" stroke-width="2"/>`).join('')}${lab}<line id="xh" y1="${T}" y2="${H - B}" stroke="#191919" stroke-dasharray="3 3" visibility="hidden"/></svg>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${g}${xl}<path d="${path}" class="c-line"/>${pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.temp)}" r="4" class="c-pt"/>`).join('')}${lab}<line id="xh" y1="${T}" y2="${H - B}" class="c-xh" visibility="hidden"/></svg>`;
   const tip = tipLayer(box), svg = box.querySelector('svg'), xh = svg.querySelector('#xh');
   svg.addEventListener('pointermove', (e) => {
     const r = svg.getBoundingClientRect(), px = ((e.clientX - r.left) / r.width) * W;
@@ -79,7 +79,7 @@ function barChart(box, rows, label) {
   const max = Math.max(60, ...rows.map((r) => r.delay_min)), x = (v) => L + (v * (W - L - R)) / max;
   const tick = max > 240 ? 120 : max > 120 ? 60 : 30;
   let g = '';
-  for (let v = 0; v <= max; v += tick) g += `<line x1="${x(v)}" x2="${x(v)}" y1="${T}" y2="${H - 20}" stroke="#e3e5e9"/><text x="${x(v)}" y="${H - 5}" text-anchor="middle">${v} p</text>`;
+  for (let v = 0; v <= max; v += tick) g += `<line x1="${x(v)}" x2="${x(v)}" y1="${T}" y2="${H - 20}" class="c-grid"/><text x="${x(v)}" y="${H - 5}" text-anchor="middle">${v} p</text>`;
   const bars = rows.map((r, i) => { const yy = T + i * rowH + 4, w = Math.max(2, x(r.delay_min) - L);
     return `<g data-i="${i}"><rect x="0" y="${yy - 4}" width="${W}" height="${rowH}" fill="transparent"/><text x="${L - 8}" y="${yy + 13}" text-anchor="end">${esc(r.flight)} · ${esc(r.city.slice(0, 12))}</text><path d="M${L},${yy} h${w - 4} a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-${w - 4} z" fill="var(${r.airline === 'Ryanair' ? '--s2' : '--s1'})"/><text class="val" x="${x(r.delay_min) + 6}" y="${yy + 13}">${r.delay_min} p</text></g>`; }).join('');
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${g}${bars}</svg>`;
@@ -114,7 +114,7 @@ function weatherView() {
   const c = w.current, pts = w.hourly;
   $('#weather').innerHTML = `<div class="now"><span class="big">${c.temp.toFixed(1)} °C</span><span>${esc(c.text)} · hőérzet ${c.apparent.toFixed(1)} °C · szél ${Math.round(c.wind)} km/h (lökés ${Math.round(c.gust)} km/h)</span></div>
   <p class="sub">Modellalapú adat Budapest belvárosára, nem állomási mérés. Hivatalos figyelmeztetés: ${link('https://www.met.hu/idojaras/veszelyjelzes/', 'HungaroMet veszélyjelzés')}.</p>
-  <h3>Hőmérséklet a következő ${pts.length - 1} órában ${badge('b-info', 'Előrejelzés')}</h3><div class="chart" id="wchart"></div>
+  <h3>Hőmérséklet a következő ${pts.length - 1} órában ${badge('b-fc', 'Előrejelzés')}</h3><div class="chart chart-wrap" id="wchart"></div>
   <details><summary>Táblázatos nézet (hőmérséklet és csapadék esélye)</summary><div class="scroll"><table><thead><tr><th>Idő</th><th class="num">Hőmérséklet</th><th class="num">Csapadék esélye</th></tr></thead><tbody>${pts.map((p) => `<tr><td>${p.time.slice(11, 16)}</td><td class="num">${p.temp.toFixed(1)} °C</td><td class="num">${p.pop ?? '–'}%</td></tr>`).join('')}</tbody></table></div></details>`;
   const ys = pts.map((p) => p.temp);
   lineChart($('#wchart'), pts, `Vonaldiagram: előre jelzett hőmérséklet ${pts[0].time.slice(11, 16)} és ${pts[pts.length - 1].time.slice(11, 16)} között; legalacsonyabb ${Math.min(...ys).toFixed(1)} °C, legmagasabb ${Math.max(...ys).toFixed(1)} °C. A pontos értékek a táblázatos nézetben.`);
@@ -173,7 +173,7 @@ function flightsView() {
   const top = d.delayed.slice(0, 12);
   const row = (r, canc) => `<tr><td>${link(r.url, r.flight)}</td><td>${esc(r.airline)}</td><td>${esc(r.direction)}</td><td>${esc(r.city)}</td><td>${fmtT.format(new Date(r.planned))}</td>${canc ? '' : `<td>${esc(r.expected)} (${esc(r.basis)})</td><td class="num">${r.delay_min} perc</td>`}<td>${esc(r.status)}</td></tr>`;
   $('#flights-body').innerHTML = partial(d) + (d.delayed.length ? `<h3>Legnagyobb késések ${badge('b-na', 'Korábbi pillanatkép: ' + dt(g.data_time))}</h3>
-    <div class="legend" aria-hidden="true"><span><i style="background:var(--s1)"></i>Wizz Air</span><span><i style="background:var(--s2)"></i>Ryanair</span></div><div class="chart" id="fchart"></div>
+    <div class="legend" aria-hidden="true"><span><i style="background:var(--s1)"></i>Wizz Air</span><span><i style="background:var(--s2)"></i>Ryanair</span></div><div class="chart chart-wrap" id="fchart"></div>
     <details open><summary>Táblázat: mind a ${d.delayed.length} késő járat</summary><div class="scroll"><table><thead><tr><th>Járat</th><th>Légitársaság</th><th>Irány</th><th>Város</th><th>Menetrend</th><th>Várható / tényleges</th><th class="num">Késés</th><th>Állapot</th></tr></thead><tbody>${d.delayed.map((r) => row(r)).join('')}</tbody></table></div></details>`
     : `<div class="note">A vizsgált körben a repülőtér adatai szerint most nincs legalább ${d.threshold_min} perces késés. Ez csak a vizsgált körre és a lekérdezés pillanatára igaz.</div>`) +
     `<h3>Törölt járatok (${d.cancelled.length})</h3>` + (d.cancelled.length ? `<div class="scroll"><table><thead><tr><th>Járat</th><th>Légitársaság</th><th>Irány</th><th>Város</th><th>Menetrend</th><th>Állapot</th></tr></thead><tbody>${d.cancelled.map((r) => row(r, true)).join('')}</tbody></table></div>` : `<p class="sub">A vizsgált körben a repülőtér nem jelez törölt járatot.</p>`) +
@@ -253,7 +253,7 @@ function render() {
   camerasView(); railView(); newsView(); marketsView(); statusView();
   const T = [['weather', 'Időjárás', '#idojaras'], ['hungaria', 'Hungária körút', '#hungaria'], ['closures', 'Lezárások, BKK', '#lezarasok'], ['flights', 'Légi késések', '#legi'], ['danube', 'Hajózás', '#hajozas'], ['overflights', 'Átrepülés', '#atrepules']];
   document.querySelectorAll('.scroll').forEach((e) => { e.tabIndex = 0; e.setAttribute('role', 'region'); e.setAttribute('aria-label', 'Vízszintesen görgethető táblázat'); });
-  $('#tiles').innerHTML = T.map(([k, n, h]) => { const s = t[k].s || state(D.groups[k]); return `<a class="tile" href="${h}"><div class="k">${n} ${badge(s.cls, s.text)}</div><div class="v">${esc(t[k].tile)}</div><div class="s">${esc(t[k].sub)}</div></a>`; }).join('');
+  $('#tiles').innerHTML = T.map(([k, n, h]) => { const s = t[k].s || state(D.groups[k]); return `<a class="tile" href="${h}"><span class="k">${n}</span><span class="v">${esc(t[k].tile)}</span><span class="d">${esc(t[k].sub)}</span><span class="badges">${badge(s.cls, s.text)}</span></a>`; }).join('');
 }
 
 async function refresh(first) {
