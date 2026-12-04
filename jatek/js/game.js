@@ -1,5 +1,5 @@
 'use strict';
-/* Néma Állomás – motor, játékmenet, menük */
+/* Néma Állomás – játékmenet, bemenet, menük (a megjelenítés a render.js és a models.js dolga) */
 
 const $ = id => document.getElementById(id);
 
@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const Save = {
   data: null,
   defaults() {
-    return { v: SAVE_VERSION, unlocked: 0, run: null, best: {}, custom: [], settings: { vol: 0.6, sens: 1, map: true } };
+    return { v: SAVE_VERSION, unlocked: 0, run: null, best: {}, custom: [], settings: { vol: 0.6, sens: 1, map: true, gfx: 'high' } };
   },
   load() {
     let d = null;
@@ -25,14 +25,13 @@ const Save = {
 
 const G = {
   state: 'menu', L: null, p: null, diffIdx: 1, diff: DIFFS[1], levelIdx: 0, custom: null, snap: null,
-  time: 0, par: 200, msgT: 0, tracerT: 0, tracerCol: '#fff', frameN: 0, spr: [], hadLock: false, pausedAt: 0, setBack: 's-main', helpBack: 's-main'
+  time: 0, par: 200, msgT: 0, tracerT: 0, tracerDist: 0, tracerAng: 0, frameN: 0, slow: 0, hadLock: false, pausedAt: 0, setBack: 's-main', helpBack: 's-main'
 };
-const R = { w: 320, h: 200, cv: null, ctx: null, img: null, buf: null, z: null };
 const IN = { keys: Object.create(null), mdx: 0, mfire: false, tfire: false, joyX: 0, joyY: 0, touch: false, joyId: -1, lookId: -1, lookX: 0, fireId: -1, fireX: 0, jox: 0, joy0: 0 };
 
 /* ---------- pálya betöltése ---------- */
 function mkEnemy(type, x, y) {
-  return { type, x, y, hp: ENEMIES[type].hp * G.diff.hp, max: ENEMIES[type].hp * G.diff.hp, state: 'idle', t: 0, cool: 0, alert: false, see: false, losT: Math.random() * 0.2, walkT: Math.random(), fired: false };
+  return { type, x, y, hp: ENEMIES[type].hp * G.diff.hp, max: ENEMIES[type].hp * G.diff.hp, state: 'idle', t: 0, cool: 0, alert: false, see: false, losT: Math.random() * 0.2, walkT: Math.random(), fired: false, seed: Math.random() * 100, face: ((Math.random() * 4) | 0) * Math.PI / 2 };
 }
 function parseLevel(def) {
   const rows = def.rows, h = rows.length;
@@ -42,7 +41,7 @@ function parseLevel(def) {
   const L = {
     name: def.name, w, h, map: new Uint8Array(n), door: new Float32Array(n), dstate: new Uint8Array(n), dtimer: new Float32Array(n),
     block: new Uint8Array(n), seen: new Uint8Array(n), flow: new Int16Array(n), q: new Int32Array(n), active: [],
-    enemies: [], items: [], proj: [], fx: [], start: { x: 1.5, y: 1.5, a: 0 }, kills: 0, secrets: 0, totalSecrets: 0, boss: null, flowT: 0
+    enemies: [], items: [], proj: [], fx: [], parts: [], start: { x: 1.5, y: 1.5, a: 0 }, kills: 0, secrets: 0, totalSecrets: 0, boss: null, flowT: 0
   };
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const ch = rows[y][x] || '#', i = y * w + x;
@@ -63,6 +62,7 @@ function beginLevel(def) {
   G.time = 0; G.par = def.par || 240; G.msgT = 0; G.tracerT = 0;
   $('msg').textContent = '';
   computeFlow();
+  Render.buildLevel(G.L, def.theme);
 }
 
 /* ---------- ütközés, rálátás ---------- */
@@ -180,6 +180,14 @@ function alertEnemy(e) {
   e.alert = true; e.cool = 0.4 + Math.random() * 0.6;
   if (e.type === 'boss') msg('A MAG észrevett!');
 }
+function burst(x, y, z, n, speed, col, size, em, life) {
+  const P = G.L.parts;
+  for (let i = 0; i < n && P.length < 240; i++) {
+    const a = Math.random() * 6.283, s = speed * (0.4 + Math.random() * 0.6), m = life * (0.6 + Math.random() * 0.6);
+    P.push({ x, y, z, vx: Math.cos(a) * s, vy: (Math.random() * 1.6 - 0.3) * s, vz: Math.sin(a) * s, life: m, max: m, size: size * (0.6 + Math.random() * 0.8), col, em, rot: Math.random() * 6 });
+  }
+}
+function flash(x, y, small, col) { G.L.fx.push({ x, y, t: 0, small, dur: small ? 0.18 : 0.42, col }); }
 function damageEnemy(e, d) {
   if (e.state === 'dead') return;
   const L = G.L, def = ENEMIES[e.type];
@@ -189,9 +197,13 @@ function damageEnemy(e, d) {
     e.state = 'dead'; e.t = 0; L.kills++; G.p.score += def.score;
     SFX.play(e.type === 'drone' || e.type === 'guard' ? 'die' : 'boom');
     if (e.type === 'guard' && Math.random() < 0.4) L.items.push({ type: 'ammo', x: e.x, y: e.y, gone: false, fuse: -1, small: true });
+    burst(e.x, 0.5, e.y, e.type === 'boss' ? 40 : 16, 3.2, Models.burstCol[e.type], 0.045, 0.3, 0.9);
+    burst(e.x, 0.5, e.y, 8, 2.4, Models.burstCol.fire, 0.03, 2.5, 0.5);
+    flash(e.x, e.y, e.type === 'drone' || e.type === 'guard', Models.ORANGE);
     if (e === L.boss) msg('A MAG megsemmisült! Irány a lift!');
   } else {
     SFX.play('hit');
+    burst(e.x, 0.5, e.y, 4, 2.2, Models.burstCol.spark, 0.02, 2.5, 0.3);
     if (Math.random() < def.pain) { e.state = 'pain'; e.t = 0.18; }
   }
 }
@@ -204,13 +216,14 @@ function damagePlayer(d) {
   SFX.play('hurt');
   if (p.hp <= 0) {
     p.hp = 0; G.state = 'dead';
-    unlockPointer(); hud();
+    unlockPointer(); hud(); Render.draw();
     showScreen('s-dead', true);
   }
 }
 function explode(x, y, rad, dmg, playerMul) {
   const L = G.L, p = G.p;
-  L.fx.push({ x, y, t: 0, small: false });
+  flash(x, y, false, Models.ORANGE);
+  burst(x, 0.45, y, 22, 4.2, Models.burstCol.fire, 0.04, 2.8, 0.6);
   SFX.play('boom');
   for (const e of L.enemies) {
     if (e.state === 'dead') continue;
@@ -239,11 +252,11 @@ function hitscan(ang, range, rad) {
     if (t <= 0 || t >= bt) continue;
     if (Math.abs(dx * s - dy * c) < 0.3 + rad) { can = it; enemy = null; bt = t; }
   }
-  return { enemy, can };
+  return { enemy, can, dist: bt };
 }
-function spawnProj(x, y, a, speed, dmg, fp, tex) {
+function spawnProj(x, y, a, speed, dmg, fp, kind) {
   const c = Math.cos(a), s = Math.sin(a);
-  G.L.proj.push({ x: x + c * 0.4, y: y + s * 0.4, vx: c * speed, vy: s * speed, dmg, fp, tex, life: 5 });
+  G.L.proj.push({ x: x + c * 0.4, y: y + s * 0.4, vx: c * speed, vy: s * speed, dmg, fp, kind, life: 5 });
 }
 function selectWeapon(n) {
   const p = G.p;
@@ -271,10 +284,12 @@ function fire() {
     return;
   }
   if (w.kind === 'hit') {
-    const h = hitscan(p.a + (Math.random() - 0.5) * w.spread, 40, 0.05);
-    if (h.enemy) damageEnemy(h.enemy, dmg); else if (h.can) h.can.fuse = 0.05;
-    G.tracerT = 0.05; G.tracerCol = w.col;
-  } else spawnProj(p.x, p.y, p.a, 11, dmg, true, GFX.projP);
+    const ang = p.a + (Math.random() - 0.5) * w.spread, h = hitscan(ang, 40, 0.05);
+    if (h.enemy) damageEnemy(h.enemy, dmg);
+    else if (h.can) h.can.fuse = 0.05;
+    else burst(p.x + Math.cos(ang) * (h.dist - 0.08), 0.5, p.y + Math.sin(ang) * (h.dist - 0.08), 3, 1.6, Models.burstCol.spark, 0.015, 2.5, 0.25);
+    G.tracerT = 0.05; G.tracerDist = h.dist; G.tracerAng = ang;
+  } else spawnProj(p.x, p.y, p.a, 11, dmg, true, 'P');
   // a lövés zaja felriasztja a közeli ellenfeleket
   for (const e of L.enemies) {
     if (e.alert || e.state === 'dead') continue;
@@ -297,8 +312,8 @@ function enemyAttack(e, def, dist) {
   } else {
     const a = Math.atan2(p.y - e.y, p.x - e.x);
     SFX.play('eproj');
-    if (def.kind === 'boss') for (const o of [-0.22, 0, 0.22]) spawnProj(e.x, e.y, a + o, 7, dm, false, GFX.projB);
-    else spawnProj(e.x, e.y, a, 6, dm, false, GFX.projE);
+    if (def.kind === 'boss') for (const o of [-0.22, 0, 0.22]) spawnProj(e.x, e.y, a + o, 7, dm, false, 'B');
+    else spawnProj(e.x, e.y, a, 6, dm, false, 'E');
   }
 }
 function updateEnemy(e, dt) {
@@ -308,6 +323,7 @@ function updateEnemy(e, dt) {
   e.losT -= dt;
   if (e.losT <= 0) { e.losT = 0.15 + Math.random() * 0.1; e.see = dist < 16 && los(e.x, e.y, p.x, p.y); }
   if (!e.alert) { if (e.see && dist < 13) alertEnemy(e); else return; }
+  e.face = Math.atan2(dy, dx);
   if (e.state === 'pain') { e.t -= dt; if (e.t <= 0) e.state = 'walk'; return; }
   e.cool -= dt;
   if (e.state === 'atk') {
@@ -388,7 +404,7 @@ function updateProj(dt) {
     if (hit || pr.life <= 0) {
       L.proj.splice(k, 1);
       if (pr.fp) explode(pr.x, pr.y, 1.5, pr.dmg, 0.3);
-      else L.fx.push({ x: pr.x, y: pr.y, t: 0, small: true });
+      else { flash(pr.x, pr.y, true, Models.projCol[pr.kind]); burst(pr.x, 0.5, pr.y, 5, 1.8, Models.projCol[pr.kind], 0.02, 2.5, 0.3); }
     }
   }
 }
@@ -423,7 +439,33 @@ function updateItems(dt) {
     if (BLOCKING[it.type]) continue;
     if (Math.abs(it.x - p.x) < 0.55 && Math.abs(it.y - p.y) < 0.55) pickup(it);
   }
-  for (let k = L.fx.length - 1; k >= 0; k--) { const f = L.fx[k]; f.t += dt; if (f.t > (f.small ? 0.16 : 0.32)) L.fx.splice(k, 1); }
+  for (let k = L.fx.length - 1; k >= 0; k--) { const f = L.fx[k]; f.t += dt; if (f.t > f.dur) L.fx.splice(k, 1); }
+  const P = L.parts;
+  for (let k = P.length - 1; k >= 0; k--) {
+    const q = P[k];
+    q.life -= dt;
+    if (q.life <= 0) { P[k] = P[P.length - 1]; P.pop(); continue; }
+    q.vy -= 6 * dt;
+    const nx = q.x + q.vx * dt, nz = q.z + q.vz * dt;
+    if (wallSolid(nx | 0, nz | 0)) { q.vx *= -0.3; q.vz *= -0.3; } else { q.x = nx; q.z = nz; }
+    q.y += q.vy * dt;
+    if (q.y < q.size) { q.y = q.size; q.vy *= -0.4; q.vx *= 0.6; q.vz *= 0.6; }
+    else if (q.y > 0.98) { q.y = 0.98; q.vy = -Math.abs(q.vy) * 0.4; }
+  }
+}
+// a minitérképhez: amit a játékos lát, az felkerül a térképre
+function scanSeen() {
+  const L = G.L, p = G.p;
+  for (let k = -12; k <= 12; k++) {
+    const a = p.a + k * 0.075, c = Math.cos(a), s = Math.sin(a);
+    for (let d = 0; d < 18; d += 0.3) {
+      const x = (p.x + c * d) | 0, y = (p.y + s * d) | 0;
+      if (x < 0 || y < 0 || x >= L.w || y >= L.h) break;
+      const i = y * L.w + x, t = L.map[i];
+      L.seen[i] = 1;
+      if (t !== 0 && !(t >= 10 && L.door[i] > 0.5)) break;
+    }
+  }
 }
 
 /* ---------- játékos ---------- */
@@ -479,150 +521,8 @@ function update(dt) {
 
 /* ---------- megjelenítés ---------- */
 function resize() {
-  const el = $('app');
-  const aspect = el.clientWidth / Math.max(1, el.clientHeight);
-  let w = Math.round(200 * aspect / 2) * 2;
-  w = Math.max(240, Math.min(440, w));
-  if (w !== R.w || !R.img) {
-    R.w = w; R.h = 200;
-    R.cv.width = w; R.cv.height = 200;
-    R.img = R.ctx.createImageData(w, 200);
-    R.buf = new Uint32Array(R.img.data.buffer);
-    R.z = new Float32Array(w);
-  }
-  if (G.L && G.state !== 'menu') render();
-}
-function enemyTex(e) {
-  const f = GFX.enemies[e.type];
-  if (e.state === 'dead') return e.t < 0.25 ? f.die : f.dead;
-  if (e.state === 'pain') return f.pain;
-  if (e.state === 'atk') return f.atk;
-  return ((e.walkT * 4) | 0) & 1 ? f.w1 : f.w0;
-}
-function render() {
-  const W = R.w, H = R.h, buf = R.buf, zb = R.z, L = G.L, p = G.p;
-  const dirX = Math.cos(p.a), dirY = Math.sin(p.a), fk = W / (2 * H), plX = -dirY * fk, plY = dirX * fk;
-  const half = H >> 1, mw = L.w, mh = L.h, map = L.map, door = L.door, seen = L.seen;
-  const px = p.x, py = p.y;
-
-  // padló és mennyezet
-  const floorT = GFX.floor, ceilT = GFX.ceil;
-  const r0x = dirX - plX, r0y = dirY - plY, r1x = dirX + plX, r1y = dirY + plY;
-  for (let y = half; y < H; y++) {
-    const rd = H / (2 * (y - half + 0.5));
-    const sx = rd * (r1x - r0x) / W, sy = rd * (r1y - r0y) / W;
-    let fx = px + rd * r0x + 1024, fy = py + rd * r0y + 1024;
-    let s = (256 / (1 + rd * 0.25)) | 0;
-    if (s < 22) s = 22;
-    const o1 = y * W, o2 = (H - 1 - y) * W;
-    for (let x = 0; x < W; x++) {
-      const ti = (((fy * 64) & 63) << 6) | ((fx * 64) & 63);
-      let c = floorT[ti];
-      buf[o1 + x] = 0xff000000 | ((((c >> 16) & 255) * s >> 8) << 16) | ((((c >> 8) & 255) * s >> 8) << 8) | ((c & 255) * s >> 8);
-      c = ceilT[ti];
-      buf[o2 + x] = 0xff000000 | ((((c >> 16) & 255) * s >> 8) << 16) | ((((c >> 8) & 255) * s >> 8) << 8) | ((c & 255) * s >> 8);
-      fx += sx; fy += sy;
-    }
-  }
-
-  // falak és ajtók
-  for (let x = 0; x < W; x++) {
-    const cam = 2 * x / W - 1, rx = dirX + plX * cam, ry = dirY + plY * cam;
-    let mx = px | 0, my = py | 0;
-    const ddx = Math.abs(1 / rx), ddy = Math.abs(1 / ry);
-    let stx, sty, sdx, sdy;
-    if (rx < 0) { stx = -1; sdx = (px - mx) * ddx; } else { stx = 1; sdx = (mx + 1 - px) * ddx; }
-    if (ry < 0) { sty = -1; sdy = (py - my) * ddy; } else { sty = 1; sdy = (my + 1 - py) * ddy; }
-    let side = 0, dist = 0, t = 1, wx = 0, guard = 0;
-    for (;;) {
-      if (sdx < sdy) { sdx += ddx; mx += stx; side = 0; } else { sdy += ddy; my += sty; side = 1; }
-      if (mx < 0 || my < 0 || mx >= mw || my >= mh || ++guard > 96) {
-        t = 1; dist = side === 0 ? sdx - ddx : sdy - ddy;
-        wx = side === 0 ? py + dist * ry : px + dist * rx; wx -= Math.floor(wx);
-        break;
-      }
-      const i = my * mw + mx;
-      t = map[i]; seen[i] = 1;
-      if (t === 0) continue;
-      if (t >= 10) {
-        if (side === 0) { dist = sdx - ddx * 0.5; wx = py + dist * ry; if (Math.floor(wx) !== my) continue; }
-        else { dist = sdy - ddy * 0.5; wx = px + dist * rx; if (Math.floor(wx) !== mx) continue; }
-        wx -= Math.floor(wx);
-        const op = door[i];
-        if (wx < op) continue;
-        wx -= op;
-        break;
-      }
-      dist = side === 0 ? sdx - ddx : sdy - ddy;
-      wx = side === 0 ? py + dist * ry : px + dist * rx; wx -= Math.floor(wx);
-      break;
-    }
-    if (dist < 0.05) dist = 0.05;
-    zb[x] = dist;
-    const lh = H / dist, ds = half - lh / 2, step = 64 / lh;
-    let ys, tp;
-    if (ds < 0) { ys = 0; tp = -ds * step; } else { ys = Math.ceil(ds); tp = (ys - ds) * step; }
-    let ye = Math.ceil(half + lh / 2);
-    if (ye > H) ye = H;
-    const tex = GFX.walls[t] || GFX.walls[1], tX = (wx * 64) & 63;
-    let s = (256 / (1 + dist * 0.22)) | 0;
-    if (side === 1) s = (s * 0.72) | 0;
-    if (s < 20) s = 20;
-    for (let y = ys; y < ye; y++) {
-      const c = tex[((tp & 63) << 6) | tX];
-      tp += step;
-      buf[y * W + x] = 0xff000000 | ((((c >> 16) & 255) * s >> 8) << 16) | ((((c >> 8) & 255) * s >> 8) << 8) | ((c & 255) * s >> 8);
-    }
-  }
-
-  // sprite-ok
-  const list = G.spr;
-  list.length = 0;
-  const add = (x, y, tex, bright) => { const dx = x - px, dy = y - py; list.push({ x: dx, y: dy, tex, bright, d: dx * dx + dy * dy }); };
-  for (const it of L.items) if (!it.gone) add(it.x, it.y, GFX.items[it.type], it.type === 'pillar');
-  for (const e of L.enemies) add(e.x, e.y, enemyTex(e), false);
-  for (const pr of L.proj) add(pr.x, pr.y, pr.tex, true);
-  for (const f of L.fx) add(f.x, f.y, GFX.boom[Math.min(3, (f.t / 0.08) | 0)], true);
-  list.sort((a, b) => b.d - a.d);
-  const inv = 1 / (plX * dirY - dirX * plY);
-  for (const sp of list) {
-    const tX = inv * (dirY * sp.x - dirX * sp.y), tY = inv * (-plY * sp.x + plX * sp.y);
-    if (tY < 0.15) continue;
-    const scr = (W / 2) * (1 + tX / tY), sh = H / tY, x0 = scr - sh / 2, y0 = half - sh / 2, st = 64 / sh;
-    const xs = Math.max(0, Math.ceil(x0)), xe = Math.min(W, Math.ceil(x0 + sh));
-    const ys = Math.max(0, Math.ceil(y0)), ye = Math.min(H, Math.ceil(y0 + sh));
-    let s = sp.bright ? 256 : (256 / (1 + tY * 0.22)) | 0;
-    if (s < 20) s = 20;
-    const tex = sp.tex;
-    for (let x = xs; x < xe; x++) {
-      if (tY >= zb[x]) continue;
-      const tx = ((x - x0) * st) | 0;
-      for (let y = ys; y < ye; y++) {
-        const c = tex[((((y - y0) * st) | 0) << 6) | tx];
-        if ((c >>> 24) < 128) continue;
-        buf[y * W + x] = 0xff000000 | ((((c >> 16) & 255) * s >> 8) << 16) | ((((c >> 8) & 255) * s >> 8) << 8) | ((c & 255) * s >> 8);
-      }
-    }
-  }
-  R.ctx.putImageData(R.img, 0, 0);
-  drawWeapon();
-}
-function drawWeapon() {
-  const p = G.p, ctx = R.ctx, W = R.w, H = R.h, w = WEAPONS[p.cur];
-  const bx = Math.sin(p.bob) * 4, by = Math.abs(Math.cos(p.bob)) * 3;
-  const firing = p.fireT > 0;
-  let x = ((W - 96) / 2 + bx) | 0, y = (H - 76 + by) | 0;
-  if (w.kind === 'melee') { if (p.cool > w.rate - 0.15) { y -= 16; x -= 10; } }
-  else if (firing) y += 5;
-  if (G.tracerT > 0) {
-    ctx.strokeStyle = G.tracerCol; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(x + 48, y + w.muzzle); ctx.lineTo(W / 2, H / 2); ctx.stroke();
-  }
-  ctx.drawImage(GFX.weapons[p.cur], x, y);
-  if (firing && w.kind !== 'melee') {
-    ctx.fillStyle = w.col; ctx.beginPath(); ctx.arc(x + 48, y + w.muzzle, 9, 0, 7); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + 48, y + w.muzzle, 4, 0, 7); ctx.fill();
-  }
+  Render.resize();
+  if (G.L && G.state !== 'menu') Render.draw();
 }
 function drawMinimap() {
   const g = G.mctx, L = G.L, p = G.p, S = 5, N = 12;
@@ -716,6 +616,7 @@ function startLevel() {
   if (!G.custom) { Save.data.run = { level: G.levelIdx, diff: G.diffIdx, snap: G.snap }; Save.store(); }
   G.state = 'play'; G.keysHtml = null;
   showScreen(null); setPlayUI(true);
+  G.slow = 0; scanSeen();
   resize(); lockPointer();
   msg(G.L.name);
 }
@@ -930,6 +831,7 @@ function setupMenus() {
   $('set-vol').addEventListener('input', e => { Save.data.settings.vol = e.target.value / 100; SFX.setVolume(Save.data.settings.vol); SFX.play('pick'); Save.store(); });
   $('set-sens').addEventListener('input', e => { Save.data.settings.sens = e.target.value / 100; Save.store(); });
   $('set-map').addEventListener('change', e => { Save.data.settings.map = e.target.checked; Save.store(); });
+  $('set-gfx').addEventListener('change', e => setGfx(e.target.value));
 }
 function showDiff() {
   const box = $('diff-list');
@@ -948,6 +850,7 @@ function showSettings(over) {
   $('set-vol').value = Math.round(s.vol * 100);
   $('set-sens').value = Math.round(s.sens * 100);
   $('set-map').checked = !!s.map;
+  $('set-gfx').value = Render.quality;
   r.dataset.sure = ''; r.textContent = 'Mentés törlése';
   r.classList.toggle('hidden', over);
   showScreen('s-settings', over);
@@ -957,24 +860,36 @@ function showSettings(over) {
 let lastT = 0;
 function frame(t) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (t - lastT) / 1000);
+  const raw = (t - lastT) / 1000, dt = Math.min(0.05, raw);
   lastT = t;
   if (G.state !== 'play' || dt <= 0) return;
   update(dt);
-  if (!G.L) return;
-  render();
-  if ((++G.frameN & 3) === 0 || G.state !== 'play') { if (G.state === 'play') hud(); if (Save.data.settings.map) drawMinimap(); }
+  Render.draw();
+  if ((++G.frameN & 3) === 0 && G.state === 'play') {
+    hud(); scanSeen();
+    if (Save.data.settings.map) drawMinimap();
+  }
+  // tartósan lassú képfrissítésnél magától egyszerűbb grafikára vált
+  if (Render.quality === 'high') {
+    G.slow = raw > 0.045 && raw < 0.5 ? G.slow + 1 : Math.max(0, G.slow - 2);
+    if (G.slow > 90) { setGfx('low'); msg('Lassú a megjelenítés: egyszerűbb grafikára váltottam.'); }
+  }
+}
+function setGfx(q) {
+  Save.data.settings.gfx = q; Save.store();
+  Render.setQuality(q);
+  G.slow = 0;
+  if (G.L && G.state !== 'menu' && G.state !== 'play') Render.draw();
 }
 function boot() {
   Save.load();
   SFX.setVolume(Save.data.settings.vol);
-  R.cv = $('view'); R.ctx = R.cv.getContext('2d');
-  G.mctx = $('minimap').getContext('2d');
-  GFX.init();
   if (window.matchMedia && matchMedia('(pointer: coarse)').matches) IN.touch = true;
+  G.mctx = $('minimap').getContext('2d');
   setupInput(); setupMenus();
+  if (!Render.init($('view'), IN.touch)) { $('nogl').classList.remove('hidden'); showScreen(null); return; }
+  Render.setQuality(Save.data.settings.gfx);
   addEventListener('resize', resize);
-  resize();
   mainMenu();
   requestAnimationFrame(frame);
 }

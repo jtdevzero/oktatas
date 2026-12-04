@@ -9,7 +9,8 @@
 </head>
 <body>
 <div id="app">
-  <canvas id="view" width="320" height="200"></canvas>
+  <canvas id="view"></canvas>
+  <div id="nogl" class="hidden">A játékhoz WebGL-t támogató böngésző kell. Frissítsd a böngészőt, vagy kapcsold be a hardveres gyorsítást.</div>
   <canvas id="minimap" width="120" height="120" class="hidden"></canvas>
   <div id="cross" class="hidden"></div>
   <div id="flash"></div>
@@ -71,6 +72,12 @@
       <div class="form">
         <label>Hangerő <input type="range" id="set-vol" min="0" max="100" step="5"></label>
         <label>Forgási érzékenység <input type="range" id="set-sens" min="30" max="250" step="10"></label>
+        <label>Grafika
+          <select id="set-gfx">
+            <option value="high">Magas (ragyogás, élsimítás)</option>
+            <option value="low">Alacsony (gyorsabb)</option>
+          </select>
+        </label>
         <label class="row"><input type="checkbox" id="set-map"> Minitérkép mutatása</label>
       </div>
       <div class="menu">
@@ -177,6 +184,8 @@
 <script src="js/data.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/gfx.js"></script>
+<script src="js/render.js"></script>
+<script src="js/models.js"></script>
 <script src="js/game.js"></script>
 <script src="js/editor.js"></script>
 </body>
