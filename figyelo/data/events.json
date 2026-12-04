@@ -1,3 +1,10 @@
 {
- "events": []
+ "events": [
+  {
+   "time": "2026-12-04T14:48:25+01:00",
+   "type": "forráshiba",
+   "text": "Átrepülések: a Hungária körút útgeometriája (OpenStreetMap/Overpass) még nem tölthető le: Expecting value: line 1 column 1 (char 0)",
+   "url": null
+  }
+ ]
 }
