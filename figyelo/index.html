@@ -14,7 +14,7 @@
   <div class="wrap">
     <h1>Budapesti közlekedési figyelő</h1>
     <p class="lede">Ellenőrzött forrásokból, kb. 10 percenként frissítve. A frissítés nem garantált és késhet; az adathiány nem jelenti, hogy nincs baleset, késés vagy korlátozás.</p>
-    <p id="agent-state" class="agent-state" aria-live="polite">Adatok betöltése…</p>
+    <p class="agent-state"><span id="agent-state" aria-live="polite">Adatok betöltése…</span> <span id="agent-time"></span></p>
   </div>
   <nav aria-label="Szekciók"><div class="wrap navrow">
     <a href="#attekintes">Áttekintés</a><a href="#idojaras">Időjárás</a><a href="#hungaria">Hungária krt.</a><a href="#kamerak">Kamerák</a>
@@ -28,7 +28,7 @@
   <section id="attekintes" aria-labelledby="h-att"><h2 id="h-att">Áttekintés</h2><div id="tiles" class="tiles"></div></section>
 
   <section id="idojaras" aria-labelledby="h-ido"><h2 id="h-ido">Időjárás <span data-badge="weather"></span></h2>
-    <div data-meta="weather" class="meta"></div><div id="weather" aria-live="polite"></div></section>
+    <div data-meta="weather" class="meta"></div><div id="weather"></div></section>
 
   <section id="hungaria" aria-labelledby="h-hun"><h2 id="h-hun">Hungária körút <span data-badge="hungaria"></span></h2>
     <div data-meta="hungaria" class="meta"></div><div id="hungaria-body"></div></section>

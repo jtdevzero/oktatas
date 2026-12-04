@@ -243,7 +243,9 @@ function statusView() {
 
 function render() {
   const a = ageMin(D.generated_at);
-  $('#agent-state').innerHTML = `${a <= 45 ? badge('b-ok', 'Az ügynök működik') : a <= 120 ? badge('b-stale', 'Az ügynök késik') : badge('b-bad', 'Az ügynök nem frissít')} Utolsó adatírás: ${esc(dt(D.generated_at))} (${ago(D.generated_at)})${D.agent && D.agent.run_url ? ` · ${link(D.agent.run_url, 'futás naplója')}` : ''}`;
+  const as = a <= 45 ? badge('b-ok', 'Az ügynök működik') : a <= 120 ? badge('b-stale', 'Az ügynök késik') : badge('b-bad', 'Az ügynök nem frissít');
+  if ($('#agent-state').innerHTML !== as) $('#agent-state').innerHTML = as;   // a képernyőolvasó csak állapotváltáskor szóljon
+  $('#agent-time').innerHTML = `Utolsó adatírás: ${esc(dt(D.generated_at))} (${ago(D.generated_at)})${D.agent && D.agent.run_url ? ` · ${link(D.agent.run_url, 'futás naplója')}` : ''}`;
   for (const k of Object.keys(D.groups)) { if (k === 'weather') continue;
     const b = document.querySelector(`[data-badge=${k}]`), m = document.querySelector(`[data-meta=${k}]`), s = state(D.groups[k]);
     if (b) b.innerHTML = badge(s.cls, s.text); if (m) m.innerHTML = meta(D.groups[k]); }
