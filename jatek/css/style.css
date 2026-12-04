@@ -163,3 +163,13 @@ kbd { border: 1px solid #35e0ff88; border-radius: 3px; padding: 0 5px; margin: 0
 .menu button:hover:not(:disabled), .menu button:focus-visible { transform: translateX(6px); }
 .menu.shop button em { font-style: normal; color: #ffe27a; letter-spacing: 2px; float: right; }
 @media (max-height: 500px) { #hud-top { left: auto; right: calc(120px + env(safe-area-inset-right)); } #t-gren { bottom: calc(60px + env(safe-area-inset-bottom)); right: calc(200px + env(safe-area-inset-right)); } #t-alt { bottom: calc(132px + env(safe-area-inset-bottom)); } #ui.live .screen { margin-left: 8px; } }
+
+/* csalókód-beviteli mező */
+#cheat-in { font: inherit; font-size: 22px; letter-spacing: 4px; text-align: center; text-transform: uppercase; width: min(80vw, 320px); padding: 10px 12px; margin: 6px 0; color: #ffe27a; background: rgba(0, 0, 0, .55); border: 2px solid #6a7a90; border-radius: 6px; outline: none; }
+#cheat-in:focus { border-color: #ffe27a; }
+#cheat-out { min-height: 1.4em; color: #ffe27a; }
+
+/* csatlakoztatott kontroller mellett nem kellenek az érintőgombok */
+.padon #touch { display: none; }
+
+.verlink { display: block; margin-top: 6px; font-size: 13px; color: #8fb3c8; text-align: center; }

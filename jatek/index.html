@@ -91,6 +91,7 @@
         <button id="b-ach">Teljesítmények</button>
         <button id="b-settings">Beállítások</button>
         <button id="b-help">Irányítás</button>
+        <a class="verlink" href="../jatek-verziok/">v5 · korábbi verziók</a>
       </div>
     </section>
 
@@ -124,6 +125,7 @@
         <label class="row"><input type="checkbox" id="set-map"> Minitérkép mutatása</label>
         <label class="row"><input type="checkbox" id="set-shake"> Képernyőrázás</label>
         <label class="row"><input type="checkbox" id="set-sub"> Nagy feliratok</label>
+        <label class="row"><input type="checkbox" id="set-auto"> Automata tűz érintőképernyőn</label>
       </div>
       <div class="menu">
         <button id="b-keys">Billentyűk kiosztása</button>
@@ -150,6 +152,8 @@
           <li>Bal oldal: mozgás (húzd az ujjad)</li>
           <li>Jobb oldal: forgás (húzd az ujjad)</li>
           <li>Gombok: TŰZ, ALT, GRÁNÁT, NYIT, FEGYVER</li>
+          <li>Automata tűz: ha ellenfél van a célkeresztben, a fegyver magától lő (a Beállításokban kikapcsolható)</li>
+          <li>Bluetooth-kontrollerrel is megy: csatlakoztatás után nyomj meg rajta egy gombot, az érintőgombok eltűnnek</li>
           <li>Fektetett kijelzőn a legjobb</li>
         </ul>
         <h3>Kontroller</h3>
@@ -186,8 +190,30 @@
         <button id="b-restart">Pálya újrakezdése</button>
         <button id="b-pause-set">Beállítások</button>
         <button id="b-pause-help">Irányítás</button>
+        <button class="ghost" id="b-cheat">Csalókód</button>
         <button class="ghost" id="b-quit">Kilépés</button>
       </div>
+    </section>
+
+    <!-- Csalókódok -->
+    <section class="screen hidden" id="s-cheat">
+      <h2>Csalókód</h2>
+      <p class="sub">Csalás után ebben a menetben nem jár rekord és teljesítmény.</p>
+      <input id="cheat-in" type="text" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KÓD">
+      <p class="text" id="cheat-out"></p>
+      <div class="help">
+        <ul>
+          <li><b>MLI</b> – teljes feltöltés és kulcsok, de a pontszám nullázódik (<kbd>M</kbd>+<kbd>L</kbd>+<kbd>I</kbd>)</li>
+          <li><b>ISTEN</b> – sérthetetlenség be/ki (<kbd>Tab</kbd>+<kbd>G</kbd>)</li>
+          <li><b>CUCC</b> – energia, gránát, pajzs, következő fegyver (<kbd>Tab</kbd>+<kbd>I</kbd>)</li>
+          <li><b>KULCS</b> – mindkét kulcskártya (<kbd>Tab</kbd>+<kbd>K</kbd>)</li>
+          <li><b>TERKEP</b> – teljes térkép (<kbd>Tab</kbd>+<kbd>M</kbd>)</li>
+          <li><b>CHIP</b> – +10 adatchip (<kbd>Tab</kbd>+<kbd>C</kbd>)</li>
+          <li><b>VEGE</b> – pálya lezárása (<kbd>Tab</kbd>+<kbd>E</kbd>)</li>
+          <li><b>UGRAS 5</b> – ugrás az adott szintre; szám nélkül a következőre (<kbd>Tab</kbd>+<kbd>W</kbd>)</li>
+        </ul>
+      </div>
+      <div class="menu"><button id="b-cheat-go">Beírás</button><button class="ghost" id="b-cheat-back">Vissza</button></div>
     </section>
 
     <!-- Pálya vége -->
