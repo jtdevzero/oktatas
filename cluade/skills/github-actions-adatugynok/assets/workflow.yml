@@ -1,0 +1,65 @@
+# Sablon: ütemezett adatügynök. Cseréld a cluade/ útvonalakat a saját adatkönyvtáradra.
+name: cluade-figyelo
+
+on:
+  schedule:
+    # 10 percenként, nem egész órakor (a GitHub ütemezője best effort: késhet, kimaradhat)
+    - cron: "3-59/10 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: cluade-figyelo
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Szüneteltetés ellenőrzése
+        id: pause
+        run: |
+          if [ -f cluade/agent/PAUSED ]; then
+            echo "paused=true" >> "$GITHUB_OUTPUT"
+            echo "Az ügynök szüneteltetve (cluade/agent/PAUSED létezik)."
+          else
+            echo "paused=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.pause.outputs.paused == 'false'
+        with:
+          python-version: "3.12"
+
+      - name: Függőség (PDF-szöveg ellenőrzéshez)
+        if: steps.pause.outputs.paused == 'false'
+        run: pip install --quiet "pypdf==5.4.0"
+
+      - name: Források ellenőrzése
+        if: steps.pause.outputs.paused == 'false'
+        env:
+          NOTIFY_OUT: ${{ runner.temp }}/alerts.json
+          WINDY_API_KEY: ${{ secrets.WINDY_API_KEY }}
+        run: python cluade/agent/agent.py
+
+      - name: Értesítések (GitHub-issue, opcionálisan ntfy)
+        if: steps.pause.outputs.paused == 'false'
+        continue-on-error: true
+        env:
+          NOTIFY_OUT: ${{ runner.temp }}/alerts.json
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python cluade/agent/notify.py
+
+      - name: Közzététel (csak cluade/data)
+        if: steps.pause.outputs.paused == 'false'
+        run: bash cluade/agent/publish.sh
