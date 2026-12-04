@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05080c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>Néma Állomás</title>
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js", "three/addons/": "./lib/addons/" } }</script>
@@ -19,14 +22,22 @@
   <div id="msg"></div>
   <div id="radio" class="hidden"><b>VERA</b><span id="radio-text"></span></div>
 
-  <div id="bossbar" class="hidden"><span>A MAG</span><div><i id="bossfill"></i></div></div>
+  <div id="vig"></div>
+  <div id="bossbar" class="hidden"><span id="bossname">A MAG</span><div><i id="bossfill"></i></div></div>
 
+  <div id="hud-top" class="hidden"><span>PONT <b id="h-sc">0</b></span><span>CHIP <b id="h-ch">0</b></span><span id="h-wave"></span></div>
   <div id="hud" class="hidden">
-    <div class="hb"><span class="lbl">ÉLET</span><b id="h-hp">100</b></div>
-    <div class="hb"><span class="lbl">PAJZS</span><b id="h-ar">0</b></div>
-    <div class="hb mid"><span id="h-wp">Lézerpisztoly</span><span id="h-keys"></span></div>
-    <div class="hb"><span class="lbl">ENERGIA</span><b id="h-am">0</b></div>
-    <div class="hb"><span class="lbl">PONT</span><b id="h-sc">0</b></div>
+    <div class="hud-l">
+      <div class="bar hp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/></svg><div class="track"><i id="hb-hp"></i></div><b id="h-hp">100</b></div>
+      <div class="bar ar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.700-8-6-8-11V5z"/></svg><div class="track"><i id="hb-ar"></i></div><b id="h-ar">0</b></div>
+      <span id="h-keys"></span>
+    </div>
+    <div class="hud-c"><div id="h-slots"></div><span id="h-wp">Lézerpisztoly</span></div>
+    <div class="hud-r">
+      <div class="ammo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L5 14h6l-1 8 9-13h-6z"/></svg><b id="h-am">0</b></div>
+      <div class="alt" id="alt-box"><span id="h-alt"></span><div class="track"><i id="hb-alt"></i></div></div>
+      <div class="gren" id="h-gr" aria-label="Gránátok"></div>
+    </div>
   </div>
 
   <div id="touch" class="hidden">
@@ -37,6 +48,8 @@
     <button id="t-map" class="tb small" aria-label="Térkép">TÉRKÉP</button>
     <button id="t-wpn" class="tb" aria-label="Fegyverváltás">FEGYVER</button>
     <button id="t-use" class="tb" aria-label="Használat">NYIT</button>
+    <button id="t-alt" class="tb" aria-label="Másodlagos tüzelés">ALT</button>
+    <button id="t-gren" class="tb" aria-label="Gránát">GRÁNÁT</button>
     <button id="t-fire" class="tb big" aria-label="Tűz">TŰZ</button>
   </div>
 
@@ -65,11 +78,14 @@
 
     <!-- Főmenü -->
     <section class="screen" id="s-main">
-      <h1>NÉMA ÁLLOMÁS</h1>
-      <p class="sub">A Kepler-9 állomás hat hete nem válaszol.</p>
+      <p class="tag">KEPLER-9 · VÉSZJELZÉS</p>
+      <h1>NÉMA<br>ÁLLOMÁS</h1>
+      <p class="sub">Az állomás hat hete nem válaszol.</p>
       <div class="menu">
         <button id="b-continue">Folytatás</button>
         <button id="b-new">Új játék</button>
+        <button id="b-ngp" class="hidden">Új játék+<small>megtartott fegyverekkel, erősebb ellenfelek</small></button>
+        <button id="b-surv">Túlélő mód<small>végtelen hullámok az arénában</small></button>
         <button id="b-levels">Pályaválasztó</button>
         <button id="b-editor">Pályaszerkesztő</button>
         <button id="b-ach">Teljesítmények</button>
@@ -110,6 +126,7 @@
         <label class="row"><input type="checkbox" id="set-sub"> Nagy feliratok</label>
       </div>
       <div class="menu">
+        <button id="b-keys">Billentyűk kiosztása</button>
         <button class="ghost" id="b-set-back">Vissza</button>
         <button class="danger" id="b-reset">Mentés törlése</button>
       </div>
@@ -122,17 +139,23 @@
         <h3>Számítógép</h3>
         <ul>
           <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mozgás, <kbd>←</kbd><kbd>→</kbd> vagy egér: forgás</li>
-          <li>Bal egérgomb vagy <kbd>Ctrl</kbd>: tűz</li>
+          <li>Bal egérgomb vagy <kbd>Ctrl</kbd>: tűz · jobb egérgomb vagy <kbd>Shift</kbd>: másodlagos tüzelés</li>
+          <li><kbd>G</kbd>: gránát</li>
           <li><kbd>Szóköz</kbd> vagy <kbd>E</kbd>: ajtó, titkos fal, terminál, lift</li>
-          <li><kbd>1</kbd>–<kbd>4</kbd> vagy <kbd>Q</kbd>: fegyverváltás</li>
+          <li><kbd>1</kbd>–<kbd>5</kbd>, <kbd>Q</kbd> vagy egérgörgő: fegyverváltás</li>
           <li><kbd>M</kbd>: minitérkép, <kbd>Esc</kbd> vagy <kbd>P</kbd>: szünet</li>
         </ul>
         <h3>Telefon, tablet</h3>
         <ul>
           <li>Bal oldal: mozgás (húzd az ujjad)</li>
           <li>Jobb oldal: forgás (húzd az ujjad)</li>
-          <li>Gombok: TŰZ, NYIT, FEGYVER</li>
+          <li>Gombok: TŰZ, ALT, GRÁNÁT, NYIT, FEGYVER</li>
           <li>Fektetett kijelzőn a legjobb</li>
+        </ul>
+        <h3>Kontroller</h3>
+        <ul>
+          <li>Bal kar: mozgás, jobb kar: forgás, RT: tűz, LT: másodlagos</li>
+          <li>A: használat, B: gránát, LB/RB: fegyver, Start: szünet</li>
         </ul>
         <h3>Cél</h3>
         <p>Szerezd meg a kulcskártyákat, és juss el a zölden világító LIFT-ig. Az enyhén eltérő falpanelek mögött titkos kamrák lehetnek.</p>
@@ -177,13 +200,29 @@
     <!-- Halál -->
     <section class="screen hidden" id="s-dead">
       <h2 class="red">Rendszerleállás</h2>
-      <p class="text">Az állomás téged is elnyelt.</p>
+      <p class="text" id="dead-text">Az állomás téged is elnyelt.</p>
       <div class="menu"><button id="b-cp">Folytatás az ellenőrzőponttól</button><button id="b-retry">Pálya újrakezdése</button><button class="ghost" id="b-dead-quit">Kilépés</button></div>
+    </section>
+
+    <!-- Fejlesztések -->
+    <section class="screen hidden" id="s-shop">
+      <h2>Fejlesztések</h2>
+      <p class="sub" id="shop-chips"></p>
+      <div class="menu shop" id="shop-list"></div>
+      <div class="menu"><button id="b-shop-go">Tovább</button></div>
+    </section>
+
+    <!-- Billentyűk -->
+    <section class="screen hidden" id="s-keys">
+      <h2>Billentyűk</h2>
+      <p class="sub">Kattints egy sorra, majd nyomd meg az új gombot.</p>
+      <div class="menu" id="keys-list"></div>
+      <div class="menu"><button class="ghost" id="b-keys-reset">Alaphelyzet</button><button class="ghost" id="b-keys-back">Vissza</button></div>
     </section>
 
     <!-- Győzelem -->
     <section class="screen hidden" id="s-win">
-      <h1>A MAG ELHALLGATOTT</h1>
+      <h1>HAZAFELÉ</h1>
       <p class="text" id="win-text"></p>
       <p class="sub" id="win-score"></p>
       <div class="menu"><button id="b-win-menu">Főmenü</button></div>

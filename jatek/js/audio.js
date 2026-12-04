@@ -71,6 +71,11 @@ const SFX = (function () {
     swap() { noise(0.05, 0.08, 3000, 1200); tone('triangle', 300, 380, 0.05, 0.08); },
     secret() { tone('sine', 440, 880, 0.3, 0.2); tone('sine', 660, 1320, 0.3, 0.15, 0.15); },
     win() { [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, f, 0.22, 0.22, i * 0.16)); },
+    shock() { tone('sine', 90, 40, 0.5, 0.45); noise(0.35, 0.3, 3000, 200); tone('square', 900, 120, 0.3, 0.1); },
+    charged() { tone('sawtooth', 1600, 200, 0.25, 0.25); tone('sine', 300, 80, 0.3, 0.25); noise(0.1, 0.15, 7000, 1500); },
+    shotgun() { noise(0.28, 0.5, 3500, 250); tone('sine', 160, 45, 0.22, 0.4); },
+    throw() { noise(0.14, 0.1, 1200, 3000); },
+    spark() { for (let i = 0; i < 3; i++) noise(0.03, 0.14, 9000, 4000, i * 0.05 + Math.random() * 0.03); },
     radio() { noise(0.12, 0.1, 5000, 3000); tone('sine', 1250, 1250, 0.06, 0.08, 0.1); },
     power() { tone('sawtooth', 400, 50, 0.6, 0.2); },
     // észlelési hangok: minden ellenfélnek saját
