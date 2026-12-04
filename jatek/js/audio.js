@@ -5,6 +5,9 @@ const SFX = (function () {
   // zene
   let mGain = null, mVol = 0.5, mTimer = null, mNext = 0, mStep = 0, mRoot = 55, mInt = 0, mTarget = 0, pad = [], mWant = null;
   const SCALE = [1, 1.2, 1.3333, 1.5, 1.8, 2, 2.4, 3];
+  // valódi hangminták (CC0, Kenney): ha betöltődnek, ezek szólnak a szintetizált hang helyett
+  const SAMPLES = { pistol: ['blaster', 0.55], rifle: ['blaster_repeater', 0.45], die: ['enemy_destroy', 0.8], hit: ['enemy_hurt', 0.5], eshot: ['enemy_attack', 0.5], weapon: ['weapon_change', 0.7], swap: ['weapon_change', 0.35], step: ['land', 0.16] };
+  const bufs = {};
   const ARP = [0, 3, 2, 4, 1, 3, 5, 2, 0, 4, 3, 6, 2, 3, 1, 4];
 
   function init() {
@@ -15,6 +18,19 @@ const SFX = (function () {
       master = ctx.createGain();
       master.gain.value = vol;
       master.connect(ctx.destination);
+      // térhatás: generált visszhang, mintha fémfolyosón szólna
+      try {
+        const len = Math.floor(ctx.sampleRate * 1.4), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+        const conv = ctx.createConvolver(), wet = ctx.createGain();
+        conv.buffer = ir; wet.gain.value = 0.16;
+        master.connect(conv); conv.connect(wet); wet.connect(ctx.destination);
+      } catch (e) { /* visszhang nélkül is megy */ }
+      const files = {};
+      for (const k in SAMPLES) files[SAMPLES[k][0]] = 1;
+      for (const f in files) {
+        fetch('assets/snd/' + f + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(ab => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej))).then(b => { bufs[f] = b; }).catch(() => { /* marad a szintetizált hang */ });
+      }
       out = master;
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0);
@@ -48,7 +64,17 @@ const SFX = (function () {
     s.start(t); s.stop(t + dur + 0.02);
   }
 
+  function sample(name) {
+    const sm = SAMPLES[name], b = sm && bufs[sm[0]];
+    if (!b) return false;
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = b; src.playbackRate.value = 0.93 + Math.random() * 0.14;
+    g.gain.value = sm[1];
+    src.connect(g); g.connect(out); src.start();
+    return true;
+  }
   const defs = {
+    step() { noise(0.05, 0.05, 500, 150); },
     zap() { tone('square', 300, 90, 0.12, 0.2); noise(0.1, 0.15, 4000, 800); },
     pistol() { tone('sawtooth', 1100, 180, 0.14, 0.22); noise(0.05, 0.08, 6000, 2000); },
     rifle() { tone('square', 700, 220, 0.07, 0.16); noise(0.05, 0.1, 5000, 1500); },
@@ -139,9 +165,9 @@ const SFX = (function () {
           const g = ctx.createGain(), pn = ctx.createStereoPanner();
           g.gain.value = gain === undefined ? 1 : gain; pn.pan.value = pan || 0;
           g.connect(pn); pn.connect(master);
-          out = g; defs[name](); out = master;
+          out = g; if (!sample(name)) defs[name](); out = master;
           setTimeout(() => { try { pn.disconnect(); } catch (e) { /* nem baj */ } }, 2000);
-        } else { out = master; defs[name](); }
+        } else { out = master; if (!sample(name)) defs[name](); }
       } catch (e) { out = master; }
     },
     setVolume(v) { vol = v; if (master) master.gain.value = v; },

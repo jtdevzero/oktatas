@@ -157,3 +157,31 @@ Minden szakasz végén játszható, élesíthető változat van.
 | Fegyverek és fejlődés | Szórólövő; másodlagos tüzelés mind az 5 fegyveren; gránát; 6 fejlesztés adatchipekből a pályák közti boltban; mellékcélok pályánként (+chip) | Nehézség és árak emberi tesztelés alapján nincsenek hangolva |
 | Új tartalom | 3 új pálya (Kertészet, Szellőzők, Hangár), átvezető a MAG után, második főellenség (az Őr, animált modell, 3 fázis), Vera megjelenik a végén, Új játék+ | Vera csak kódból épített szkafanderes alak, animáció nélkül |
 | Módok és technika | Túlélő mód hullámokkal és helyi ranglistával, kontroller (játék + menü), újrakiosztható billentyűk, telepíthető/offline változat (PWA) | Kontrollerrel és valódi telefonon nincs kipróbálva; a ranglista csak az adott eszközön él |
+
+## 9. v6 – látvány, hang, telefonos irányítás (kész)
+
+- Valódi (CC0, Poly Haven) fémfelületek a kódból rajzolt panelekkel összedolgozva; környezeti térkép a tükröződéshez; fénykúpok a lámpák alatt; lövésnyomok a falon; „Ultra” fokozat térbeli árnyékolással (GTAO).
+- Valódi (CC0, Kenney) hangminták a lövésre, találatra, robbanásra, fegyverváltásra, lépésre; generált visszhang.
+- Telefon: célzássegítés, rezgés sérüléskor, állítható gombméret.
+- Nem készült el: új, animált modellek a drónhoz, pókhoz, toronyhoz (nem volt stílusban illő szabad forrás); áthúzható gombelrendezés.
+- Csak szoftveres megjelenítővel volt tesztelve; valódi telefonon a sebességet ellenőrizni kell (a letöltés kb. 4 MB).
+
+## 10. v7 – irányítás (kész)
+
+- Érintés: magától működő ajtó/terminál/lift, környezetfüggő NYIT gomb, két tűzgomb, dupla koppintásos tűz és kitérés, futás teljesen kitolt karral, gyorsuló forgás külön érzékenységgel, fel-le nézés, koppintható/húzható fegyversáv, nagyítható minitérkép, áthúzható gombok, első indításkor oktató.
+- Sebzésszámok, kísérleti giroszkópos célzás (valódi eszközön nem volt tesztelve), kontrolleren X: kitérés, jobb kar: fel-le nézés.
+- A fel-le nézés csak látvány: a találatok továbbra is vízszintes síkban számolódnak.
+- Nem készült el: balkezes tükrözés (a gombok áthúzhatók, a mozgás/nézés oldala nem cserélhető).
+
+## 11. v8 – letisztított telefonos képernyő (kész)
+
+- „Egyszerű" (alap) és „Teljes" gombkészlet; halvány gombok, amelyek érintésre világosodnak ki; a GRÁNÁT gomb eltűnik, ha nincs gránát; a másodlagos tüzelés töltése az ALT gombon látszik.
+- Telefonon kisebb, harc közben elhalványuló minitérkép; kisebb rádiószöveg felül; a pontszám és a chipek játék közben nem látszanak; a fegyversáv pár másodperc után elhalványul.
+- Következő (v9): valódi függőleges célzás, gránátív.
+
+## 12. v9 – függőleges célzás, gránátív (kész)
+
+- A találatszámítás magasságot is néz (egér, érintés, kontroller): a padlón futó pókra le, a mennyezeten lógóra fel kell célozni; a lövés a padlón vagy a mennyezeten is megállhat. Csak billentyűzettel a lövés magától igazodik.
+- A célzássegítés és az automata tűz magasságban is működik.
+- Gránát: nyomva tartva látszik az ív, elengedve dob; felfelé nézve messzebbre, lefelé közelebbre repül.
+- A plazmalövedék és az ellenfelek lövései továbbra is vízszintesen repülnek.

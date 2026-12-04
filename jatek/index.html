@@ -17,6 +17,7 @@
   <div id="nogl" class="hidden">A játékhoz WebGL-t támogató böngésző kell. Frissítsd a böngészőt, vagy kapcsold be a hardveres gyorsítást.</div>
   <canvas id="minimap" width="120" height="120" class="hidden"></canvas>
   <div id="cross" class="hidden"></div>
+  <div id="dmgnums"></div>
   <div id="flash"></div>
   <div id="dmgdir"><i></i></div>
   <div id="msg"></div>
@@ -45,13 +46,15 @@
     <div id="t-right"></div>
     <div id="joy-base" class="hidden"><div id="joy-knob"></div></div>
     <button id="t-pause" class="tb small" aria-label="Szünet">II</button>
-    <button id="t-map" class="tb small" aria-label="Térkép">TÉRKÉP</button>
-    <button id="t-wpn" class="tb" aria-label="Fegyverváltás">FEGYVER</button>
+    <button id="t-dodge" class="tb" aria-label="Kitérés">KITÉR</button>
     <button id="t-use" class="tb" aria-label="Használat">NYIT</button>
     <button id="t-alt" class="tb" aria-label="Másodlagos tüzelés">ALT</button>
     <button id="t-gren" class="tb" aria-label="Gránát">GRÁNÁT</button>
     <button id="t-fire" class="tb big" aria-label="Tűz">TŰZ</button>
+    <button id="t-fire2" class="tb" aria-label="Tűz bal kézzel">TŰZ</button>
   </div>
+
+  <div id="layout-bar" class="hidden"><span>Húzd a gombokat a helyükre</span><button id="b-layout-reset">Alaphelyzet</button><button id="b-layout-done">Kész</button></div>
 
   <div id="ui">
     <!-- Betöltés -->
@@ -91,7 +94,7 @@
         <button id="b-ach">Teljesítmények</button>
         <button id="b-settings">Beállítások</button>
         <button id="b-help">Irányítás</button>
-        <a class="verlink" href="../jatek-verziok/">v5 · korábbi verziók</a>
+        <a class="verlink" href="../jatek-verziok/">v9 · korábbi verziók</a>
       </div>
     </section>
 
@@ -118,6 +121,7 @@
         <label>Forgási érzékenység <input type="range" id="set-sens" min="30" max="250" step="10"></label>
         <label>Grafika
           <select id="set-gfx">
+            <option value="ultra">Ultra (térbeli árnyékolás is; erős géphez)</option>
             <option value="high">Magas (árnyék, ragyogás, élsimítás)</option>
             <option value="low">Alacsony (gyorsabb)</option>
           </select>
@@ -126,6 +130,18 @@
         <label class="row"><input type="checkbox" id="set-shake"> Képernyőrázás</label>
         <label class="row"><input type="checkbox" id="set-sub"> Nagy feliratok</label>
         <label class="row"><input type="checkbox" id="set-auto"> Automata tűz érintőképernyőn</label>
+        <label class="row"><input type="checkbox" id="set-assist"> Célzássegítés (érintés, kontroller)</label>
+        <label>Érintőgombok
+          <select id="set-tlay">
+            <option value="simple">Egyszerű (tűz, másodlagos, gránát)</option>
+            <option value="full">Teljes (kitérés és bal oldali tűz is)</option>
+          </select>
+        </label>
+        <label>Érintőgombok mérete <input type="range" id="set-tbs" min="70" max="150" step="5"></label>
+        <label>Érintéses forgás érzékenysége <input type="range" id="set-tsens" min="40" max="250" step="10"></label>
+        <label class="row"><input type="checkbox" id="set-gyro"> Giroszkópos célzás (kísérleti)</label>
+        <label class="row"><input type="checkbox" id="set-dmgnum"> Sebzésszámok</label>
+        <button class="ghost" id="b-layout" type="button">Gombok elrendezése</button>
       </div>
       <div class="menu">
         <button id="b-keys">Billentyűk kiosztása</button>
@@ -140,9 +156,9 @@
       <div class="help">
         <h3>Számítógép</h3>
         <ul>
-          <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mozgás, <kbd>←</kbd><kbd>→</kbd> vagy egér: forgás</li>
+          <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mozgás, <kbd>←</kbd><kbd>→</kbd> vagy egér: forgás, egérrel fel-le is nézhetsz, és a lövés oda megy, ahová célzol</li>
           <li>Bal egérgomb vagy <kbd>Ctrl</kbd>: tűz · jobb egérgomb vagy <kbd>Shift</kbd>: másodlagos tüzelés</li>
-          <li><kbd>G</kbd>: gránát</li>
+          <li><kbd>G</kbd>: gránát – nyomva tartva látszik a dobás íve, elengedve dob; felfelé nézve messzebbre repül</li>
           <li><kbd>Szóköz</kbd> vagy <kbd>E</kbd>: ajtó, titkos fal, terminál, lift</li>
           <li><kbd>1</kbd>–<kbd>5</kbd>, <kbd>Q</kbd> vagy egérgörgő: fegyverváltás</li>
           <li><kbd>M</kbd>: minitérkép, <kbd>Esc</kbd> vagy <kbd>P</kbd>: szünet</li>
@@ -151,7 +167,9 @@
         <ul>
           <li>Bal oldal: mozgás (húzd az ujjad)</li>
           <li>Jobb oldal: forgás (húzd az ujjad)</li>
-          <li>Gombok: TŰZ, ALT, GRÁNÁT, NYIT, FEGYVER</li>
+          <li>Gombok: TŰZ (jobb és bal oldalon is), ALT, GRÁNÁT, KITÉR; a NYIT csak falpanel előtt jelenik meg</li>
+          <li>Dupla koppintás bal oldalon: kitérés; jobb oldalon nyomva tartva: tűz</li>
+          <li>Fegyverváltás: koppintás a számra vagy húzás a fegyversávon</li>
           <li>Automata tűz: ha ellenfél van a célkeresztben, a fegyver magától lő (a Beállításokban kikapcsolható)</li>
           <li>Bluetooth-kontrollerrel is megy: csatlakoztatás után nyomj meg rajta egy gombot, az érintőgombok eltűnnek</li>
           <li>Fektetett kijelzőn a legjobb</li>
@@ -180,6 +198,23 @@
       <h2 id="brief-name"></h2>
       <p class="text" id="brief-text"></p>
       <div class="menu"><button id="b-start">Indítás</button><button class="ghost" id="b-brief-back">Főmenü</button></div>
+    </section>
+
+    <!-- Érintéses oktató: az első játék előtt -->
+    <section class="screen hidden" id="s-tut">
+      <h2>Irányítás telefonon</h2>
+      <div class="help">
+        <ul>
+          <li><b>Bal hüvelykujj:</b> mozgás. Teljesen kitolva futsz, dupla koppintásra kitérsz.</li>
+          <li><b>Jobb hüvelykujj:</b> forgás és fel-le nézés. A TŰZ gombot nyomva tartva is húzhatod a célzáshoz; a bal oldali kis TŰZ gombbal a jobb kezed szabadon forgathat.</li>
+          <li>Dupla koppintás és nyomva tartás a jobb oldalon szintén lő.</li>
+          <li><b>Automata tűz:</b> ha ellenfél van a célkeresztben, a fegyver magától lő.</li>
+          <li><b>Ajtó, terminál, lift:</b> magától működik, ha odalépsz. A NYIT gomb csak falpanel előtt jelenik meg – mögötte titkos kamra lehet.</li>
+          <li><b>Fegyverváltás:</b> koppints a számára lent középen, vagy húzd el a sávot.</li>
+          <li>Alapból csak a TŰZ, a másodlagos tüzelés és a GRÁNÁT gomb látszik, halványan. A Beállításokban kérhetsz teljes gombkészletet, és a gombok méretét, helyét is ott állíthatod.</li>
+        </ul>
+      </div>
+      <div class="menu"><button id="b-tut-ok">Értem, kezdjük</button></div>
     </section>
 
     <!-- Szünet -->

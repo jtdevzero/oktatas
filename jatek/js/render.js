@@ -11,10 +11,13 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 
-let renderer = null, scene, camera, composer = null, bloom, fxaa;
+let renderer = null, scene, camera, composer = null, bloom, fxaa, gtao = null, coneMat = null;
 let quality = 'high', touch = false, lastTime = 0;
 let levelGroup = null, dynGroup = null, doors = [], robotSrc = null, robotClips = null, robotHeight = 1;
+let decalMesh = null;
 let flashlight, hemi, viewGun, gunModels = [], parts, tracer, blobGeo, blobMat, veraObj = null, stamp = 0;
 const baseHemi = new THREE.Color(), ALARM = new THREE.Color(1, 0.12, 0.08);
 const mats = {}, lightPool = [], projPool = [], vis = new Map(), cand = [];
@@ -40,10 +43,70 @@ function bakePatch(m) {
   };
   return m;
 }
-function makeMaterials() {
+// valódi (CC0, Poly Haven) PBR-felületek: szín, normal és érdesség/fémesség térkép, 512 px
+const PBR_SETS = ['wall', 'tech', 'haz', 'floor', 'ceil'], PBR_SIZE = 512;
+const PBR_OF = { 1: 'wall', 2: 'tech', 3: 'wall', 4: 'haz', floor: 'floor', ceil: 'ceil', lamp: 'ceil', edge: 'tech' };
+function loadPixels(url) {
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = c.height = PBR_SIZE;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.drawImage(im, 0, 0, PBR_SIZE, PBR_SIZE);
+        res(g.getImageData(0, 0, PBR_SIZE, PBR_SIZE).data);
+      } catch (e) { res(null); }
+    };
+    im.onerror = () => res(null);
+    im.src = url;
+  });
+}
+async function loadPBR() {
+  const out = {};
+  await Promise.all(PBR_SETS.map(async n => {
+    const [d, nr, r] = await Promise.all(['d', 'n', 'r'].map(k => loadPixels('assets/tex/' + n + '_' + k + '.jpg')));
+    if (!d || !nr || !r) return;
+    let ar = 0, ag = 0, ab = 0;
+    for (let i = 0; i < d.length; i += 4) { ar += d[i]; ag += d[i + 1]; ab += d[i + 2]; }
+    const px = d.length / 4;
+    out[n] = { d, n: nr, r, avg: [ar / px, ag / px, ab / px] };
+  }));
+  return out;
+}
+// a kódból rajzolt panel adja a színt és a világító elemeket, a fénykép a felület részleteit
+function pbrMaterial(k, s, P) {
+  const S = PBR_SIZE, n = S * S, q = S / s.size, col = new Uint8Array(n * 4), em = new Uint8Array(n * 4), nrm = new Uint8Array(n * 4), rm = new Uint8Array(n * 4);
+  const avgL = P.avg[0] * 0.3 + P.avg[1] * 0.59 + P.avg[2] * 0.11;
+  let glow = false;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const j = (y * S + x) * 4, sj = (((y / q) | 0) * s.size + ((x / q) | 0)) * 4, a = s.rgba[sj + 3] / 255;
+    const lum = (P.d[j] * 0.3 + P.d[j + 1] * 0.59 + P.d[j + 2] * 0.11) / avgL, keep = Math.min(1, a * 3);
+    for (let c = 0; c < 3; c++) {
+      const f = Math.max(0.35, Math.min(1.7, 0.65 * lum + 0.35 * P.d[j + c] / P.avg[c]));
+      col[j + c] = Math.min(255, s.rgba[sj + c] * (f + (1 - f) * keep));
+      em[j + c] = s.rgba[sj + c] * a;
+    }
+    col[j + 3] = em[j + 3] = nrm[j + 3] = rm[j + 3] = 255;
+    if (a > 0.1) glow = true;
+    let nx = (P.n[j] - 128) * (1 - keep) + (s.nrm[sj] - 128) * 0.8, ny = (P.n[j + 1] - 128) * (1 - keep) - (s.nrm[sj + 1] - 128) * 0.8;
+    const il = 127 / Math.sqrt(nx * nx + ny * ny + 127 * 127);
+    nrm[j] = 128 + nx * il; nrm[j + 1] = 128 + ny * il; nrm[j + 2] = 128 + 127 * il;
+    rm[j + 1] = P.r[j + 1] * (1 - keep) + 110 * keep; rm[j + 2] = P.r[j + 2] * (1 - keep);
+  }
+  const m = new THREE.MeshStandardMaterial({ map: dataTex(col, S, true), normalMap: dataTex(nrm, S, false), roughnessMap: dataTex(rm, S, false), roughness: k === 'floor' ? 0.8 : 1, metalness: 0.42 });
+  m.metalnessMap = m.roughnessMap;
+  m.normalScale.set(1.1, 1.1);
+  if (glow) { m.emissiveMap = dataTex(em, S, true); m.emissive.set(0xffffff); m.emissiveIntensity = k === 'lamp' ? 2.2 : 1.8; }
+  return m;
+}
+async function makeMaterials() {
   const src = GFX.create();
+  let pbr = {};
+  try { pbr = await loadPBR(); } catch (e) { pbr = {}; }
   for (const k in src) {
-    const s = src[k], n = s.size * s.size, col = new Uint8Array(n * 4), em = new Uint8Array(n * 4);
+    const s = src[k], P = pbr[PBR_OF[k] || 'wall'];
+    if (P) { mats[k] = bakePatch(pbrMaterial(k, s, P)); continue; }
+    const n = s.size * s.size, col = new Uint8Array(n * 4), em = new Uint8Array(n * 4);
     let glow = false;
     for (let i = 0; i < n; i++) {
       const j = i * 4, a = s.rgba[j + 3] / 255;
@@ -61,7 +124,7 @@ function makeMaterials() {
 /* ---------- kódból épített modellek: [alak, x,y,z, a,b,c, szín, világítás, forgatásY, forgatásX, forgatásZ] ----------
    alakok: b doboz (a,b,c = teljes méret), s gömb (a = sugár), c henger (a = sugár, b = magasság),
    t tórusz (a = sugár, b = csővastagság), i ikozaéder (a = sugár). Előre: +Z, fel: +Y. */
-const litMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.12 });
+const litMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.4 });
 const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true });
 function partGeo(p) {
   let g;
@@ -195,7 +258,17 @@ async function init(canvas, isTouch, onProgress) {
   for (let i = 0; i < 6; i++) { const l = new THREE.PointLight(0xffffff, 0, 6, 1.4); lightPool.push(l); scene.add(l); }
 
   if (onProgress) onProgress(0.15);
-  makeMaterials();
+  await makeMaterials();
+  if (onProgress) onProgress(0.4);
+  // környezeti térkép (CC0, Poly Haven): ettől tükröződnek a fémes felületek
+  try {
+    const hdr = await new RGBELoader().loadAsync('assets/env.hdr');
+    const pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromEquirectangular(hdr).texture;
+    scene.environmentIntensity = 0.32;
+    hdr.dispose(); pm.dispose();
+  } catch (e) { console.warn('A környezeti térkép nem töltődött be.', e); }
+  coneMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
   if (onProgress) onProgress(0.45);
 
   // animált robot (CC0, Quaternius): őrrobot és nehézgép alapja
@@ -221,6 +294,16 @@ async function init(canvas, isTouch, onProgress) {
   parts.setColorAt(0, tmpC.set(0xffffff));
   parts.frustumCulled = false;
   scene.add(parts);
+  // lövésnyomok a falakon
+  {
+    const dc = document.createElement('canvas'); dc.width = dc.height = 64;
+    const dg = dc.getContext('2d'), gr2 = dg.createRadialGradient(32, 32, 1, 32, 32, 31);
+    gr2.addColorStop(0, 'rgba(0,0,0,0.95)'); gr2.addColorStop(0.25, 'rgba(8,6,5,0.85)'); gr2.addColorStop(0.6, 'rgba(20,16,14,0.35)'); gr2.addColorStop(1, 'rgba(0,0,0,0)');
+    dg.fillStyle = gr2; dg.fillRect(0, 0, 64, 64);
+    decalMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(dc), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), 80);
+    decalMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); decalMesh.frustumCulled = false; decalMesh.count = 0;
+    scene.add(decalMesh);
+  }
   tracer = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }));
   tracer.visible = false; scene.add(tracer);
 
@@ -234,6 +317,7 @@ async function init(canvas, isTouch, onProgress) {
 
   composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
+  try { gtao = new GTAOPass(scene, camera, 256, 256); gtao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.4, thickness: 1.2, scale: 1.25, samples: 12 }); gtao.enabled = false; composer.addPass(gtao); } catch (e) { gtao = null; }
   bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.5, 0.82);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
@@ -243,9 +327,10 @@ async function init(canvas, isTouch, onProgress) {
   return true;
 }
 function setQuality(q) {
-  quality = q === 'low' ? 'low' : 'high';
+  quality = q === 'low' ? 'low' : q === 'ultra' ? 'ultra' : 'high';
   if (!renderer) return;
-  flashlight.castShadow = quality === 'high';
+  flashlight.castShadow = quality !== 'low';
+  if (gtao) gtao.enabled = quality === 'ultra';
   resize();
 }
 function resize() {
@@ -354,6 +439,21 @@ function buildLevel(L, theme) {
     const m = new THREE.Mesh(g, mats[k] || mats[1]);
     m.userData.own = true; m.castShadow = true; m.receiveShadow = true;
     levelGroup.add(m);
+  }
+
+  // halvány fénykúp a mennyezeti lámpák alatt
+  if (coneMat) {
+    const cones = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (!lamp[y * w + x]) continue;
+      const ch = hgt(x, y), cg = new THREE.CylinderGeometry(0.1, 0.5 + (ch - 1) * 0.25, ch - 0.04, 14, 1, true);
+      const pos = cg.attributes.position, cc = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++) { const k = pos.getY(i) > 0 ? 0.06 : 0; cc[i * 3] = theme.lamp[0] * k; cc[i * 3 + 1] = theme.lamp[1] * k; cc[i * 3 + 2] = theme.lamp[2] * k; }
+      cg.setAttribute('color', new THREE.BufferAttribute(cc, 3));
+      cg.translate(x + 0.5, ch / 2 - 0.01, y + 0.5);
+      cones.push(cg);
+    }
+    if (cones.length) { const cm = new THREE.Mesh(mergeGeometries(cones), coneMat); cm.userData.own = true; cm.renderOrder = 2; levelGroup.add(cm); }
   }
 
   // ajtók: saját, csúszó lapok
@@ -488,6 +588,7 @@ function syncEnemy(e, g, t, dt) {
   }
   const pulse = 1 + Math.max(0, e.hitT) * 1.6;
   if (e.type !== 'boss') body.scale.setScalar(pulse);
+  if (ROBOT[e.type]) { g.rotation.y = ry; return; } // tartalék robot (ha a modellfájl nem töltődött be)
   if (e.type === 'drone') {
     body.position.y = 0.52 + Math.sin(t * 3 + e.seed) * 0.04;
     body.rotation.set(e.moving ? 0.28 : 0, ry, Math.sin(t * 2 + e.seed) * 0.08 + (e.state === 'atk' ? 0.3 : 0));
@@ -542,7 +643,7 @@ function sync(dt) {
   // kamera: rázkódás és visszarúgás
   const sh = G.shake || 0;
   camera.position.set(p.x + (Math.random() - 0.5) * sh * 0.05, (dead ? 0.18 : 0.56 + Math.sin(p.bob * 2) * 0.012) + (Math.random() - 0.5) * sh * 0.05, p.y);
-  camera.rotation.set((G.kick || 0) * 0.05 + (Math.random() - 0.5) * sh * 0.03, -p.a - Math.PI / 2, dead ? 0.5 : (Math.random() - 0.5) * sh * 0.03);
+  camera.rotation.set((p.pitch || 0) + (G.kick || 0) * 0.05 + (Math.random() - 0.5) * sh * 0.03, -p.a - Math.PI / 2, dead ? 0.5 : (Math.random() - 0.5) * sh * 0.03);
 
   for (const d of doors) {
     const op = L.door[d.i] * 0.97;
@@ -578,6 +679,12 @@ function sync(dt) {
     n++;
   };
   for (const q of L.parts) put(q.x, q.y, q.z, q.size * 2 * Math.min(1, q.life / q.max * 1.6), q.rot + t * 3, q.col, 1 + q.em);
+  const gp = typeof grenPath === 'function' ? grenPath() : null;
+  if (gp) { // gránátív: pontsor, a végén nagyobb jel
+    const GC = [1, 0.62, 0.2];
+    for (let d = 0.7; d < gp.dist; d += 0.45) put(gp.x + gp.c * d, 0.42 + Math.sin(Math.PI * d / gp.dist) * 0.28 - 0.3 * d / gp.dist, gp.y + gp.s * d, 0.055, 0, GC, 3);
+    put(gp.x + gp.c * (gp.dist - 0.15), 0.1, gp.y + gp.s * (gp.dist - 0.15), 0.12, t * 2, GC, 3);
+  }
   for (const pr of L.proj) {
     const c = FX_COL[pr.kind], py = pr.gren ? 0.2 + Math.sin(Math.PI * (1 - pr.life / pr.max)) * 0.42 : 0.5, sz = pr.gren ? 0.07 : pr.big ? 0.24 : 0.13;
     put(pr.x, py, pr.y, sz, t * 7, c, pr.gren ? 1.2 : 3.5); put(pr.x, py, pr.y, sz * 0.6, -t * 9, WHITE, pr.gren ? 0.6 : 3.5);
@@ -590,8 +697,8 @@ function sync(dt) {
   if (G.tracerT > 0) {
     const len = Math.max(0.2, G.tracerDist - 0.8), c = Math.cos(G.tracerAng), s = Math.sin(G.tracerAng), col = FX_COL['w' + p.cur];
     tracer.visible = true;
-    tracer.position.set(p.x + c * (0.8 + len / 2) - s * 0.06, 0.49, p.y + s * (0.8 + len / 2) + c * 0.06);
-    tracer.rotation.y = -G.tracerAng; tracer.scale.set(len, 0.008, 0.008);
+    tracer.position.set(p.x + c * (0.8 + len / 2) - s * 0.06, 0.49 + Math.tan(p.pitch || 0) * (0.8 + len / 2), p.y + s * (0.8 + len / 2) + c * 0.06);
+    tracer.rotation.set(0, -G.tracerAng, p.pitch || 0); tracer.scale.set(len, 0.008, 0.008);
     tracer.material.color.setRGB(col[0] * 4, col[1] * 4, col[2] * 4);
   } else tracer.visible = false;
 
@@ -609,6 +716,16 @@ function sync(dt) {
   cand.length = 0;
   if (firing) addLight(p.x + Math.cos(p.a) * 0.5, 0.5, p.y + Math.sin(p.a) * 0.5, FX_COL['w' + p.cur], w.kind === 'melee' ? 3 : 7, 6);
   for (const pr of L.proj) addLight(pr.x, 0.5, pr.y, FX_COL[pr.kind], 5, 4);
+  if (decalMesh) {
+    const D = L.decals || [], n = Math.min(D.length, 80);
+    for (let i = 0; i < n; i++) {
+      const d = D[i];
+      tmpM.position.set(d.x, d.y, d.z); tmpM.rotation.set(0, Math.atan2(d.nx, d.nz), d.rot, 'YXZ'); tmpM.scale.setScalar(d.size); tmpM.updateMatrix();
+      decalMesh.setMatrixAt(i, tmpM.matrix);
+    }
+    tmpM.rotation.set(0, 0, 0, 'XYZ');
+    decalMesh.count = n; decalMesh.instanceMatrix.needsUpdate = true;
+  }
   for (const f of L.fx) addLight(f.x, 0.5, f.y, f.col, Math.max(0, 1 - f.t / f.dur) * (f.small ? 5 : 12), f.small ? 3 : 7);
   for (const e of L.enemies) if (e.state === 'atk' && (e.type === 'mech' || e.type === 'turret' || e.type === 'warden')) addLight(e.x, 0.6, e.y, FX_COL.E, e.type === 'turret' ? 2 : 4, 4);
   const b = L.boss;
@@ -630,7 +747,7 @@ function draw() {
   const dt = Math.max(0, Math.min(0.05, G.time - lastTime));
   lastTime = G.time;
   sync(dt);
-  if (quality === 'high') composer.render(); else renderer.render(scene, camera);
+  if (quality !== 'low') composer.render(); else renderer.render(scene, camera);
 }
 
 window.Render = { init, resize, setQuality, buildLevel, draw, get quality() { return quality; }, get ok() { return !!renderer; } };
