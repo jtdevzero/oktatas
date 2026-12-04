@@ -28,20 +28,16 @@ A Lőpor korában mindenki megkapja a Földrengést, ami falat és épületet d�
 - Fal: a Paliszád vagy Kőfal gomb után húzással. **Mégse**: kilép az építésből, törli a kijelölést.
 - Álló és fekvő telefonra külön elrendezés van; a kamera a felső és alsó sáv közti látható részre igazít.
 
-## Képi irány: „Festett mitikus” (próba alatt)
+## Képi irány: valódi 3D
 
-- **Hangulat**: mesekönyvszerű, meleg, hősies; nem sötét, nem fotórealista.
-- **Kamera**: magas, háromnegyedes felülnézet (kb. 50°), minden sprite ugyanabból a szögből.
-- **Formák**: zömök, leegyszerűsített tömegek, kicsit nagy fej és kéz, hogy 30–40 képponton is felismerhető legyen.
-- **Vonal**: vastag, egyenletes, sötétbarna tuskontúr.
-- **Tónus**: felületenként három világossági lépcső, meleg délutáni fény balról fentről, kis puha vetett árnyék.
-- **Paletta**: mészkő, terrakotta, bronzarany; a csapatszín (kék / vörös) sisakforgón, pajzson, zászlón, övön.
-- **Szabályok**: nincs apró részlet, felirat, talajdarab vagy háttér; átlátszó PNG, a figura középen, margóval.
-- Az első négy próbakép (citadella, hoplita, munkás, minótaurusz) elkészült; a teljes készlet csak jóváhagyás után jön.
+- three.js (r170, a `lib/` mappában, MIT), döntött perspektivikus kamera, napfény vetett árnyékkal, köd a távolban.
+- Minden modell kódból, alapformákból épül (`js/render3d.js`): épületenként és egységtípusonként egy összevont háló, csúcsszínekkel.
+- A pantheon palettája adja az épületek kő- és tetőszínét, a csapatszín a zászlón, pajzson, talpkorongon látszik.
+- Következő lépés a kinézetben: kész, animált 3D modellek (glTF) a kódból rakott figurák helyére, korszakonként változó épületek.
 
 ## Technika
 
-- Statikus oldal, külső függőség és képfájl nélkül; minden grafika kódból rajzolódik (Canvas 2D).
+- Statikus oldal, képfájl nélkül; a 3D megjelenítés a mappába másolt three.js-t használja, CDN nélkül.
 - Fix, 30 Hz-es szimuláció, a rajzolás ettől független és interpolált.
 - A szimuláció (`js/sim.js`, `js/ai.js`) nem használ DOM-ot, ezért Node-ból is futtatható gyorsított tesztre.
 - Útkeresés: A* a 72×72-es rácson. Ha nincs szabad út, „áttörő” útvonalat számol, amelyben az ellenséges fal drága, de járható; az egység a falhoz érve azt támadja.
@@ -53,7 +49,8 @@ A Lőpor korában mindenki megkapja a Földrengést, ami falat és épületet d�
 - `js/data.js` – egységek, épületek, korok, pantheonok, nehézségi szintek (itt lehet egyensúlyozni)
 - `js/sim.js` – pálya, útkeresés, harc, gyűjtés, építés
 - `js/ai.js` – az ellenséges várúr
-- `js/render.js` – rajzolás, minimap
+- `js/render3d.js` – 3D megjelenítés, kijelölés vetítése, minimap
+- `lib/` – three.js
 - `js/main.js` – bevitel, HUD, hang, fő ciklus
 
 ## Mérföldkövek

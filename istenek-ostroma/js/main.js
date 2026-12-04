@@ -1,11 +1,12 @@
 // Istenek Ostroma – kezelőfelület, bevitel, hang, fő ciklus
 import { TS, MW, MH, RES, RES_NAME, RES_TILE_NAME, AGES, PANTH, POWERS, UNITS, BLDS, BUILD_MENU, DIFF } from './data.js';
 import { newGame, step, cmdMove, cmdAttack, cmdGather, cmdFarm, cmdStop, canPlace, place, demolish, train, cancelTrain, trainList, ageUp, castPower, afford } from './sim.js';
-import { render, buildTerrain, drawMinimap, buildMiniBase } from './render.js';
+import { init3d, render, buildTerrain, drawMinimap, buildMiniBase, setCam, groundAt, project, pickUnit, pickBld } from './render3d.js';
 
 const $ = id => document.getElementById(id);
-const cv = $('cv'), ctx = cv.getContext('2d'), mini = $('mini'), miniBase = document.createElement('canvas');
+const cv = $('cv'), mini = $('mini'), miniBase = document.createElement('canvas');
 miniBase.width = miniBase.height = mini.width;
+init3d(cv, $('ov'));
 let g = null, ui = null, prefs = { pantheon: 'greek', diff: 'normal', mute: false };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem('istenek-ostroma-v1') || '{}')); } catch (e) { /* nincs mentés */ }
 const savePrefs = () => { try { localStorage.setItem('istenek-ostroma-v1', JSON.stringify(prefs)); } catch (e) { /* privát mód */ } };
@@ -72,27 +73,27 @@ function startGame() {
   buildTerrain(g);
   ui = { sel: new Set(), mode: null, drag: null, mx: -1, my: -1, inside: false, cam: { x: 0, y: 0, z: 1 }, pings: [], paused: false, speed: 1, shake: 0, lastPanel: '', lastTop: '', keys: {}, lastClick: { t: 0, type: null }, wallLine: null, miniT: 0, hudT: 0, tp: new Map(), boxMode: false, lp: 0, hudA: 40, hudB: 190 };
   $('hud').hidden = false; refreshHud();
-  ui.cam.z = Math.max(0.6, Math.min(1, vw() / 384, (vh() - ui.hudA - ui.hudB) / 288));
+  ui.cam.z = Math.max(0.5, Math.min(0.95, vw() / 560, (vh() - ui.hudA - ui.hudB) / 420));
   const k = g.byId.get(g.players[0].keep); centerOn(k.x, k.y);
   $('start').hidden = true; $('hud').hidden = false; $('end').hidden = true;
   toast(`${PANTH[g.players[0].pantheon].god} népe vagy. Az ellenfél: ${PANTH[g.players[1].pantheon].name} (${PANTH[g.players[1].pantheon].god}). Építkezz, mielőtt megjön az első ostrom!`, 7000);
-  window.__ist = { g, ui };
+  window.__ist = { g, ui, project: (x, y, h) => { syncCam(); return project(x, y, h || 0); } };
 }
 
 // ---------- kamera, koordináták ----------
 const vw = () => cv.clientWidth, vh = () => cv.clientHeight, ZMIN = 0.45;
-function clampCam() { const c = ui.cam, mx = MW * TS - vw() / c.z, my = MH * TS - vh() / c.z + (ui.hudB + 20) / c.z; c.x = Math.max(-40, Math.min(mx + 40, c.x)); c.y = Math.max(-(ui.hudA + 20) / c.z, Math.min(my, c.y)); }
-function centerOn(tx, ty) { ui.cam.x = tx * TS - vw() / ui.cam.z / 2; ui.cam.y = ty * TS - (ui.hudA + (vh() - ui.hudA - ui.hudB) / 2) / ui.cam.z; clampCam(); }
-const toW = (sx, sy) => [(sx / ui.cam.z + ui.cam.x) / TS, (sy / ui.cam.z + ui.cam.y) / TS];
-function resize() { const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr; cv._dpr = dpr; }
-window.addEventListener('resize', resize); resize();
+// a kamera célpontja (cam.x, cam.y) képpontban, a látható térképrész közepén
+function clampCam() { const c = ui.cam; c.x = Math.max(0, Math.min(MW * TS, c.x)); c.y = Math.max(0, Math.min(MH * TS, c.y)); }
+function centerOn(tx, ty) { ui.cam.x = tx * TS; ui.cam.y = ty * TS; clampCam(); }
+const syncCam = () => setCam(ui.cam, ui.hudA, ui.hudB, 0);
+const toW = (sx, sy) => { syncCam(); return groundAt(sx, sy); };
+const onScreen = (x, y) => { const p = project(x, y, 0.4); return p[2] && p[0] >= 0 && p[0] <= vw() && p[1] >= ui.hudA && p[1] <= vh() - ui.hudB; };
+// a (sx, sy) képernyőpont alatt maradjon a w0 talajpont
+function anchor(w0, sx, sy) { const w = toW(sx, sy); ui.cam.x += (w0[0] - w[0]) * TS; ui.cam.y += (w0[1] - w[1]) * TS; clampCam(); }
 
 function pick(wx, wy) {
-  let best = null, bd = 0.6;
-  for (const u of g.units) { const d = Math.hypot(u.x - wx, u.y - 0.35 - wy); if (d < bd) { bd = d; best = u; } }
-  if (best) return best;
-  const tx = wx | 0, ty = wy | 0; if (tx < 0 || ty < 0 || tx >= MW || ty >= MH) return null;
-  const b = g.byId.get(g.occ[ty * MW + tx]); if (b && !(b.type === 'trap' && b.owner !== 0)) return b;
+  syncCam(); const u = pickUnit(g, ui.mx, ui.my); if (u) return u;
+  const b = pickBld(g, ui.mx, ui.my); if (b && !(b.type === 'trap' && b.owner !== 0)) return b;
   return null;
 }
 const selEnts = () => [...ui.sel].map(i => g.byId.get(i)).filter(Boolean);
@@ -181,7 +182,7 @@ cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId); ui.mx = e.offsetX; ui.my = e.offsetY; ui.inside = true;
   const [wx, wy] = toW(e.offsetX, e.offsetY);
   if (e.pointerType === 'touch') { touchDown(e); return; }
-  if (e.button === 1) { ui.drag = { t: 'pan', x0: e.offsetX, y0: e.offsetY, cx: ui.cam.x, cy: ui.cam.y }; e.preventDefault(); return; }
+  if (e.button === 1) { ui.drag = { t: 'pan', x0: e.offsetX, y0: e.offsetY, w0: [wx, wy] }; e.preventDefault(); return; }
   if (e.button === 2) { if (ui.mode) setMode(null); else command(wx, wy, e.ctrlKey); return; }
   if (ui.mode) {
     if (ui.mode.t === 'place') { if (BLDS[ui.mode.type].wall) { const t = ghostTiles()[0]; ui.drag = { t: 'wall', tx: t[0], ty: t[1] }; } else placeTiles(ghostTiles(), e.shiftKey); }
@@ -198,7 +199,7 @@ cv.addEventListener('pointermove', e => {
   const d = ui.drag; if (!d) return;
   if (d.t === 'pan' || d.t === 'touch') {
     if (Math.hypot(e.offsetX - d.x0, e.offsetY - d.y0) > 8) d.moved = true;
-    if (d.t === 'pan' || d.moved) { ui.cam.x = d.cx - (e.offsetX - d.x0) / ui.cam.z; ui.cam.y = d.cy - (e.offsetY - d.y0) / ui.cam.z; clampCam(); }
+    if (d.t === 'pan' || d.moved) anchor(d.w0, e.offsetX, e.offsetY);
   }
 });
 cv.addEventListener('pointerleave', () => { if (ui) ui.inside = false; });
@@ -206,7 +207,7 @@ cv.addEventListener('pointerup', e => {
   if (!g) return;
   if (e.pointerType === 'touch') {
     clearTimeout(ui.lp); ui.tp.delete(e.pointerId);
-    if (ui.drag && ui.drag.t === 'pinch') { const r = [...ui.tp.values()][0]; ui.drag = r ? { t: 'touch', x0: r[0], y0: r[1], cx: ui.cam.x, cy: ui.cam.y, moved: true } : null; return; }
+    if (ui.drag && ui.drag.t === 'pinch') { const r = [...ui.tp.values()][0]; ui.drag = r ? { t: 'touch', x0: r[0], y0: r[1], w0: toW(r[0], r[1]), moved: true } : null; return; }
   }
   if (!ui.drag) return; const d = ui.drag; ui.drag = null;
   const [wx, wy] = toW(e.offsetX, e.offsetY);
@@ -215,8 +216,8 @@ cv.addEventListener('pointerup', e => {
   else if (d.t === 'box') {
     if (Math.hypot(e.offsetX - d.x0, e.offsetY - d.y0) < (d.touch ? 12 : 6)) { if (d.touch) tap(wx, wy); else clickSelect(wx, wy, d.shift); }
     else {
-      const [ax, ay] = toW(Math.min(d.x0, e.offsetX), Math.min(d.y0, e.offsetY)), [bx, by] = toW(Math.max(d.x0, e.offsetX), Math.max(d.y0, e.offsetY));
-      const us = g.units.filter(u => u.owner === 0 && u.x >= ax && u.x <= bx && u.y - 0.3 >= ay && u.y - 0.3 <= by);
+      const ax = Math.min(d.x0, e.offsetX), ay = Math.min(d.y0, e.offsetY), bx = Math.max(d.x0, e.offsetX), by = Math.max(d.y0, e.offsetY); syncCam();
+      const us = g.units.filter(u => { if (u.owner !== 0) return false; const q = project(u.x, u.y, 0.4); return q[2] && q[0] >= ax && q[0] <= bx && q[1] >= ay && q[1] <= by; });
       if (us.length) { if (!d.shift) ui.sel.clear(); us.forEach(u => ui.sel.add(u.id)); if (d.touch) ui.boxMode = false; }
     }
     ui.lastPanel = '';
@@ -228,25 +229,24 @@ function touchDown(e) {
   ui.tp.set(e.pointerId, [e.offsetX, e.offsetY]); clearTimeout(ui.lp);
   if (ui.tp.size >= 2) {
     const [a, b] = [...ui.tp.values()], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, [wx, wy] = toW(mx, my);
-    ui.drag = { t: 'pinch', d0: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), z0: ui.cam.z, wx, wy }; return;
+    ui.drag = { t: 'pinch', d0: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), z0: ui.cam.z, w0: [wx, wy] }; return;
   }
   if (ui.mode && ui.mode.t === 'place' && BLDS[ui.mode.type].wall) { const t = ghostTiles()[0]; ui.drag = { t: 'wall', tx: t[0], ty: t[1] }; return; }
   if (ui.boxMode && !ui.mode) { ui.drag = { t: 'box', x0: e.offsetX, y0: e.offsetY, touch: true }; return; }
-  const d = ui.drag = { t: 'touch', x0: e.offsetX, y0: e.offsetY, cx: ui.cam.x, cy: ui.cam.y, moved: false };
+  const d = ui.drag = { t: 'touch', x0: e.offsetX, y0: e.offsetY, w0: toW(e.offsetX, e.offsetY), moved: false };
   if (!ui.mode) ui.lp = setTimeout(() => { if (ui && ui.drag === d && !d.moved) { ui.drag = { t: 'box', x0: d.x0, y0: d.y0, touch: true }; if (navigator.vibrate) navigator.vibrate(15); } }, 420);
 }
 function pinchMove() {
   const [a, b] = [...ui.tp.values()]; if (!b) return;
   const d = ui.drag, c = ui.cam, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
   c.z = Math.max(ZMIN, Math.min(1.8, d.z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / d.d0));
-  c.x = d.wx * TS - mx / c.z; c.y = d.wy * TS - my / c.z; clampCam();
+  anchor(d.w0, mx, my);
 }
 function clickSelect(wx, wy, shift) {
   const e = pick(wx, wy), now = performance.now();
   if (!e) { if (!shift) ui.sel.clear(); return; }
   if (e.kind === 'u' && e.owner === 0 && now - ui.lastClick.t < 350 && ui.lastClick.type === e.type) {
-    const [ax, ay] = toW(0, 0), [bx, by] = toW(vw(), vh());
-    ui.sel = new Set(g.units.filter(u => u.owner === 0 && u.type === e.type && u.x >= ax && u.x <= bx && u.y >= ay && u.y <= by).map(u => u.id));
+    syncCam(); ui.sel = new Set(g.units.filter(u => u.owner === 0 && u.type === e.type && onScreen(u.x, u.y)).map(u => u.id));
   } else if (shift && e.owner === 0 && e.kind === 'u') { if (ui.sel.has(e.id)) ui.sel.delete(e.id); else ui.sel.add(e.id); }
   else ui.sel = new Set([e.id]);
   ui.lastClick = { t: now, type: e.type }; sfx('click');
@@ -267,7 +267,7 @@ cv.addEventListener('wheel', e => {
   if (!g) return; e.preventDefault();
   const [wx, wy] = toW(e.offsetX, e.offsetY), c = ui.cam;
   c.z = Math.max(ZMIN, Math.min(1.8, c.z * (e.deltaY < 0 ? 1.1 : 0.9)));
-  c.x = wx * TS - e.offsetX / c.z; c.y = wy * TS - e.offsetY / c.z; clampCam();
+  anchor([wx, wy], e.offsetX, e.offsetY);
 }, { passive: false });
 function miniGo(e) { const r = mini.getBoundingClientRect(); centerOn((e.clientX - r.left) / r.width * MW, (e.clientY - r.top) / r.height * MH); }
 mini.addEventListener('pointerdown', e => { if (!g) return; mini.setPointerCapture(e.pointerId); mini._d = true; miniGo(e); });
@@ -361,7 +361,9 @@ function refreshHud() {
   const th = topHTML() + powersHTML(); if (th !== ui.lastTop) { ui.lastTop = th; $('top').innerHTML = topHTML(); $('powers').innerHTML = powersHTML(); }
   $('paused').hidden = !ui.paused;
   $('tbBox').classList.toggle('on', ui.boxMode); $('tbX').classList.toggle('dis', !ui.mode && !ui.sel.size && !ui.boxMode);
-  ui.hudB = $('bottom').offsetHeight; ui.hudA = $('top').offsetHeight;
+  // a nézet ne ugorjon, amikor a panel magassága változik: a legnagyobb eddigi magassághoz igazodik
+  const vk = vw() + 'x' + vh(), hb = $('bottom').offsetHeight; if (ui.vk !== vk) { ui.vk = vk; ui.hudB = hb; } else if (hb > ui.hudB) ui.hudB = hb;
+  ui.hudA = $('top').offsetHeight;
 }
 $('hud').addEventListener('pointerdown', e => {
   const b = e.target.closest('[data-act]'); if (!b || !g) return; e.preventDefault(); e.stopPropagation();
@@ -394,9 +396,9 @@ function frame(now) {
   if (dx || dy) { c.x += dx * sp; c.y += dy * sp; clampCam(); }
   if (!ui.paused && !g.over && $('help').hidden) { acc += el * ui.speed; let n = 0; while (acc >= DT && n < 10) { step(g, DT); acc -= DT; n++; } if (n === 10) acc = 0; }
   // események
-  const [ax, ay] = toW(0, 0), [bx, by] = toW(vw(), vh());
+  syncCam();
   for (const ev of g.events) {
-    const vis = ev.big || ev.x == null || (ev.x >= ax && ev.x <= bx && ev.y >= ay && ev.y <= by);
+    const vis = ev.big || ev.x == null || onScreen(ev.x, ev.y);
     if (ev.msg) toast(ev.msg, ev.big ? 5000 : 3500);
     if (ev.alert) { ui.pings.push({ x: ev.alert[0], y: ev.alert[1], t: g.time }); sfx('horn'); }
     if (ev.s && vis) { sfx(ev.s); if (ev.s === 'lightning' || ev.s === 'quake') ui.shake = 0.6; else if (ev.s === 'crash' || ev.s === 'ball') ui.shake = Math.max(ui.shake, 0.2); }
@@ -404,14 +406,13 @@ function frame(now) {
   g.events.length = 0;
   if (ui.shake > 0) ui.shake -= el;
   for (const id of [...ui.sel]) if (!g.byId.has(id)) { ui.sel.delete(id); ui.lastPanel = ''; }
-  if (cv.width !== (cv.clientWidth * cv._dpr | 0)) resize();
-  const v = { ctx, cam: c, w: vw(), h: vh(), dpr: cv._dpr, sel: ui.sel, alpha: ui.paused ? 1 : acc / DT, time: now / 1000, shake: ui.shake, place: null, power: null, box: null };
+  const v = { cam: c, hudA: ui.hudA, hudB: ui.hudB, sel: ui.sel, alpha: ui.paused ? 1 : acc / DT, time: now / 1000, shake: ui.shake, place: null, power: null, box: null };
   if (ui.mode && ui.mode.t === 'place' && ui.inside) v.place = { type: ui.mode.type, tiles: ghostTiles() };
   if (ui.mode && ui.mode.t === 'power' && ui.inside) { const [wx, wy] = toW(ui.mx, ui.my); v.power = { key: ui.mode.key, x: wx, y: wy }; }
   if (ui.drag && ui.drag.t === 'box') v.box = { x0: ui.drag.x0, y0: ui.drag.y0, x1: ui.mx, y1: ui.my };
   render(g, v);
   ui.hudT -= el; if (ui.hudT <= 0) { ui.hudT = 0.2; refreshHud(); }
-  ui.miniT -= el; if (ui.miniT <= 0) { ui.miniT = 0.25; if (g.resDirty) { g.resDirty = false; buildMiniBase(g, miniBase); } ui.pings = ui.pings.filter(p => g.time - p.t < 3); drawMinimap(g, mini, c, vw() / c.z, vh() / c.z, miniBase, ui.pings, g.time); }
+  ui.miniT -= el; if (ui.miniT <= 0) { ui.miniT = 0.25; if (g.resDirty) { g.resDirty = false; buildMiniBase(g, miniBase); } ui.pings = ui.pings.filter(p => g.time - p.t < 3); drawMinimap(g, mini, [[0, ui.hudA], [vw(), ui.hudA], [vw(), vh() - ui.hudB], [0, vh() - ui.hudB]].map(q => groundAt(q[0], q[1])), ui.pings, g.time, miniBase); }
   if (g.over && $('end').hidden) {
     const win = g.over.winner === 0; $('end').hidden = false;
     $('endTitle').textContent = win ? 'Győzelem!' : 'Vereség'; $('endTitle').className = win ? 'win' : 'lose';
