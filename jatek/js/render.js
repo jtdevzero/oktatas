@@ -1,468 +1,553 @@
-'use strict';
-/* Néma Állomás – WebGL megjelenítő: pályageometria sütött fényekkel, dinamikus fények,
-   kockákból épített modellek egyetlen kötegben, utófeldolgozás (ragyogás, élsimítás). */
-const Render = (function () {
-  let gl = null, cv = null, W = 1, H = 1, quality = 'high', touch = false;
-  let pW, pB, pBright, pBlur, pFinal;
-  let quadVbo, lvlVbo, doorVbo, boxVbo;
-  let fbScene = null, fbA = null, fbB = null;
-  let level = null;
-  const tex = {};
-  const fog = [0.02, 0.03, 0.045];
-  const proj = new Float32Array(16), view = new Float32Array(16), vp = new Float32Array(16);
-  const lPos = new Float32Array(32), lCol = new Float32Array(24), cand = [];
-  const WF = 11, BF = 13, MAXB = 1500;
-  const bd = new Float32Array(MAXB * 36 * BF);
-  let bn = 0, eX = 0, eY = 0, eZ = 0, eC = 1, eS = 0, aR = 1, aG = 1, aB = 1, eF = 0;
-  let doorData = new Float32Array(0);
+/* Néma Állomás – Three.js megjelenítő.
+   A játéklogika (game.js) sima adatszerkezetekkel dolgozik; ez a modul minden képkockán
+   azokból frissíti a jelenetet, így a logika és a látvány külön marad. */
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 
-  /* ---------- shaderek ---------- */
-  const HEAD = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
-  const LIGHTS = 'uniform vec3 uEye;uniform vec4 uLPos[8];uniform vec3 uLCol[8];uniform vec3 uFog;\n';
-  const VS_W = 'attribute vec3 aPos;attribute vec3 aNor;attribute vec2 aUV;attribute vec3 aLight;uniform mat4 uVP;' +
-    'varying vec3 vPos;varying vec3 vNor;varying vec2 vUV;varying vec3 vLight;' +
-    'void main(){vPos=aPos;vNor=aNor;vUV=aUV;vLight=aLight;gl_Position=uVP*vec4(aPos,1.);}';
-  const FS_W = HEAD + LIGHTS + 'uniform sampler2D uTex;uniform sampler2D uNrm;' +
-    'varying vec3 vPos;varying vec3 vNor;varying vec2 vUV;varying vec3 vLight;' +
-    'void main(){vec4 t=texture2D(uTex,vUV);vec3 n=normalize(vNor);' +
-    'vec3 T=abs(n.y)>0.5?vec3(1.,0.,0.):vec3(-n.z,0.,n.x);vec3 B=cross(n,T);' +
-    'vec3 m=texture2D(uNrm,vUV).xyz*2.-1.;vec3 N=normalize(T*m.x+B*m.y+n*m.z);' +
-    'vec3 te=uEye-vPos;float dist=length(te);vec3 V=te/max(dist,.001);' +
-    'vec3 lit=vLight*(0.5+0.5*m.z);' +
-    'for(int i=0;i<8;i++){vec3 d=uLPos[i].xyz-vPos;float dl=length(d);float a=max(0.,1.-dl/uLPos[i].w);a*=a;' +
-    'vec3 L=d/max(dl,.001);float nl=max(dot(N,L),0.);float s=pow(max(dot(N,normalize(L+V)),0.),28.);lit+=uLCol[i]*a*(nl+s*0.45);}' +
-    'vec3 col=t.rgb*lit+t.rgb*t.a*1.7;gl_FragColor=vec4(mix(uFog,col,exp(-dist*0.065)),1.);}';
-  const VS_B = 'attribute vec3 aPos;attribute vec3 aNor;attribute vec3 aCol;attribute vec3 aAmb;attribute float aEm;uniform mat4 uVP;' +
-    'varying vec3 vPos;varying vec3 vNor;varying vec3 vCol;varying vec3 vAmb;varying float vEm;' +
-    'void main(){vPos=aPos;vNor=aNor;vCol=aCol;vAmb=aAmb;vEm=aEm;gl_Position=uVP*vec4(aPos,1.);}';
-  const FS_B = HEAD + LIGHTS + 'varying vec3 vPos;varying vec3 vNor;varying vec3 vCol;varying vec3 vAmb;varying float vEm;' +
-    'void main(){vec3 N=normalize(vNor);vec3 te=uEye-vPos;float dist=length(te);vec3 V=te/max(dist,.001);' +
-    'vec3 lit=vAmb*(0.55+0.45*(N.y*0.5+0.5));' +
-    'for(int i=0;i<8;i++){vec3 d=uLPos[i].xyz-vPos;float dl=length(d);float a=max(0.,1.-dl/uLPos[i].w);a*=a;' +
-    'vec3 L=d/max(dl,.001);float nl=max(dot(N,L),0.);float s=pow(max(dot(N,normalize(L+V)),0.),20.);lit+=uLCol[i]*a*(nl+s*0.3);}' +
-    'vec3 col=vCol*lit+vCol*vEm*0.62;gl_FragColor=vec4(mix(uFog,col,exp(-dist*0.065)),1.);}';
-  const VS_Q = 'attribute vec2 aP;varying vec2 vUV;void main(){vUV=aP*.5+.5;gl_Position=vec4(aP,0.,1.);}';
-  const FS_BRIGHT = HEAD + 'uniform sampler2D uTex;uniform vec2 uPx;varying vec2 vUV;' +
-    'void main(){vec3 c=(texture2D(uTex,vUV+uPx*vec2(-1.,-1.)).rgb+texture2D(uTex,vUV+uPx*vec2(1.,-1.)).rgb+texture2D(uTex,vUV+uPx*vec2(-1.,1.)).rgb+texture2D(uTex,vUV+uPx).rgb)*.25;' +
-    'float b=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(0.6,0.95,b),1.);}';
-  const FS_BLUR = HEAD + 'uniform sampler2D uTex;uniform vec2 uDir;varying vec2 vUV;' +
-    'void main(){vec3 c=texture2D(uTex,vUV).rgb*0.227;' +
-    'c+=(texture2D(uTex,vUV+uDir*1.385).rgb+texture2D(uTex,vUV-uDir*1.385).rgb)*0.316;' +
-    'c+=(texture2D(uTex,vUV+uDir*3.231).rgb+texture2D(uTex,vUV-uDir*3.231).rgb)*0.070;gl_FragColor=vec4(c,1.);}';
-  const FS_FINAL = HEAD + 'uniform sampler2D uTex;uniform sampler2D uBloom;uniform vec2 uPx;varying vec2 vUV;' +
-    'float lu(vec3 c){return dot(c,vec3(0.299,0.587,0.114));}' +
-    'void main(){vec3 nw=texture2D(uTex,vUV+uPx*vec2(-1.,-1.)).rgb;vec3 ne=texture2D(uTex,vUV+uPx*vec2(1.,-1.)).rgb;' +
-    'vec3 sw=texture2D(uTex,vUV+uPx*vec2(-1.,1.)).rgb;vec3 se=texture2D(uTex,vUV+uPx).rgb;vec3 mm=texture2D(uTex,vUV).rgb;' +
-    'float a=lu(nw),b=lu(ne),c=lu(sw),d=lu(se),e=lu(mm);float mn=min(e,min(min(a,b),min(c,d)));float mx=max(e,max(max(a,b),max(c,d)));' +
-    'vec2 dir=vec2(-((a+b)-(c+d)),(a+c)-(b+d));float red=max((a+b+c+d)*0.03125,0.0078125);' +
-    'dir=clamp(dir/(min(abs(dir.x),abs(dir.y))+red),-8.,8.)*uPx;' +
-    'vec3 ra=0.5*(texture2D(uTex,vUV+dir*(1./3.-.5)).rgb+texture2D(uTex,vUV+dir*(2./3.-.5)).rgb);' +
-    'vec3 rb=ra*.5+.25*(texture2D(uTex,vUV-dir*.5).rgb+texture2D(uTex,vUV+dir*.5).rgb);float lb=lu(rb);' +
-    'vec3 col=(lb<mn||lb>mx)?ra:rb;col+=texture2D(uBloom,vUV).rgb*0.75;' +
-    'vec2 q=vUV-.5;col*=1.-dot(q,q)*0.55;col=pow(col,vec3(0.94));gl_FragColor=vec4(col,1.);}';
+let renderer = null, scene, camera, composer = null, bloom, fxaa;
+let quality = 'high', touch = false, W = 2, H = 2, lastTime = 0;
+let levelGroup = null, dynGroup = null, doors = [], robotSrc = null, robotClips = null, robotHeight = 1;
+let flashlight, hemi, viewGun, gunModels = [], parts, tracer, blobGeo, blobMat;
+const mats = {}, lightPool = [], projPool = [], vis = new Map(), cand = [];
+const HIGH = 1.7, tmpM = new THREE.Object3D(), tmpC = new THREE.Color();
 
-  function program(vs, fs, attrs, unis) {
-    const mk = (type, src) => {
-      const s = gl.createShader(type);
-      gl.shaderSource(s, src); gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('Shader: ' + gl.getShaderInfoLog(s));
-      return s;
-    };
-    const p = gl.createProgram();
-    gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs));
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('Program: ' + gl.getProgramInfoLog(p));
-    const o = { p, a: {}, u: {} };
-    for (const a of attrs) o.a[a] = gl.getAttribLocation(p, a);
-    for (const u of unis) o.u[u] = gl.getUniformLocation(p, u);
-    return o;
-  }
-  function texture(data, size, aniso) {
-    const t = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
-    return t;
-  }
-  function target(w, h, depth) {
-    const t = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    const fb = gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
-    let rb = null;
-    if (depth) {
-      rb = gl.createRenderbuffer();
-      gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
-      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
-      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+/* ---------- anyagok és felületek ---------- */
+function dataTex(data, size, srgb) {
+  const t = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.needsUpdate = true;
+  return t;
+}
+// a pálya anyagai a csúcsokba sütött fényt („bake") is hozzáadják a megvilágításhoz
+function bakePatch(m) {
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 bake;\nvarying vec3 vBake;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBake = bake;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBake;')
+      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse += vBake * diffuseColor.rgb;\n#include <aomap_fragment>');
+  };
+  return m;
+}
+function makeMaterials() {
+  const src = GFX.create();
+  for (const k in src) {
+    const s = src[k], n = s.size * s.size, col = new Uint8Array(n * 4), em = new Uint8Array(n * 4);
+    let glow = false;
+    for (let i = 0; i < n; i++) {
+      const j = i * 4, a = s.rgba[j + 3] / 255;
+      col[j] = s.rgba[j]; col[j + 1] = s.rgba[j + 1]; col[j + 2] = s.rgba[j + 2]; col[j + 3] = 255;
+      em[j] = s.rgba[j] * a; em[j + 1] = s.rgba[j + 1] * a; em[j + 2] = s.rgba[j + 2] * a; em[j + 3] = 255;
+      if (a > 0.1) glow = true;
     }
-    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    return ok ? { fb, t, rb, w, h } : null;
+    const m = new THREE.MeshStandardMaterial({ map: dataTex(col, s.size, true), normalMap: dataTex(s.nrm, s.size, false), roughness: k === 'floor' ? 0.5 : 0.62, metalness: 0.35 });
+    m.normalScale.set(1, -1);
+    if (glow) { m.emissiveMap = dataTex(em, s.size, true); m.emissive.set(0xffffff); m.emissiveIntensity = k === 'lamp' ? 2.2 : 1.8; }
+    mats[k] = bakePatch(m);
   }
-  function freeTarget(o) { if (!o) return; gl.deleteFramebuffer(o.fb); gl.deleteTexture(o.t); if (o.rb) gl.deleteRenderbuffer(o.rb); }
+}
 
-  function init(canvas, isTouch) {
-    cv = canvas; touch = isTouch;
-    const opt = { antialias: true, alpha: false, powerPreference: 'high-performance' };
-    gl = cv.getContext('webgl', opt) || cv.getContext('experimental-webgl', opt);
-    if (!gl) return false;
-    try {
-      const L = ['uVP', 'uEye', 'uLPos', 'uLCol', 'uFog'];
-      pW = program(VS_W, FS_W, ['aPos', 'aNor', 'aUV', 'aLight'], L.concat(['uTex', 'uNrm']));
-      pB = program(VS_B, FS_B, ['aPos', 'aNor', 'aCol', 'aAmb', 'aEm'], L);
-      pBright = program(VS_Q, FS_BRIGHT, ['aP'], ['uTex', 'uPx']);
-      pBlur = program(VS_Q, FS_BLUR, ['aP'], ['uTex', 'uDir']);
-      pFinal = program(VS_Q, FS_FINAL, ['aP'], ['uTex', 'uBloom', 'uPx']);
-    } catch (e) { console.error(e); gl = null; return false; }
-    const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
-    const src = GFX.create();
-    for (const k in src) tex[k] = { c: texture(src[k].rgba, src[k].size, aniso), n: texture(src[k].nrm, src[k].size, aniso) };
-    quadVbo = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, quadVbo);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
-    lvlVbo = gl.createBuffer(); doorVbo = gl.createBuffer(); boxVbo = gl.createBuffer();
+/* ---------- kódból épített modellek: [alak, x,y,z, a,b,c, szín, világítás, forgatásY] ----------
+   alakok: b doboz (a,b,c = teljes méret), s gömb (a = sugár), c henger (a = sugár, b = magasság),
+   t tórusz (a = sugár, b = csővastagság), i ikozaéder (a = sugár). Előre: +Z, fel: +Y. */
+const litMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.12 });
+const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+function partGeo(p) {
+  let g;
+  if (p[0] === 'b') g = new THREE.BoxGeometry(p[4], p[5], p[6]);
+  else if (p[0] === 's') g = new THREE.SphereGeometry(p[4], 16, 12);
+  else if (p[0] === 'c') g = new THREE.CylinderGeometry(p[4], p[4], p[5], 14);
+  else if (p[0] === 't') { g = new THREE.TorusGeometry(p[4], p[5], 8, 28); g.rotateX(Math.PI / 2); }
+  else g = new THREE.IcosahedronGeometry(p[4], 1);
+  if (p[0] === 's' && p[5]) g.scale(1, p[5], p[6] || 1);
+  if (p[9]) g.rotateY(p[9]);
+  g.translate(p[1], p[2], p[3]);
+  const k = p[8] ? 1 + p[8] * 0.4 : 1;
+  tmpC.set(p[7]);
+  const n = g.attributes.position.count, c = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { c[i * 3] = tmpC.r * k; c[i * 3 + 1] = tmpC.g * k; c[i * 3 + 2] = tmpC.b * k; }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  return g.index ? g.toNonIndexed() : g;
+}
+const geoCache = {};
+function model(name, list, shadow) {
+  let c = geoCache[name];
+  if (!c) {
+    const lit = list.filter(p => !p[8]).map(partGeo), em = list.filter(p => p[8]).map(partGeo);
+    c = geoCache[name] = { lit: lit.length ? mergeGeometries(lit) : null, em: em.length ? mergeGeometries(em) : null };
+  }
+  const g = new THREE.Group();
+  if (c.lit) { const m = new THREE.Mesh(c.lit, litMat); m.castShadow = !!shadow; g.add(m); }
+  if (c.em) g.add(new THREE.Mesh(c.em, glowMat));
+  return g;
+}
+const D = 0x23272d, ST = 0x8a96a2, NV = 0x39424d, RED = 0xff3030, CY = 0x45e4ff, OR = 0xff9a2e, YE = 0xffd23a, GR = 0x39ff6e, MG = 0xff3ad0, WH = 0xf0f4f7, KB = 0x3d7bff;
+const MODELS = {
+  droneBody: [['s', 0, 0, 0, 0.14, 0, 0, 0x59636e], ['c', 0, 0.12, 0, 0.09, 0.04, 0, NV], ['s', 0, 0, 0.11, 0.055, 0, 0, RED, 2.2], ['b', -0.07, -0.16, 0.05, 0.03, 0.12, 0.03, D], ['b', 0.07, -0.16, 0.05, 0.03, 0.12, 0.03, D], ['t', 0, 0.02, 0, 0.15, 0.012, 0, NV]],
+  droneRotor: [['b', 0, 0, 0, 0.56, 0.012, 0.05, 0xb4bec8], ['b', 0, 0, 0, 0.05, 0.012, 0.56, 0xb4bec8], ['c', 0, 0, 0, 0.03, 0.04, 0, D]],
+  bossCore: [['i', 0, 0, 0, 0.27, 0, 0, 0x4a2c66], ['s', 0, 0, 0.21, 0.1, 0, 0, MG, 2.6], ['s', 0, 0, 0.29, 0.04, 0, 0, WH, 3]],
+  bossRing: [['t', 0, 0, 0, 0.42, 0.022, 0, ST], ['s', 0.42, 0, 0, 0.045, 0, 0, MG, 2], ['s', -0.42, 0, 0, 0.045, 0, 0, MG, 2], ['s', 0, 0, 0.42, 0.045, 0, 0, CY, 2], ['s', 0, 0, -0.42, 0.045, 0, 0, CY, 2]],
+  bossCable: [['c', 0, 0.3, 0, 0.025, 0.6, 0, D], ['c', 0.12, 0.33, -0.1, 0.015, 0.54, 0, D], ['c', -0.12, 0.33, -0.1, 0.015, 0.54, 0, D]],
+  spiderBody: [['s', 0, 0.02, -0.04, 0.13, 0.7, 1.2, 0x2b3038], ['s', 0, 0.02, 0.12, 0.075, 0, 0, 0x3a4250], ['s', 0.03, 0.05, 0.18, 0.018, 0, 0, RED, 2.5], ['s', -0.03, 0.05, 0.18, 0.018, 0, 0, RED, 2.5], ['s', 0.055, 0.03, 0.16, 0.012, 0, 0, RED, 2.5], ['s', -0.055, 0.03, 0.16, 0.012, 0, 0, RED, 2.5], ['b', 0, 0.09, -0.06, 0.05, 0.02, 0.16, OR, 0.8]],
+  spiderLeg: [['b', 0.1, 0.06, 0, 0.2, 0.025, 0.025, 0x3a4250], ['b', 0.21, -0.04, 0, 0.025, 0.2, 0.025, D]],
+  turretBase: [['c', 0, 0.06, 0, 0.2, 0.12, 0, NV], ['c', 0, 0.22, 0, 0.06, 0.24, 0, D], ['t', 0, 0.12, 0, 0.17, 0.015, 0, YE, 0.4]],
+  turretHead: [['b', 0, 0, 0, 0.22, 0.15, 0.26, 0x6a7480], ['c', 0.06, 0, 0.2, 0.025, 0.02, 0, D], ['b', 0.06, 0, 0.22, 0.045, 0.045, 0.2, D], ['b', -0.06, 0, 0.22, 0.045, 0.045, 0.2, D], ['b', 0, 0.05, 0.132, 0.12, 0.025, 0.01, RED, 2.2]],
+  wreckS: [['b', 0.05, 0.03, 0, 0.16, 0.06, 0.1, ST, 0, 0.5], ['b', -0.1, 0.03, 0.08, 0.1, 0.05, 0.12, D, 0, 1.2], ['b', 0.02, 0.025, -0.12, 0.09, 0.04, 0.07, NV, 0, 2], ['b', 0, 0.05, 0, 0.05, 0.03, 0.05, OR, 1.2]],
+  wreckL: [['b', 0.1, 0.05, 0, 0.3, 0.1, 0.22, 0x4a2c66, 0, 0.4], ['b', -0.22, 0.04, 0.15, 0.2, 0.08, 0.2, D, 0, 1.1], ['b', 0.05, 0.04, -0.25, 0.18, 0.07, 0.14, ST, 0, 2.2], ['b', 0.25, 0.03, 0.2, 0.12, 0.05, 0.1, NV, 0, 0.9], ['b', 0, 0.09, 0, 0.08, 0.04, 0.08, MG, 1.6]],
+  medkit: [['b', 0, 0, 0, 0.22, 0.16, 0.15, WH], ['b', 0, 0, 0, 0.226, 0.11, 0.04, RED, 0.5], ['b', 0, 0, 0, 0.226, 0.04, 0.11, RED, 0.5]],
+  ammo: [['c', 0, 0, 0, 0.07, 0.2, 0, D], ['c', 0, 0, 0, 0.074, 0.11, 0, YE, 1.4], ['c', 0, 0.115, 0, 0.03, 0.03, 0, CY, 1.6]],
+  armor: [['b', 0, 0.02, 0, 0.2, 0.22, 0.05, KB, 0.4], ['b', 0, 0.03, 0, 0.12, 0.14, 0.06, CY, 1.3], ['b', 0, -0.12, 0, 0.1, 0.06, 0.05, KB, 0.4]],
+  keyR: [['b', 0, 0, 0, 0.2, 0.13, 0.024, RED, 1.5], ['b', -0.04, 0.02, 0, 0.07, 0.04, 0.03, WH, 1.2]],
+  keyB: [['b', 0, 0, 0, 0.2, 0.13, 0.024, KB, 1.5], ['b', -0.04, 0.02, 0, 0.07, 0.04, 0.03, WH, 1.2]],
+  rifle: [['b', 0, 0, 0, 0.06, 0.07, 0.4, ST], ['b', 0, 0, 0.1, 0.066, 0.04, 0.16, CY, 1.6], ['b', 0, -0.06, -0.12, 0.05, 0.1, 0.06, D]],
+  plasma: [['b', 0, 0, 0, 0.12, 0.12, 0.36, 0x46544a], ['b', 0, 0, 0.05, 0.126, 0.126, 0.12, GR, 1.6], ['c', 0, 0, 0.19, 0.045, 0.04, 0, D]],
+  chip: [['b', 0, 0, 0, 0.14, 0.14, 0.024, GR, 1.3], ['b', 0, 0, 0, 0.07, 0.07, 0.03, YE, 1.2]],
+  canister: [['c', 0, 0.25, 0, 0.14, 0.5, 0, 0xc22a22], ['c', 0, 0.28, 0, 0.145, 0.1, 0, YE, 0.25], ['c', 0, 0.52, 0, 0.08, 0.04, 0, D]],
+  crate: [['b', 0, 0.26, 0, 0.6, 0.52, 0.6, 0x4d5a66], ['b', 0, 0.26, 0, 0.61, 0.08, 0.61, OR, 0.2], ['b', 0, 0.525, 0, 0.54, 0.02, 0.54, D]],
+  terminal: [['b', 0, 0.3, 0, 0.5, 0.6, 0.34, NV], ['b', 0, 0.7, -0.05, 0.46, 0.3, 0.06, D], ['b', 0, 0.7, -0.015, 0.4, 0.24, 0.01, CY, 1.6], ['b', 0, 0.61, 0.08, 0.36, 0.02, 0.14, ST], ['b', 0.12, 0.625, 0.08, 0.05, 0.012, 0.05, GR, 1.8], ['b', -0.1, 0.625, 0.08, 0.05, 0.012, 0.05, YE, 1.5]],
+  pillar: [['c', 0, 0.5, 0, 0.065, 0.84, 0, CY, 2.2], ['c', 0, 0.04, 0, 0.17, 0.08, 0, D], ['c', 0, 0.96, 0, 0.17, 0.08, 0, D], ['b', 0.11, 0.5, 0.11, 0.03, 0.84, 0.03, D], ['b', -0.11, 0.5, 0.11, 0.03, 0.84, 0.03, D], ['b', 0.11, 0.5, -0.11, 0.03, 0.84, 0.03, D], ['b', -0.11, 0.5, -0.11, 0.03, 0.84, 0.03, D]],
+  pipe: [['c', 0, 0, 0, 0.045, 1, 0, 0x5a646e], ['c', 0, 0.3, 0, 0.055, 0.05, 0, 0x8a6a2a], ['c', 0, -0.3, 0, 0.055, 0.05, 0, 0x8a6a2a]],
+  gun0: [['b', 0, -0.03, -0.02, 0.044, 0.044, 0.14, 0x2e343a], ['c', 0, -0.01, 0.11, 0.012, 0.01, 0, 0x59626c], ['b', 0, -0.01, 0.13, 0.024, 0.024, 0.16, 0x59626c], ['b', 0, -0.01, 0.22, 0.04, 0.04, 0.05, CY, 1.4]],
+  gun1: [['b', 0, 0, 0.04, 0.044, 0.06, 0.17, 0x59626c], ['b', 0, -0.055, -0.02, 0.04, 0.08, 0.044, 0x2e343a], ['b', 0, 0.034, 0.07, 0.012, 0.01, 0.07, RED, 1.4], ['b', 0, 0, 0.13, 0.024, 0.032, 0.016, 0x2e343a]],
+  gun2: [['b', 0, -0.01, 0.06, 0.06, 0.08, 0.28, 0x59626c], ['b', 0, -0.07, -0.03, 0.044, 0.08, 0.05, 0x2e343a], ['b', -0.013, 0, 0.23, 0.018, 0.022, 0.1, 0x2e343a], ['b', 0.013, 0, 0.23, 0.018, 0.022, 0.1, 0x2e343a], ['b', 0, 0.034, 0.05, 0.028, 0.012, 0.14, CY, 1.3]],
+  gun3: [['b', 0, -0.02, 0.06, 0.11, 0.12, 0.28, 0x46544a], ['b', 0, -0.1, -0.03, 0.05, 0.08, 0.06, 0x2e343a], ['c', 0, -0.02, 0.22, 0.045, 0.06, 0, 0x2e343a], ['b', 0, 0.044, 0.08, 0.06, 0.012, 0.12, GR, 1.4], ['s', 0, -0.02, 0.255, 0.028, 0, 0, GR, 1.6]],
+  flash: [['i', 0, 0, 0, 0.035, 0, 0, WH, 3]]
+};
+function mk(name, shadow) { return model(name, MODELS[name], shadow); }
+
+/* ---------- betöltés ---------- */
+async function init(canvas, isTouch, onProgress) {
+  touch = isTouch;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  } catch (e) { renderer = null; return false; }
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x05080c, 0.07);
+  camera = new THREE.PerspectiveCamera(68, 1, 0.02, 80);
+  camera.rotation.order = 'YXZ';
+  scene.add(camera);
+  hemi = new THREE.HemisphereLight(0xffffff, 0x202020, 0.5);
+  scene.add(hemi);
+
+  // zseblámpa a játékos kezében: ez vet árnyékot
+  flashlight = new THREE.SpotLight(0xfff0dd, 3.2, 14, 0.6, 0.6, 1.2);
+  flashlight.shadow.mapSize.set(1024, 1024);
+  flashlight.shadow.camera.near = 0.1; flashlight.shadow.camera.far = 14;
+  flashlight.shadow.bias = -0.003;
+  flashlight.position.set(0.1, -0.04, -0.45);
+  camera.add(flashlight); camera.add(flashlight.target);
+  flashlight.target.position.set(0.06, 0, -2);
+  for (let i = 0; i < 6; i++) { const l = new THREE.PointLight(0xffffff, 0, 6, 1.4); lightPool.push(l); scene.add(l); }
+
+  if (onProgress) onProgress(0.15);
+  makeMaterials();
+  if (onProgress) onProgress(0.45);
+
+  // animált robot (CC0, Quaternius): őrrobot és nehézgép alapja
+  try {
+    const gltf = await new GLTFLoader().loadAsync('assets/robot.glb', ev => { if (onProgress && ev.total) onProgress(0.45 + 0.45 * ev.loaded / ev.total); });
+    robotSrc = gltf.scene; robotClips = gltf.animations;
+    const box = new THREE.Box3().setFromObject(robotSrc);
+    robotHeight = Math.max(0.001, box.max.y - box.min.y);
+  } catch (e) { console.warn('A robotmodell nem töltődött be, egyszerű modell lesz helyette.', e); robotSrc = null; }
+
+  // kézben tartott fegyverek
+  viewGun = new THREE.Group();
+  viewGun.scale.setScalar(0.36);
+  camera.add(viewGun);
+  const fill = new THREE.PointLight(0xdfe8ff, 0.35, 3, 1.2); // halvány derítés a kéz és a közeli tárgyak miatt
+  fill.position.set(0, 0.1, 0.1); camera.add(fill);
+  for (let i = 0; i < 4; i++) { const g = mk('gun' + i); g.visible = false; g.rotation.y = Math.PI; viewGun.add(g); gunModels.push(g); }
+  const mf = mk('flash'); mf.visible = false; viewGun.add(mf); viewGun.userData.flash = mf;
+
+  // szikrák és lövedékek egyetlen példányosított hálóban
+  parts = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), 300);
+  parts.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  parts.setColorAt(0, tmpC.set(0xffffff));
+  parts.frustumCulled = false;
+  scene.add(parts);
+  tracer = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  tracer.visible = false; scene.add(tracer);
+
+  // puha árnyékfolt a szereplők alá
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 2, 32, 32, 31);
+  gr.addColorStop(0, 'rgba(0,0,0,0.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  blobGeo = new THREE.PlaneGeometry(1, 1); blobGeo.rotateX(-Math.PI / 2);
+  blobMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: false });
+
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.5, 0.82);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  fxaa = new ShaderPass(FXAAShader);
+  composer.addPass(fxaa);
+  if (onProgress) onProgress(1);
+  return true;
+}
+function setQuality(q) {
+  quality = q === 'low' ? 'low' : 'high';
+  if (!renderer) return;
+  flashlight.castShadow = quality === 'high';
+  resize();
+}
+function resize() {
+  if (!renderer) return;
+  const cv = renderer.domElement, cap = quality === 'low' ? 1 : (touch ? 1.5 : 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, cap);
+  const w = Math.max(2, cv.clientWidth), h = Math.max(2, cv.clientHeight);
+  W = w; H = h;
+  renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
+  composer.setPixelRatio(dpr); composer.setSize(w, h);
+  fxaa.material.uniforms.resolution.value.set(1 / (w * dpr), 1 / (h * dpr));
+  const asp = w / h;
+  camera.aspect = asp;
+  camera.fov = asp < 1.2 ? THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(0.6) * 1.2 / asp)) : 68;
+  camera.updateProjectionMatrix();
+}
+
+/* ---------- pálya: geometria, sütött fények, díszletek ---------- */
+function disposeGroup(g) {
+  g.traverse(o => { if (o.geometry && o.userData.own) o.geometry.dispose(); });
+  scene.remove(g);
+}
+function buildLevel(L, theme) {
+  if (!renderer) return;
+  if (levelGroup) disposeGroup(levelGroup);
+  if (dynGroup) scene.remove(dynGroup);
+  vis.clear(); doors = [];
+  levelGroup = new THREE.Group(); dynGroup = new THREE.Group();
+  scene.add(levelGroup); scene.add(dynGroup);
+  theme = theme || { amb: [0.18, 0.2, 0.24], lamp: [0.8, 0.9, 1], fog: [0.02, 0.03, 0.045] };
+  scene.fog.color.setRGB(theme.fog[0] * 0.6, theme.fog[1] * 0.6, theme.fog[2] * 0.6);
+  scene.background = scene.fog.color;
+  hemi.color.setRGB(theme.lamp[0], theme.lamp[1], theme.lamp[2]);
+  hemi.groundColor.setRGB(theme.amb[0] * 0.5, theme.amb[1] * 0.5, theme.amb[2] * 0.5);
+  hemi.intensity = 0.55;
+
+  const w = L.w, h = L.h, map = L.map;
+  const solid = (x, y) => { if (x < 0 || y < 0 || x >= w || y >= h) return true; const t = map[y * w + x]; return t >= 1 && t <= T_EXIT; };
+  // a nagy termek belseje magasabb: ahol a csempe körül mind a 8 szomszéd nyitott padló
+  const hgt = (x, y) => {
+    if (solid(x, y) || map[y * w + x] !== 0) return 1;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (solid(x + dx, y + dy) || map[(y + dy) * w + x + dx] !== 0) return 1;
+    return HIGH;
+  };
+
+  const lights = [], lamp = new Uint8Array(w * h), LI = 0.5;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x, t = map[i];
+    if (t === 0 && x % 3 === 1 && y % 3 === 1) { lamp[i] = 1; lights.push([x + 0.5, hgt(x, y) - 0.1, y + 0.5, theme.lamp[0] * LI, theme.lamp[1] * LI, theme.lamp[2] * LI, 5]); }
+    else if (t === T_DOOR_R) lights.push([x + 0.5, 0.5, y + 0.5, 0.6, 0.08, 0.06, 2.8]);
+    else if (t === T_DOOR_B) lights.push([x + 0.5, 0.5, y + 0.5, 0.08, 0.22, 0.7, 2.8]);
+    else if (t === T_EXIT) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!solid(x + dx, y + dy)) lights.push([x + 0.5 + dx * 0.8, 0.5, y + 0.5 + dy * 0.8, 0.1, 0.65, 0.22, 3.6]);
+  }
+  for (const it of L.items) if (it.type === 'pillar') lights.push([it.x, 0.5, it.y, 0.18, 0.6, 0.75, 4.2]);
+  for (const it of L.items) if (it.type === 'terminal') lights.push([it.x, 0.7, it.y, 0.12, 0.45, 0.55, 2.6]);
+  const clear = (x0, z0, x1, z1) => {
+    const dx = x1 - x0, dz = z1 - z0, n = Math.ceil(Math.hypot(dx, dz) / 0.15);
+    for (let i = 1; i < n; i++) if (solid(Math.floor(x0 + dx * i / n), Math.floor(z0 + dz * i / n))) return false;
     return true;
-  }
-  function setQuality(q) { quality = q === 'low' ? 'low' : 'high'; resize(); }
-  function resize() {
-    if (!gl) return;
-    const cap = quality === 'low' ? 1 : (touch ? 1.5 : 2);
-    const dpr = Math.min(window.devicePixelRatio || 1, cap);
-    const w = Math.max(2, Math.floor(cv.clientWidth * dpr)), h = Math.max(2, Math.floor(cv.clientHeight * dpr));
-    const need = quality === 'high';
-    if (w === W && h === H && !!fbScene === need) return;
-    W = w; H = h; cv.width = w; cv.height = h;
-    freeTarget(fbScene); freeTarget(fbA); freeTarget(fbB);
-    fbScene = fbA = fbB = null;
-    if (need) {
-      const qw = Math.max(2, w >> 2), qh = Math.max(2, h >> 2);
-      fbScene = target(w, h, true); fbA = target(qw, qh, false); fbB = target(qw, qh, false);
-      if (!fbScene || !fbA || !fbB) { freeTarget(fbScene); freeTarget(fbA); freeTarget(fbB); fbScene = fbA = fbB = null; }
+  };
+  const out = [0, 0, 0], AMB = 0.35;
+  const bake = (px, py, pz, nx, ny, nz, tx, tz) => {
+    let r = theme.amb[0] * AMB, g = theme.amb[1] * AMB, b = theme.amb[2] * AMB;
+    const sx = px * 0.8 + tx * 0.2, sz = pz * 0.8 + tz * 0.2;
+    for (const l of lights) {
+      const dx = l[0] - px, dy = l[1] - py, dz = l[2] - pz, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (d >= l[6] || !clear(l[0], l[2], sx, sz)) continue;
+      let a = 1 - d / l[6];
+      a *= a * Math.max(0.3, (dx * nx + dy * ny + dz * nz) / Math.max(d, 0.001));
+      r += l[3] * a; g += l[4] * a; b += l[5] * a;
     }
-  }
-
-  /* ---------- mátrixok ---------- */
-  function camera(ex, ey, ez, yaw) {
-    const asp = W / H;
-    let fovy = 1.2;
-    if (asp < 1.2) fovy = 2 * Math.atan(Math.tan(0.62) * 1.2 / asp);
-    const t = 1 / Math.tan(fovy / 2), n = 0.04, f = 80;
-    proj.fill(0);
-    proj[0] = t / asp; proj[5] = t; proj[10] = (f + n) / (n - f); proj[11] = -1; proj[14] = 2 * f * n / (n - f);
-    const c = Math.cos(yaw), s = Math.sin(yaw);
-    // jobbra: (-s,0,c), fel: (0,1,0), előre: (c,0,s)
-    view[0] = -s; view[4] = 0; view[8] = c; view[12] = s * ex - c * ez;
-    view[1] = 0; view[5] = 1; view[9] = 0; view[13] = -ey;
-    view[2] = -c; view[6] = 0; view[10] = -s; view[14] = c * ex + s * ez;
-    view[3] = 0; view[7] = 0; view[11] = 0; view[15] = 1;
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
-      let v = 0;
-      for (let k = 0; k < 4; k++) v += proj[k * 4 + j] * view[i * 4 + k];
-      vp[i * 4 + j] = v;
-    }
-  }
-
-  /* ---------- pályageometria sütött fényekkel ---------- */
-  function buildLevel(L, theme) {
-    const w = L.w, h = L.h, map = L.map;
-    theme = theme || { amb: [0.18, 0.2, 0.24], lamp: [0.8, 0.9, 1], fog: [0.02, 0.03, 0.045] };
-    fog[0] = theme.fog[0]; fog[1] = theme.fog[1]; fog[2] = theme.fog[2];
-    const solid = (x, y) => { if (x < 0 || y < 0 || x >= w || y >= h) return true; const t = map[y * w + x]; return t >= 1 && t <= T_EXIT; };
-
-    // állandó fényforrások
-    const lights = [], lamp = new Uint8Array(w * h);
-    const LI = 0.72;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = y * w + x, t = map[i];
-      if (t === 0 && x % 3 === 1 && y % 3 === 1) { lamp[i] = 1; lights.push([x + 0.5, 0.9, y + 0.5, theme.lamp[0] * LI, theme.lamp[1] * LI, theme.lamp[2] * LI, 4.8]); }
-      else if (t === T_DOOR_R) lights.push([x + 0.5, 0.5, y + 0.5, 0.75, 0.12, 0.1, 2.8]);
-      else if (t === T_DOOR_B) lights.push([x + 0.5, 0.5, y + 0.5, 0.12, 0.3, 0.85, 2.8]);
-      else if (t === T_EXIT) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!solid(x + dx, y + dy)) lights.push([x + 0.5 + dx * 0.8, 0.5, y + 0.5 + dy * 0.8, 0.15, 0.8, 0.3, 3.6]);
-    }
-    for (const it of L.items) if (it.type === 'pillar') lights.push([it.x, 0.5, it.y, 0.25, 0.75, 0.9, 4.2]);
-    const clear = (x0, z0, x1, z1) => {
-      const dx = x1 - x0, dz = z1 - z0, n = Math.ceil(Math.hypot(dx, dz) / 0.15);
-      for (let i = 1; i < n; i++) if (solid(Math.floor(x0 + dx * i / n), Math.floor(z0 + dz * i / n))) return false;
-      return true;
-    };
-    const out = [0, 0, 0];
-    const bake = (px, py, pz, nx, ny, nz, tx, tz) => {
-      let r = theme.amb[0], g = theme.amb[1], b = theme.amb[2];
-      const sx = px * 0.8 + tx * 0.2, sz = pz * 0.8 + tz * 0.2;
-      for (const l of lights) {
-        const dx = l[0] - px, dy = l[1] - py, dz = l[2] - pz, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (d >= l[6] || !clear(l[0], l[2], sx, sz)) continue;
-        let a = 1 - d / l[6];
-        a *= a;
-        if (nx !== 2) a *= Math.max(0.3, (dx * nx + dy * ny + dz * nz) / Math.max(d, 0.001));
-        r += l[3] * a; g += l[4] * a; b += l[5] * a;
-      }
-      out[0] = r; out[1] = g; out[2] = b;
-    };
-
-    const groups = {};
-    const arr = k => groups[k] || (groups[k] = []);
-    const corner = (cx, cz) => (solid(cx - 1, cz - 1) ? 1 : 0) + (solid(cx, cz - 1) ? 1 : 0) + (solid(cx - 1, cz) ? 1 : 0) + (solid(cx, cz) ? 1 : 0);
-    const V = (a, x, y, z, nx, ny, nz, u, v, ao, tx, tz) => {
-      bake(x, y, z, nx, ny, nz, tx, tz);
-      a.push(x, y, z, nx, ny, nz, u, v, out[0] * ao, out[1] * ao, out[2] * ao);
-    };
-    L.amb = new Float32Array(w * h * 3);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      if (solid(x, y)) continue;
-      const i = y * w + x, tx = x + 0.5, tz = y + 0.5;
-      bake(tx, 0.5, tz, 2, 0, 0, tx, tz);
-      L.amb[i * 3] = out[0]; L.amb[i * 3 + 1] = out[1]; L.amb[i * 3 + 2] = out[2];
-      const cs = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]];
-      // padló és mennyezet
-      for (const top of [0, 1]) {
-        const a = arr(top ? (lamp[i] ? 'lamp' : 'ceil') : 'floor'), yy = top ? 1 : 0, ny = top ? -1 : 1;
-        for (const k of [0, 1, 2, 0, 2, 3]) {
-          const cx = cs[k][0], cz = cs[k][1];
-          V(a, cx, yy, cz, 0, ny, 0, cx, top ? cz : -cz, 1 - 0.19 * corner(cx, cz), tx, tz);
-        }
-      }
-      // falak a szomszédos tömör csempék felé
-      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        if (!solid(x + dx, y + dz)) continue;
+    out[0] = r; out[1] = g; out[2] = b;
+  };
+  const groups = {};
+  const arr = k => groups[k] || (groups[k] = { p: [], n: [], u: [], b: [] });
+  const corner = (cx, cz) => (solid(cx - 1, cz - 1) ? 1 : 0) + (solid(cx, cz - 1) ? 1 : 0) + (solid(cx - 1, cz) ? 1 : 0) + (solid(cx, cz) ? 1 : 0);
+  const V = (a, x, y, z, nx, ny, nz, u, v, ao, tx, tz) => {
+    bake(x, y, z, nx, ny, nz, tx, tz);
+    a.p.push(x, y, z); a.n.push(nx, ny, nz); a.u.push(u, v); a.b.push(out[0] * ao, out[1] * ao, out[2] * ao);
+  };
+  // függőleges négyszög az (ax,az)–(bx,bz) él mentén, y0-tól y1-ig, n normálissal
+  const wall = (a, ax, az, bx, bz, y0, y1, nx, nz, aoA, aoB, tx, tz) => {
+    const q = [[ax, y1, az, 0, 1 - y1, aoA * 0.9], [bx, y1, bz, 1, 1 - y1, aoB * 0.9], [bx, y0, bz, 1, 1 - y0, aoB * 0.8], [ax, y0, az, 0, 1 - y0, aoA * 0.8]];
+    for (const k of [0, 1, 2, 0, 2, 3]) { const p = q[k]; V(a, p[0], p[1], p[2], nx, 0, nz, p[3], p[4], p[5], tx, tz); }
+  };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (solid(x, y)) continue;
+    const i = y * w + x, tx = x + 0.5, tz = y + 0.5, ch = hgt(x, y);
+    const cs = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]];
+    const fl = arr('floor'), ce = arr(lamp[i] ? 'lamp' : 'ceil');
+    for (const k of [0, 2, 1, 0, 3, 2]) { const cx = cs[k][0], cz = cs[k][1]; V(fl, cx, 0, cz, 0, 1, 0, cx, -cz, 1 - 0.19 * corner(cx, cz), tx, tz); }
+    for (const k of [0, 1, 2, 0, 2, 3]) { const cx = cs[k][0], cz = cs[k][1]; V(ce, cx, ch, cz, 0, -1, 0, cx, cz, ch > 1 ? 1 : 1 - 0.19 * corner(cx, cz), tx, tz); }
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = -dx, nz = -dz, Tx = -nz, Tz = nx, cx = tx + dx * 0.5, cz = tz + dz * 0.5;
+      const ax = cx - Tx * 0.5, az = cz - Tz * 0.5, bx = cx + Tx * 0.5, bz = cz + Tz * 0.5;
+      if (solid(x + dx, y + dz)) {
         const inb = x + dx >= 0 && y + dz >= 0 && x + dx < w && y + dz < h;
-        const a = arr(inb ? map[(y + dz) * w + x + dx] : 1);
-        const nx = -dx, nz = -dz, Tx = -nz, Tz = nx;
-        const cx = tx + dx * 0.5, cz = tz + dz * 0.5;
-        const ax = cx - Tx * 0.5, az = cz - Tz * 0.5, bx = cx + Tx * 0.5, bz = cz + Tz * 0.5;
         const aoA = corner(Math.round(ax), Math.round(az)) >= 3 ? 0.6 : 1, aoB = corner(Math.round(bx), Math.round(bz)) >= 3 ? 0.6 : 1;
-        const q = [[ax, 1, az, 0, 0, aoA * 0.9], [bx, 1, bz, 1, 0, aoB * 0.9], [bx, 0, bz, 1, 1, aoB * 0.8], [ax, 0, az, 0, 1, aoA * 0.8]];
-        for (const k of [0, 1, 2, 0, 2, 3]) { const p = q[k]; V(a, p[0], p[1], p[2], nx, 0, nz, p[3], p[4], p[5], tx, tz); }
-      }
+        wall(arr(inb ? map[(y + dz) * w + x + dx] : 1), ax, az, bx, bz, 0, 1, nx, nz, aoA, aoB, tx, tz);
+      } else if (hgt(x + dx, y + dz) < ch) wall(arr('edge'), ax, az, bx, bz, 1, ch, nx, nz, 0.8, 0.8, tx, tz);
     }
-    let total = 0;
-    for (const k in groups) total += groups[k].length;
-    const data = new Float32Array(total), list = [];
-    let off = 0;
-    for (const k in groups) { data.set(groups[k], off); list.push({ key: k, start: off / WF, count: groups[k].length / WF }); off += groups[k].length; }
-    gl.bindBuffer(gl.ARRAY_BUFFER, lvlVbo);
-    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-
-    // a kapulap arra a tengelyre áll, amelyiken több fal fogja közre
-    const doors = [];
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = y * w + x;
-      if (map[i] < 10) continue;
-      const alongX = (solid(x - 1, y) ? 1 : 0) + (solid(x + 1, y) ? 1 : 0) >= (solid(x, y - 1) ? 1 : 0) + (solid(x, y + 1) ? 1 : 0);
-      doors.push({ i, x, y, key: map[i], alongX });
-    }
-    doorData = new Float32Array(Math.max(1, doors.length) * 18 * WF);
-    level = { list, doors };
   }
-  function amb(x, z) {
-    const L = G.L, i = ((z | 0) * L.w + (x | 0)) * 3, a = L.amb;
-    ambOut[0] = a[i] || 0.2; ambOut[1] = a[i + 1] || 0.2; ambOut[2] = a[i + 2] || 0.2;
-    return ambOut;
-  }
-  const ambOut = [0.2, 0.2, 0.2];
-
-  /* ---------- kockaköteg a modellekhez ---------- */
-  const NS = [1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1];
-  const CS = (function () {
-    const quads = [
-      [[1, -1, -1], [1, 1, -1], [1, 1, 1], [1, -1, 1]], [[-1, -1, -1], [-1, 1, -1], [-1, 1, 1], [-1, -1, 1]],
-      [[-1, 1, -1], [1, 1, -1], [1, 1, 1], [-1, 1, 1]], [[-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]],
-      [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]], [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1]]
-    ];
-    const o = [];
-    for (const q of quads) for (const k of [0, 1, 2, 0, 2, 3]) o.push(q[k][0], q[k][1], q[k][2]);
-    return new Float32Array(o);
-  })();
-  // egy modell helye és iránya; a helyi tengelyek: x előre, y fel, z jobbra
-  function ent(x, y, z, yaw, a, flash) {
-    eX = x; eY = y; eZ = z; eC = Math.cos(yaw); eS = Math.sin(yaw);
-    aR = a[0]; aG = a[1]; aB = a[2]; eF = flash || 0;
-  }
-  function box(lx, ly, lz, hx, hy, hz, col, em, yaw2) {
-    if (bn >= MAXB) return;
-    let c2 = 1, s2 = 0;
-    if (yaw2) { c2 = Math.cos(yaw2); s2 = Math.sin(yaw2); }
-    let r = col[0], g = col[1], b = col[2];
-    em = em || 0;
-    if (eF > 0) { r += (1 - r) * eF; g += (1 - g) * eF; b += (1 - b) * eF; em += eF * 1.4; }
-    let o = bn * 36 * BF;
-    for (let f = 0; f < 6; f++) {
-      const nx = NS[f * 3], ny = NS[f * 3 + 1], nz = NS[f * 3 + 2];
-      const ax = nx * c2 - nz * s2, az = nx * s2 + nz * c2;
-      const wnx = ax * eC - az * eS, wnz = ax * eS + az * eC;
-      for (let v = 0; v < 6; v++) {
-        const k = (f * 6 + v) * 3, ox = CS[k] * hx, oz = CS[k + 2] * hz;
-        const qx = ox * c2 - oz * s2 + lx, qz = ox * s2 + oz * c2 + lz;
-        bd[o++] = eX + qx * eC - qz * eS; bd[o++] = eY + ly + CS[k + 1] * hy; bd[o++] = eZ + qx * eS + qz * eC;
-        bd[o++] = wnx; bd[o++] = ny; bd[o++] = wnz;
-        bd[o++] = r; bd[o++] = g; bd[o++] = b;
-        bd[o++] = aR; bd[o++] = aG; bd[o++] = aB;
-        bd[o++] = em;
-      }
-    }
-    bn++;
-  }
-  function flushBoxes() {
-    if (!bn) return;
-    const S = BF * 4, a = pB.a;
-    gl.bindBuffer(gl.ARRAY_BUFFER, boxVbo);
-    gl.bufferData(gl.ARRAY_BUFFER, bd.subarray(0, bn * 36 * BF), gl.DYNAMIC_DRAW);
-    gl.vertexAttribPointer(a.aPos, 3, gl.FLOAT, false, S, 0);
-    gl.vertexAttribPointer(a.aNor, 3, gl.FLOAT, false, S, 12);
-    gl.vertexAttribPointer(a.aCol, 3, gl.FLOAT, false, S, 24);
-    gl.vertexAttribPointer(a.aAmb, 3, gl.FLOAT, false, S, 36);
-    gl.vertexAttribPointer(a.aEm, 1, gl.FLOAT, false, S, 48);
-    gl.drawArrays(gl.TRIANGLES, 0, bn * 36);
-    bn = 0;
+  for (const k in groups) {
+    const a = groups[k], g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(a.p, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(a.n, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(a.u, 2));
+    g.setAttribute('bake', new THREE.Float32BufferAttribute(a.b, 3));
+    const m = new THREE.Mesh(g, mats[k] || mats[1]);
+    m.userData.own = true; m.castShadow = true; m.receiveShadow = true;
+    levelGroup.add(m);
   }
 
-  /* ---------- képkocka ---------- */
-  function addLight(x, y, z, r, g, b, rad) { cand.push([x, y, z, r, g, b, rad, 0]); }
-  function gatherLights(ex, ey, ez) {
-    const L = G.L, p = G.p;
-    cand.length = 0;
-    const c = Math.cos(p.a), s = Math.sin(p.a), w = WEAPONS[p.cur];
-    if (p.fireT > 0) {
-      const k = w.kind === 'melee' ? 0.8 : 1.7, col = Models.weaponLight[p.cur];
-      addLight(ex + c * 0.5, ey, ez + s * 0.5, col[0] * k, col[1] * k, col[2] * k, 5.5);
-    }
-    for (const pr of L.proj) { const col = Models.projCol[pr.kind]; addLight(pr.x, 0.5, pr.y, col[0] * 1.3, col[1] * 1.3, col[2] * 1.3, 3.6); }
-    for (const f of L.fx) { const k = Math.max(0, 1 - f.t / f.dur) * (f.small ? 1.4 : 2.6); addLight(f.x, 0.5, f.y, f.col[0] * k, f.col[1] * k, f.col[2] * k, f.small ? 2.6 : 6.5); }
-    const b = L.boss;
-    if (b && b.state !== 'dead') addLight(b.x, 0.55, b.y, 0.75, 0.2, 0.65, 4.5);
-    for (const l of cand) l[7] = (l[0] - ex) * (l[0] - ex) + (l[2] - ez) * (l[2] - ez);
-    if (cand.length > 7) cand.sort((a, b2) => a[7] - b2[7]);
-    lPos.fill(0); lCol.fill(0);
-    lPos[0] = ex; lPos[1] = ey; lPos[2] = ez; lPos[3] = 6.5;
-    lCol[0] = 0.5; lCol[1] = 0.48; lCol[2] = 0.44;
-    for (let i = 1; i < 8; i++) {
-      const l = cand[i - 1];
-      if (!l) { lPos[i * 4 + 3] = 0.001; continue; }
-      lPos[i * 4] = l[0]; lPos[i * 4 + 1] = l[1]; lPos[i * 4 + 2] = l[2]; lPos[i * 4 + 3] = l[6];
-      lCol[i * 3] = l[3]; lCol[i * 3 + 1] = l[4]; lCol[i * 3 + 2] = l[5];
-    }
-  }
-  function useProgram(P, ex, ey, ez) {
-    gl.useProgram(P.p);
-    gl.uniformMatrix4fv(P.u.uVP, false, vp);
-    gl.uniform3f(P.u.uEye, ex, ey, ez);
-    gl.uniform4fv(P.u.uLPos, lPos);
-    gl.uniform3fv(P.u.uLCol, lCol);
-    gl.uniform3f(P.u.uFog, fog[0], fog[1], fog[2]);
-  }
-  function attribs(P, on) { for (const k in P.a) if (P.a[k] >= 0) { if (on) gl.enableVertexAttribArray(P.a[k]); else gl.disableVertexAttribArray(P.a[k]); } }
-  function worldPointers() {
-    const S = WF * 4, a = pW.a;
-    gl.vertexAttribPointer(a.aPos, 3, gl.FLOAT, false, S, 0);
-    gl.vertexAttribPointer(a.aNor, 3, gl.FLOAT, false, S, 12);
-    gl.vertexAttribPointer(a.aUV, 2, gl.FLOAT, false, S, 24);
-    gl.vertexAttribPointer(a.aLight, 3, gl.FLOAT, false, S, 32);
-  }
-  function bindTex(key) {
-    const t = tex[key] || tex[1];
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.c);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t.n);
-  }
-  // egy függőleges négyszög (kapulap oldala) a dinamikus tömbbe
-  function wallQuad(o, cx, cz, nx, nz, hw, l) {
-    const Tx = -nz, Tz = nx, d = doorData;
-    const q = [[cx - Tx * hw, 1, cz - Tz * hw, 0, 0], [cx + Tx * hw, 1, cz + Tz * hw, 1, 0], [cx + Tx * hw, 0, cz + Tz * hw, 1, 1], [cx - Tx * hw, 0, cz - Tz * hw, 0, 1]];
-    for (const k of [0, 1, 2, 0, 2, 3]) {
-      const p = q[k];
-      d[o++] = p[0]; d[o++] = p[1]; d[o++] = p[2]; d[o++] = nx; d[o++] = 0; d[o++] = nz; d[o++] = p[3]; d[o++] = p[4]; d[o++] = l[0]; d[o++] = l[1]; d[o++] = l[2];
-    }
-    return o;
-  }
-  function drawDoors() {
-    const L = G.L;
-    let o = 0;
-    for (const d of level.doors) {
-      const op = L.door[d.i] * 0.97, l = amb(d.x, d.y);
-      l[0] *= 0.8; l[1] *= 0.8; l[2] *= 0.8;
-      const ax = d.alongX ? 1 : 0, az = d.alongX ? 0 : 1;
-      const cx = d.x + 0.5 + ax * op, cz = d.y + 0.5 + az * op;
-      o = wallQuad(o, cx + az * 0.07, cz + ax * 0.07, az, ax, 0.5, l);
-      o = wallQuad(o, cx - az * 0.07, cz - ax * 0.07, -az, -ax, 0.5, l);
-      o = wallQuad(o, cx - ax * 0.5, cz - az * 0.5, -ax, -az, 0.07, l);
-    }
-    if (!o) return;
-    gl.bindBuffer(gl.ARRAY_BUFFER, doorVbo);
-    gl.bufferData(gl.ARRAY_BUFFER, doorData, gl.DYNAMIC_DRAW);
-    worldPointers();
-    for (let k = 0; k < level.doors.length; k++) {
-      bindTex(level.doors[k].key); gl.drawArrays(gl.TRIANGLES, k * 18, 12);
-      bindTex('edge'); gl.drawArrays(gl.TRIANGLES, k * 18 + 12, 6);
-    }
-  }
-  function quadPass(P, fb, w, h) {
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-    gl.viewport(0, 0, w, h);
-    gl.bindBuffer(gl.ARRAY_BUFFER, quadVbo);
-    gl.enableVertexAttribArray(P.a.aP);
-    gl.vertexAttribPointer(P.a.aP, 2, gl.FLOAT, false, 0, 0);
-    gl.drawArrays(gl.TRIANGLES, 0, 6);
-    gl.disableVertexAttribArray(P.a.aP);
-  }
-  function draw() {
-    if (!gl || !level || !G.L) return;
-    const p = G.p, hi = quality === 'high' && fbScene;
-    const ey = G.state === 'dead' ? 0.16 : 0.56 + Math.sin(p.bob * 2) * 0.012, ex = p.x, ez = p.y;
-    camera(ex, ey, ez, p.a);
-    gatherLights(ex, ey, ez);
-
-    gl.bindFramebuffer(gl.FRAMEBUFFER, hi ? fbScene.fb : null);
-    gl.viewport(0, 0, W, H);
-    gl.clearColor(fog[0], fog[1], fog[2], 1);
-    gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-
-    useProgram(pW, ex, ey, ez);
-    gl.uniform1i(pW.u.uTex, 0); gl.uniform1i(pW.u.uNrm, 1);
-    attribs(pW, true);
-    gl.bindBuffer(gl.ARRAY_BUFFER, lvlVbo);
-    worldPointers();
-    for (const g of level.list) { bindTex(g.key); gl.drawArrays(gl.TRIANGLES, g.start, g.count); }
-    drawDoors();
-    attribs(pW, false);
-
-    useProgram(pB, ex, ey, ez);
-    attribs(pB, true);
-    Models.world(ex, ey, ez);
-    flushBoxes();
-    gl.clear(gl.DEPTH_BUFFER_BIT);
-    Models.weapon(ex, ey, ez);
-    flushBoxes();
-    attribs(pB, false);
-
-    if (!hi) return;
-    gl.disable(gl.DEPTH_TEST);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.useProgram(pBright.p);
-    gl.bindTexture(gl.TEXTURE_2D, fbScene.t);
-    gl.uniform1i(pBright.u.uTex, 0); gl.uniform2f(pBright.u.uPx, 1 / W, 1 / H);
-    quadPass(pBright, fbA.fb, fbA.w, fbA.h);
-    gl.useProgram(pBlur.p);
-    gl.uniform1i(pBlur.u.uTex, 0);
-    for (let i = 0; i < 2; i++) {
-      gl.bindTexture(gl.TEXTURE_2D, fbA.t); gl.uniform2f(pBlur.u.uDir, 1 / fbA.w, 0); quadPass(pBlur, fbB.fb, fbB.w, fbB.h);
-      gl.bindTexture(gl.TEXTURE_2D, fbB.t); gl.uniform2f(pBlur.u.uDir, 0, 1 / fbA.h); quadPass(pBlur, fbA.fb, fbA.w, fbA.h);
-    }
-    gl.useProgram(pFinal.p);
-    gl.bindTexture(gl.TEXTURE_2D, fbScene.t);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, fbA.t);
-    gl.uniform1i(pFinal.u.uTex, 0); gl.uniform1i(pFinal.u.uBloom, 1); gl.uniform2f(pFinal.u.uPx, 1 / W, 1 / H);
-    quadPass(pFinal, null, W, H);
+  // ajtók: saját, csúszó lapok
+  const dGeo = new THREE.BoxGeometry(1, 1, 0.14);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x;
+    if (map[i] < 10) continue;
+    const alongX = (solid(x - 1, y) ? 1 : 0) + (solid(x + 1, y) ? 1 : 0) >= (solid(x, y - 1) ? 1 : 0) + (solid(x, y + 1) ? 1 : 0);
+    const dm = mats[map[i]], em = mats.edge;
+    const m = new THREE.Mesh(dGeo, [em, em, em, em, dm, dm]);
+    m.castShadow = true; m.receiveShadow = true;
+    if (!alongX) m.rotation.y = Math.PI / 2;
+    levelGroup.add(m);
+    doors.push({ i, x, y, alongX, m });
   }
 
-  return { init, resize, setQuality, buildLevel, draw, ent, box, amb, get quality() { return quality; }, get ok() { return !!gl; } };
-})();
+  // díszlet: csövek a folyosók mennyezetén (a pálya adataiból, mindig ugyanoda)
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    if (map[y * w + x] !== 0 || hgt(x, y) > 1) continue;
+    const ns = solid(x, y - 1) && solid(x, y + 1), ew = solid(x - 1, y) && solid(x + 1, y);
+    if (ns === ew) continue;
+    const p = mk('pipe');
+    p.rotation.set(ew ? Math.PI / 2 : 0, 0, ew ? 0 : Math.PI / 2);
+    p.position.set(x + 0.5 + (ew ? 0.32 : 0), 0.92, y + 0.5 + (ew ? 0 : 0.32));
+    levelGroup.add(p);
+  }
+}
+
+/* ---------- szereplők és tárgyak ---------- */
+const ROBOT = {
+  guard: { h: 0.82, wide: 1, tint: 0x3f6ea8, eye: 0xff3030 },
+  mech: { h: 0.98, wide: 1.28, tint: 0xa8452f, eye: 0xff9a2e }
+};
+function makeRobot(type) {
+  const cfg = ROBOT[type], g = new THREE.Group();
+  if (!robotSrc) { // tartalék, ha a modellfájl nem érhető el
+    const b = model('fallback_' + type, [['b', 0, cfg.h * 0.45, 0, 0.3 * cfg.wide, cfg.h * 0.9, 0.22, cfg.tint], ['b', 0, cfg.h * 0.82, 0.1, 0.16, 0.04, 0.04, cfg.eye, 2]], true);
+    g.add(b); g.userData = { robot: false }; return g;
+  }
+  const r = cloneSkinned(robotSrc), s = cfg.h / robotHeight, own = [];
+  r.scale.set(s * cfg.wide, s, s * cfg.wide);
+  r.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.frustumCulled = false;
+    o.material = o.material.clone(); own.push(o.material);
+    if (o.material.name === 'Main') o.material.color.set(cfg.tint);
+    else if (o.material.name === 'Black') { o.material.emissive.set(cfg.eye); o.material.emissiveIntensity = 0.8; }
+    o.material.roughness = 0.55; o.material.metalness = 0.2;
+    if (o.morphTargetDictionary && o.morphTargetDictionary.Angry !== undefined) o.morphTargetInfluences[o.morphTargetDictionary.Angry] = 1;
+  });
+  g.add(r);
+  const mixer = new THREE.AnimationMixer(r), acts = {};
+  for (const name of ['Idle', 'Walking', 'Running', 'Punch', 'Death', 'No']) {
+    const clip = THREE.AnimationClip.findByName(robotClips, name);
+    if (!clip) continue;
+    const a = mixer.clipAction(clip);
+    if (name === 'Punch' || name === 'Death' || name === 'No') { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
+    acts[name] = a;
+  }
+  g.userData = { robot: true, mixer, acts, cur: null, own };
+  return g;
+}
+function play(u, name, fade, speed) {
+  const a = u.acts[name];
+  if (!a || u.cur === name) return;
+  const prev = u.acts[u.cur];
+  a.reset(); a.timeScale = speed || 1; a.play();
+  if (prev) prev.crossFadeTo(a, fade, false); else a.fadeIn(fade);
+  u.cur = name;
+}
+function blob(size) { const b = new THREE.Mesh(blobGeo, blobMat); b.scale.set(size, 1, size); b.position.y = 0.012; b.renderOrder = 1; return b; }
+function makeEnemy(e) {
+  const g = new THREE.Group();
+  let body;
+  if (e.type === 'guard' || e.type === 'mech') { body = makeRobot(e.type); g.add(body); g.add(blob(e.type === 'mech' ? 0.95 : 0.7)); }
+  else if (e.type === 'drone') { body = new THREE.Group(); body.add(mk('droneBody', true)); const r = mk('droneRotor'); r.position.y = 0.17; body.add(r); body.userData.rotor = r; g.add(body); g.add(blob(0.5)); }
+  else if (e.type === 'boss') {
+    body = new THREE.Group(); body.add(mk('bossCore', true));
+    const r1 = mk('bossRing'), r2 = mk('bossRing'); r2.rotation.z = 1.1; r2.scale.setScalar(0.82);
+    body.add(r1); body.add(r2); body.userData.rings = [r1, r2];
+    g.add(body); const cb = mk('bossCable'); cb.position.y = 0.72; g.add(cb); g.userData.cable = cb; g.add(blob(1.1));
+  } else if (e.type === 'spider') {
+    body = new THREE.Group(); body.add(mk('spiderBody', true));
+    const legs = [];
+    for (let k = 0; k < 8; k++) { const side = k < 4 ? 1 : -1, l = mk('spiderLeg'); l.scale.x = side; l.rotation.y = side * (0.75 - (k % 4) * 0.5); l.userData.base = l.rotation.y; body.add(l); legs.push(l); }
+    body.userData.legs = legs; g.add(body); g.add(blob(0.6));
+  } else { // torony
+    body = mk('turretHead', true); body.position.y = 0.4;
+    g.add(mk('turretBase', true)); g.add(body); g.add(blob(0.6));
+  }
+  g.userData.body = body; g.userData.dead = false;
+  dynGroup.add(g);
+  return g;
+}
+function syncEnemy(e, g, t, dt, px, pz) {
+  const u = g.userData, body = u.body, ry = Math.PI / 2 - e.face;
+  g.position.set(e.x, 0, e.y);
+  const dead = e.state === 'dead';
+  if (body.userData.robot) {
+    const b = body.userData;
+    g.rotation.y = ry;
+    if (dead) play(b, 'Death', 0.1, 1.3);
+    else if (e.state === 'atk') play(b, 'Punch', 0.08, 1 / Math.max(0.2, ENEMIES[e.type].atk) * 0.6);
+    else if (e.state === 'pain') play(b, 'No', 0.05, 3);
+    else if (e.moving) play(b, e.type === 'mech' ? 'Walking' : 'Running', 0.2, e.type === 'mech' ? 0.9 : 0.75);
+    else play(b, 'Idle', 0.25, 1);
+    b.mixer.update(dt);
+    const hot = e.hitT > 0 ? 2 : e.type === 'mech' && e.state === 'atk' ? 1 : 0;
+    if (b.hot !== hot) { b.hot = hot; for (const m of b.own) if (m.name !== 'Black') { if (hot === 1) m.emissive.setRGB(0.45, 0.14, 0.02); else m.emissive.setScalar(hot ? 0.55 : 0); } }
+    return;
+  }
+  if (dead) {
+    if (!u.dead) { u.dead = true; g.remove(body); if (u.cable) g.remove(u.cable); const wr = mk(e.type === 'boss' ? 'wreckL' : 'wreckS', true); wr.rotation.y = e.seed; g.add(wr); }
+    return;
+  }
+  const pulse = 1 + Math.max(0, e.hitT) * 1.6;
+  if (e.type !== 'boss') body.scale.setScalar(pulse);
+  if (e.type === 'drone') {
+    body.position.y = 0.52 + Math.sin(t * 3 + e.seed) * 0.04;
+    body.rotation.set(e.moving ? 0.25 : 0, ry, 0);
+    body.userData.rotor.rotation.y = t * 30;
+  } else if (e.type === 'boss') {
+    body.position.y = 0.52 + Math.sin(t * 2) * 0.03;
+    body.rotation.y = ry;
+    const r = body.userData.rings;
+    r[0].rotation.y = t * 1.6; r[1].rotation.y = -t * 2.2; r[1].rotation.x = Math.sin(t) * 0.6;
+    body.scale.setScalar((e.state === 'atk' ? 1.12 : 1) * pulse * (e.phase === 3 ? 0.85 : 1));
+    r[0].visible = e.phase < 3; r[1].visible = e.phase < 2;
+  } else if (e.type === 'spider') {
+    const hang = e.hang || 0; // 1: a mennyezeten lóg, 0: a földön
+    body.position.y = 0.12 + hang * 0.78;
+    body.rotation.set(0, ry, hang * Math.PI);
+    const sp = e.moving ? 14 : 2;
+    body.userData.legs.forEach((l, k) => { l.rotation.y = l.userData.base + Math.sin(t * sp + k * 1.7) * (e.moving ? 0.35 : 0.06); });
+  } else { body.rotation.y = ry; body.rotation.x = G.L.turretsOff ? 0.5 : 0; }
+}
+const SPIN = { medkit: 1, ammo: 1, armor: 1, keyR: 1, keyB: 1, rifle: 1, plasma: 1, chip: 1 };
+function makeItem(it) {
+  const g = new THREE.Group(), m = mk(it.type, !SPIN[it.type]);
+  if (it.small) m.scale.setScalar(0.65);
+  g.add(m); g.userData.m = m;
+  if (SPIN[it.type]) g.add(blob(0.35)); else g.add(blob(it.type === 'crate' ? 0.95 : 0.55));
+  g.position.set(it.x, 0, it.y);
+  dynGroup.add(g);
+  return g;
+}
+
+/* ---------- képkocka ---------- */
+function addLight(x, y, z, col, k, rad) { cand.push([x, y, z, col[0] * k, col[1] * k, col[2] * k, rad, 0]); }
+function sync(dt) {
+  const L = G.L, p = G.p, t = G.time;
+  const dead = G.state === 'dead';
+  // kamera: rázkódás és visszarúgás
+  const sh = G.shake || 0;
+  camera.position.set(p.x + (Math.random() - 0.5) * sh * 0.05, (dead ? 0.18 : 0.56 + Math.sin(p.bob * 2) * 0.012) + (Math.random() - 0.5) * sh * 0.05, p.y);
+  camera.rotation.set((G.kick || 0) * 0.05 + (Math.random() - 0.5) * sh * 0.03, -p.a - Math.PI / 2, dead ? 0.5 : (Math.random() - 0.5) * sh * 0.03);
+
+  for (const d of doors) {
+    const op = L.door[d.i] * 0.97;
+    d.m.position.set(d.x + 0.5 + (d.alongX ? op : 0), 0.5, d.y + 0.5 + (d.alongX ? 0 : op));
+  }
+  for (const e of L.enemies) {
+    let g = vis.get(e);
+    if (!g) { g = makeEnemy(e); vis.set(e, g); }
+    syncEnemy(e, g, t, dt, p.x, p.y);
+  }
+  for (const it of L.items) {
+    let g = vis.get(it);
+    if (it.gone) { if (g) { dynGroup.remove(g); vis.delete(it); } continue; }
+    if (!g) { g = makeItem(it); vis.set(it, g); }
+    if (SPIN[it.type]) { g.userData.m.position.y = 0.22 + Math.sin(t * 2.4 + it.x + it.y) * 0.03; g.userData.m.rotation.y = t * 1.8 + it.x * 3; }
+    else if (it.type === 'canister') g.userData.m.scale.setScalar(it.fuse >= 0 ? 1.08 : 1);
+  }
+
+  // szikrák és lövedékek
+  let n = 0;
+  const put = (x, y, z, s, rot, col, k) => {
+    if (n >= 300) return;
+    tmpM.position.set(x, y, z); tmpM.rotation.set(rot, rot * 1.3, 0); tmpM.scale.setScalar(s); tmpM.updateMatrix();
+    parts.setMatrixAt(n, tmpM.matrix);
+    parts.setColorAt(n, tmpC.setRGB(col[0] * k, col[1] * k, col[2] * k));
+    n++;
+  };
+  for (const q of L.parts) put(q.x, q.y, q.z, q.size * 2 * Math.min(1, q.life / q.max * 1.6), q.rot + t * 3, q.col, 1 + q.em);
+  for (const pr of L.proj) { const c = FX_COL[pr.kind]; put(pr.x, 0.5, pr.y, 0.13, t * 7, c, 3.5); put(pr.x, 0.5, pr.y, 0.08, -t * 9, [1, 1, 1], 3.5); }
+  parts.count = n;
+  parts.instanceMatrix.needsUpdate = true;
+  if (parts.instanceColor) parts.instanceColor.needsUpdate = true;
+
+  // lövésnyom
+  if (G.tracerT > 0) {
+    const len = Math.max(0.2, G.tracerDist - 0.8), c = Math.cos(G.tracerAng), s = Math.sin(G.tracerAng), col = FX_COL['w' + p.cur];
+    tracer.visible = true;
+    tracer.position.set(p.x + c * (0.8 + len / 2) - s * 0.06, 0.49, p.y + s * (0.8 + len / 2) + c * 0.06);
+    tracer.rotation.y = -G.tracerAng; tracer.scale.set(len, 0.008, 0.008);
+    tracer.material.color.setRGB(col[0] * 4, col[1] * 4, col[2] * 4);
+  } else tracer.visible = false;
+
+  // fegyver a kézben: lengés, visszarúgás, váltás
+  const w = WEAPONS[p.cur], firing = p.fireT > 0;
+  for (let i = 0; i < 4; i++) gunModels[i].visible = i === p.cur && !dead;
+  const sw = Math.min(1, (G.swapT || 0) * 5), swing = w.kind === 'melee' && p.cool > w.rate - 0.16 ? 1 : 0;
+  viewGun.position.set(0.085 + Math.sin(p.bob) * 0.004 - swing * 0.04, -0.072 - Math.abs(Math.cos(p.bob)) * 0.003 - sw * 0.1, -0.17 + (firing && !swing ? 0.015 : 0) + (G.kick || 0) * 0.012 - swing * 0.06);
+  viewGun.rotation.set((firing && !swing ? 0.06 : 0) - sw * 0.6, swing * 0.5, 0);
+  const mf = viewGun.userData.flash;
+  mf.visible = firing && w.kind !== 'melee' && !dead;
+  if (mf.visible) { mf.position.set(0, w.kind === 'proj' ? -0.02 : 0, -0.34); mf.rotation.z = t * 40; mf.scale.setScalar(0.7 + Math.random() * 0.6); }
+
+  // dinamikus fények: a legközelebbi hat kap lámpát
+  cand.length = 0;
+  if (firing) addLight(p.x + Math.cos(p.a) * 0.5, 0.5, p.y + Math.sin(p.a) * 0.5, FX_COL['w' + p.cur], w.kind === 'melee' ? 3 : 7, 6);
+  for (const pr of L.proj) addLight(pr.x, 0.5, pr.y, FX_COL[pr.kind], 5, 4);
+  for (const f of L.fx) addLight(f.x, 0.5, f.y, f.col, Math.max(0, 1 - f.t / f.dur) * (f.small ? 5 : 12), f.small ? 3 : 7);
+  for (const e of L.enemies) if (e.state === 'atk' && (e.type === 'mech' || e.type === 'turret')) addLight(e.x, 0.6, e.y, FX_COL.E, e.type === 'mech' ? 4 : 2, 4);
+  const b = L.boss;
+  if (b && b.state !== 'dead') addLight(b.x, 0.55, b.y, FX_COL.B, 3.5, 5);
+  for (const l of cand) l[7] = (l[0] - p.x) * (l[0] - p.x) + (l[2] - p.y) * (l[2] - p.y);
+  if (cand.length > lightPool.length) cand.sort((a, c) => a[7] - c[7]);
+  for (let i = 0; i < lightPool.length; i++) {
+    const l = cand[i], pl = lightPool[i];
+    if (!l) { pl.intensity = 0; continue; }
+    pl.position.set(l[0], l[1], l[2]); pl.color.setRGB(l[3], l[4], l[5]); pl.intensity = 1; pl.distance = l[6];
+  }
+  flashlight.intensity = dead ? 0 : 3.2;
+}
+function draw() {
+  if (!renderer || !levelGroup || !G.L) return;
+  const dt = Math.max(0, Math.min(0.05, G.time - lastTime));
+  lastTime = G.time;
+  sync(dt);
+  if (quality === 'high') composer.render(); else renderer.render(scene, camera);
+}
+
+window.Render = { init, resize, setQuality, buildLevel, draw, get quality() { return quality; }, get ok() { return !!renderer; } };
+window.dispatchEvent(new Event('render-ready'));

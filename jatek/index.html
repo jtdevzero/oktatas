@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#05080c">
 <title>Néma Állomás</title>
 <link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js", "three/addons/": "./lib/addons/" } }</script>
 </head>
 <body>
 <div id="app">
@@ -14,7 +15,9 @@
   <canvas id="minimap" width="120" height="120" class="hidden"></canvas>
   <div id="cross" class="hidden"></div>
   <div id="flash"></div>
+  <div id="dmgdir"><i></i></div>
   <div id="msg"></div>
+  <div id="radio" class="hidden"><b>VERA</b><span id="radio-text"></span></div>
 
   <div id="bossbar" class="hidden"><span>A MAG</span><div><i id="bossfill"></i></div></div>
 
@@ -38,6 +41,28 @@
   </div>
 
   <div id="ui">
+    <!-- Betöltés -->
+    <section class="screen hidden" id="s-load">
+      <h1>NÉMA ÁLLOMÁS</h1>
+      <p class="sub">Betöltés…</p>
+      <div class="loadbar"><i id="load-bar"></i></div>
+    </section>
+
+    <!-- Bevezető -->
+    <section class="screen hidden" id="s-intro">
+      <p class="sub">KEPLER-9 · 42. NAP</p>
+      <h2>Néma állomás</h2>
+      <p class="text" id="intro-text"></p>
+      <div class="menu"><button id="b-intro-go">Tovább</button></div>
+    </section>
+
+    <!-- Teljesítmények -->
+    <section class="screen hidden" id="s-ach">
+      <h2>Teljesítmények</h2>
+      <ul class="ach" id="ach-list"></ul>
+      <div class="menu"><button class="ghost" data-back="s-main">Vissza</button></div>
+    </section>
+
     <!-- Főmenü -->
     <section class="screen" id="s-main">
       <h1>NÉMA ÁLLOMÁS</h1>
@@ -47,6 +72,7 @@
         <button id="b-new">Új játék</button>
         <button id="b-levels">Pályaválasztó</button>
         <button id="b-editor">Pályaszerkesztő</button>
+        <button id="b-ach">Teljesítmények</button>
         <button id="b-settings">Beállítások</button>
         <button id="b-help">Irányítás</button>
       </div>
@@ -71,14 +97,17 @@
       <h2>Beállítások</h2>
       <div class="form">
         <label>Hangerő <input type="range" id="set-vol" min="0" max="100" step="5"></label>
+        <label>Zene <input type="range" id="set-mus" min="0" max="100" step="5"></label>
         <label>Forgási érzékenység <input type="range" id="set-sens" min="30" max="250" step="10"></label>
         <label>Grafika
           <select id="set-gfx">
-            <option value="high">Magas (ragyogás, élsimítás)</option>
+            <option value="high">Magas (árnyék, ragyogás, élsimítás)</option>
             <option value="low">Alacsony (gyorsabb)</option>
           </select>
         </label>
         <label class="row"><input type="checkbox" id="set-map"> Minitérkép mutatása</label>
+        <label class="row"><input type="checkbox" id="set-shake"> Képernyőrázás</label>
+        <label class="row"><input type="checkbox" id="set-sub"> Nagy feliratok</label>
       </div>
       <div class="menu">
         <button class="ghost" id="b-set-back">Vissza</button>
@@ -94,7 +123,7 @@
         <ul>
           <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mozgás, <kbd>←</kbd><kbd>→</kbd> vagy egér: forgás</li>
           <li>Bal egérgomb vagy <kbd>Ctrl</kbd>: tűz</li>
-          <li><kbd>Szóköz</kbd> vagy <kbd>E</kbd>: ajtó, titkos fal, lift</li>
+          <li><kbd>Szóköz</kbd> vagy <kbd>E</kbd>: ajtó, titkos fal, terminál, lift</li>
           <li><kbd>1</kbd>–<kbd>4</kbd> vagy <kbd>Q</kbd>: fegyverváltás</li>
           <li><kbd>M</kbd>: minitérkép, <kbd>Esc</kbd> vagy <kbd>P</kbd>: szünet</li>
         </ul>
@@ -107,6 +136,13 @@
         </ul>
         <h3>Cél</h3>
         <p>Szerezd meg a kulcskártyákat, és juss el a zölden világító LIFT-ig. Az enyhén eltérő falpanelek mögött titkos kamrák lehetnek.</p>
+        <h3>Ellenfelek</h3>
+        <ul>
+          <li>Drón: oldalazva ront rád. Őrrobot: lövés után odébb lép.</li>
+          <li>Nehézgép: töltés közben dupla sebzést kap.</li>
+          <li>Pók: a mennyezetről ereszkedik le, ha alá érsz.</li>
+          <li>Torony: a világító terminálról kikapcsolható.</li>
+        </ul>
       </div>
       <div class="menu"><button class="ghost" id="b-help-back">Vissza</button></div>
     </section>
@@ -142,13 +178,13 @@
     <section class="screen hidden" id="s-dead">
       <h2 class="red">Rendszerleállás</h2>
       <p class="text">Az állomás téged is elnyelt.</p>
-      <div class="menu"><button id="b-retry">Újra</button><button class="ghost" id="b-dead-quit">Kilépés</button></div>
+      <div class="menu"><button id="b-cp">Folytatás az ellenőrzőponttól</button><button id="b-retry">Pálya újrakezdése</button><button class="ghost" id="b-dead-quit">Kilépés</button></div>
     </section>
 
     <!-- Győzelem -->
     <section class="screen hidden" id="s-win">
       <h1>A MAG ELHALLGATOTT</h1>
-      <p class="text">Az állomás újra emberi kézben van. A lift elindul a mentőkomp felé.</p>
+      <p class="text" id="win-text"></p>
       <p class="sub" id="win-score"></p>
       <div class="menu"><button id="b-win-menu">Főmenü</button></div>
     </section>
@@ -184,9 +220,8 @@
 <script src="js/data.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/gfx.js"></script>
-<script src="js/render.js"></script>
-<script src="js/models.js"></script>
 <script src="js/game.js"></script>
 <script src="js/editor.js"></script>
+<script type="module" src="js/render.js"></script>
 </body>
 </html>

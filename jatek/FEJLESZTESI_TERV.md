@@ -137,3 +137,14 @@ Minden szakasz végén játszható, élesíthető változat van.
 3. **Stílus:** stilizált sci-fi rendben van, vagy valósághűbbet szeretnél?
 4. **Elsődleges eszköz:** gép vagy telefon? Ez dönti el, mennyit költhetünk látványra.
 5. **Terjedelem:** a teljes 8 hetes terv, vagy először csak az 1–3. szakasz?
+
+## 7. Állapot az 1–6. szakasz után
+
+| Szakasz | Elkészült | Nyitva maradt |
+|---|---|---|
+| 1. Motorcsere | Three.js r170 (a repóban, CDN nélkül), sütött + dinamikus fények, zseblámpa-árnyék, ragyogás, élsimítás, előtöltő | – |
+| 2. Karakterek | Őrrobot és nehézgép: CC0 csontvázas modell, animációk átúsztatással (áll, fut, támad, sérül, meghal). Drón, pók, torony, a MAG és a fegyverek kódból épített modellek | Csak egy CC0 csontvázas modell volt elérhető; a drón, pók, torony és a MAG nem modellfájl. Kézmodell nincs, csak fegyver |
+| 3. Harcérzet | Képernyőrázás, visszarúgás, találatjelző, sérülésirány; oldalazó drón, lövés után kitérő őrrobot, töltés közben sebezhető nehézgép | Fedezékhasználat; a nehézség emberi tesztelés alapján nincs hangolva |
+| 4. Világ | Eltérő belmagasság, mennyezeti csövek, pók, torony + terminál mind a 6 pályán és a szerkesztőben | Bútorok, ablakon túli látvány, növényház |
+| 5. Hang, történet | Generált zene harcra erősödő réteggel, térbeli hang, ellenfelenként észlelési hang, Vera rádióüzenetei feliratként, nyitó- és zárószöveg | Felolvasott hang, képi átvezető jelenet |
+| 6. Csiszolás | Ellenőrzőpont pálya közben, 10 teljesítmény, legjobb idők, rázás kikapcsolása, nagy feliratok, zenehangerő | Új játék+, újrakiosztható gombok, mérés valódi telefonon, külső tesztelők |
