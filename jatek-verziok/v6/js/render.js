@@ -588,6 +588,7 @@ function syncEnemy(e, g, t, dt) {
   }
   const pulse = 1 + Math.max(0, e.hitT) * 1.6;
   if (e.type !== 'boss') body.scale.setScalar(pulse);
+  if (ROBOT[e.type]) { g.rotation.y = ry; return; } // tartalék robot (ha a modellfájl nem töltődött be)
   if (e.type === 'drone') {
     body.position.y = 0.52 + Math.sin(t * 3 + e.seed) * 0.04;
     body.rotation.set(e.moving ? 0.28 : 0, ry, Math.sin(t * 2 + e.seed) * 0.08 + (e.state === 'atk' ? 0.3 : 0));
