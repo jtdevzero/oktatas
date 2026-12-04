@@ -1,6 +1,18 @@
 {
  "events": [
   {
+   "time": "2026-12-04T14:50:06+01:00",
+   "type": "hajózás – Paks",
+   "text": "Új paksi hajózási hirdetmény: 115/Du/2026 – A 094/Du/2026. számú Hajósoknak szóló hirdetményben elrendelt hajózási zárlat ideiglenes feloldásáról",
+   "url": "https://pannonris.hu/pdf/115_Du_2026"
+  },
+  {
+   "time": "2026-12-04T14:50:06+01:00",
+   "type": "hajózás – Budapest",
+   "text": "Új budapesti hajózási hirdetmény: 063/Du/2026 – A magyarországi Duna-szakasz gázlóiról és hajóútszűkületeiről",
+   "url": "https://pannonris.hu/pdf/063_Du_2026"
+  },
+  {
    "time": "2026-12-04T14:48:25+01:00",
    "type": "forráshiba",
    "text": "Átrepülések: a Hungária körút útgeometriája (OpenStreetMap/Overpass) még nem tölthető le: Expecting value: line 1 column 1 (char 0)",
