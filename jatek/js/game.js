@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const Save = {
   data: null,
   defaults() {
-    return { v: SAVE_VERSION, unlocked: 0, run: null, best: {}, custom: [], times: {}, ach: {}, surv: [], ngp: null, settings: { keys: {}, vol: 0.6, mus: 0.5, sens: 1, map: true, gfx: 'high', shake: true, bigsub: false, auto: true } };
+    return { v: SAVE_VERSION, unlocked: 0, run: null, best: {}, custom: [], times: {}, ach: {}, surv: [], ngp: null, settings: { keys: {}, vol: 0.6, mus: 0.5, sens: 1, map: true, gfx: 'high', shake: true, bigsub: false, auto: true, assist: true, tbs: 1, tsens: 1, tpos: {}, tut: false, gyro: false, dmgnum: true } };
   },
   load() {
     let d = null;
@@ -46,7 +46,7 @@ function parseLevel(def) {
   const L = {
     name: def.name, w, h, map: new Uint8Array(n), door: new Float32Array(n), dstate: new Uint8Array(n), dtimer: new Float32Array(n),
     block: new Uint8Array(n), seen: new Uint8Array(n), flow: new Int16Array(n), q: new Int32Array(n), active: [],
-    enemies: [], items: [], proj: [], fx: [], parts: [], start: { x: 1.5, y: 1.5, a: 0 }, kills: 0, secrets: 0, totalSecrets: 0, boss: null, flowT: 0, turretsOff: false
+    enemies: [], items: [], proj: [], fx: [], parts: [], decals: [], start: { x: 1.5, y: 1.5, a: 0 }, kills: 0, secrets: 0, totalSecrets: 0, boss: null, flowT: 0, turretsOff: false
   };
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const ch = rows[y][x] || '#', i = y * w + x;
@@ -252,12 +252,23 @@ function burst(x, y, z, n, speed, col, size, em, life) {
   }
 }
 function flash(x, y, small, col) { G.L.fx.push({ x, y, t: 0, small, dur: small ? 0.18 : 0.42, col }); }
+function dmgNum(d, crit) {
+  if (Save.data.settings.dmgnum === false || G.state !== 'play') return;
+  const box = $('dmgnums');
+  if (box.childElementCount > 10) box.firstChild.remove();
+  const el = document.createElement('span');
+  el.textContent = Math.round(d); if (crit) el.className = 'crit';
+  el.style.left = (50 + (Math.random() - 0.5) * 9) + '%'; el.style.top = (44 + (Math.random() - 0.5) * 8) + '%';
+  el.addEventListener('animationend', () => el.remove());
+  box.appendChild(el);
+}
 function damageEnemy(e, d) {
   if (e.state === 'dead') return;
   const L = G.L, def = ENEMIES[e.type];
   let crit = false;
   if (e.type === 'mech' && e.state === 'atk') { d *= 2; crit = true; } // töltés közben nyitva a páncél
   e.hp -= d; e.hitT = 0.12; G.hitT = crit ? 0.25 : 0.12;
+  dmgNum(d, crit);
   if (e.hang > 0) e.drop = true;
   alertEnemy(e);
   if (e === L.boss && e.hp > 0) {
@@ -304,7 +315,7 @@ function damagePlayer(d, sx, sy) {
   if (sx !== undefined) { G.dmgT = 0.9; G.dmgAng = Math.atan2(sy - p.y, sx - p.x) - p.a; }
   if (p.armor > 0) { const ab = Math.min(p.armor, d * 0.5); p.armor -= ab; d -= ab; }
   p.hp -= d; p.hurtT = 0.35;
-  SFX.play('hurt');
+  SFX.play('hurt'); buzz(40);
   if (p.hp <= 0) {
     p.hp = 0; G.state = 'dead';
     unlockPointer(); hud(); Render.draw(); SFX.intensity(0);
@@ -373,6 +384,19 @@ function nextWeapon(dir) {
   for (let k = 1; k <= 5; k++) { const n = WORDER[(at + dir * k + 10) % 5]; if (p.weapons[n]) { selectWeapon(n); return; } }
 }
 // egy sugárlövés; pierce: a vonalban álló összes ellenfelet eltalálja
+// lövésnyom a falon: a megjelenítő rajzolja ki, a legrégebbiek eltűnnek
+function wallMark(c, s, dist, big) {
+  const p = G.p, L = G.L;
+  const bx = Math.floor(p.x + c * (dist - 0.07)), by = Math.floor(p.y + s * (dist - 0.07)), hx = p.x + c * (dist + 0.07), hy = p.y + s * (dist + 0.07);
+  const wx = Math.floor(hx), wy = Math.floor(hy);
+  if (wx < 0 || wy < 0 || wx >= L.w || wy >= L.h || (wx === bx) === (wy === by)) return;
+  const t = L.map[wy * L.w + wx];
+  if (!(t >= 1 && t <= T_EXIT) && t !== T_SECRET) return;
+  const nx = bx - wx, nz = by - wy;
+  const d = { x: nx ? (nx > 0 ? wx + 1 : wx) + nx * 0.006 : hx - c * 0.07, z: nz ? (nz > 0 ? wy + 1 : wy) + nz * 0.006 : hy - s * 0.07, y: Math.max(0.06, Math.min(0.94, 0.56 + Math.tan(p.pitch || 0) * dist + (Math.random() - 0.5) * 0.07)), nx, nz, size: (big ? 0.2 : 0.1) * (0.8 + Math.random() * 0.4), rot: Math.random() * 6.28 };
+  L.decals.push(d);
+  if (L.decals.length > 80) L.decals.shift();
+}
 function shootRay(ang, dmg, pierce) {
   const p = G.p, c = Math.cos(ang), s = Math.sin(ang);
   if (pierce) {
@@ -383,12 +407,13 @@ function shootRay(ang, dmg, pierce) {
       if (t > 0 && t < wd && Math.abs(dx * s - dy * c) < ENEMIES[e.type].r + 0.1) damageEnemy(e, dmg);
     }
     burst(p.x + c * (wd - 0.08), 0.5, p.y + s * (wd - 0.08), 6, 2, FX_COL.w1, 0.02, 2.5, 0.3);
+    wallMark(c, s, wd, true);
     return wd;
   }
   const h = hitscan(ang, 40, 0.05);
   if (h.enemy) damageEnemy(h.enemy, dmg);
   else if (h.can) h.can.fuse = 0.05;
-  else burst(p.x + c * (h.dist - 0.08), 0.5, p.y + s * (h.dist - 0.08), 2, 1.6, FX_COL.spark, 0.015, 2.5, 0.25);
+  else { burst(p.x + c * (h.dist - 0.08), 0.5, p.y + s * (h.dist - 0.08), 2, 1.6, FX_COL.spark, 0.015, 2.5, 0.25); wallMark(c, s, h.dist, false); }
   return h.dist;
 }
 // a lövés zaja felriasztja a közeli ellenfeleket
@@ -688,6 +713,57 @@ function autoTarget() {
   }
   return false;
 }
+// célzássegítés érintéssel és kontrollerrel: a célkereszt finoman ráhúz a közeli, látható ellenfélre
+function aimAssist(dt) {
+  if (!(IN.touch || IN.pad) || Save.data.settings.assist === false) return;
+  const p = G.p;
+  let best = 0.2, turn = 0;
+  for (const e of G.L.enemies) {
+    if (e.state === 'dead' || e.hang > 0.5) continue;
+    const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
+    if (d > 12 || d < 0.3) continue;
+    let da = Math.atan2(dy, dx) - p.a;
+    da = Math.atan2(Math.sin(da), Math.cos(da));
+    if (Math.abs(da) < best && los(p.x, p.y, e.x, e.y)) { best = Math.abs(da); turn = da; }
+  }
+  p.a += turn * Math.min(1, 4 * dt);
+}
+// kitérés: gyors oldallépés a mozgás irányába (álló helyzetből hátra)
+function dodge() {
+  const p = G.p;
+  if (G.state !== 'play' || p.dashCool > 0) return;
+  let f = -(IN.joyY + IN.padY), s = IN.joyX + IN.padX;
+  if (held('fwd')) f += 1; if (held('back')) f -= 1; if (held('left')) s -= 1; if (held('right')) s += 1;
+  const l = Math.hypot(f, s);
+  if (l < 0.2) { f = -1; s = 0; } else { f /= l; s /= l; }
+  p.dashF = f; p.dashS = s; p.dashT = 0.16; p.dashCool = 1.1;
+  SFX.play('throw'); buzz(15);
+}
+// érintésnél az ajtó, a terminál és a lift magától működik; a NYIT gomb csak sima falpanel előtt jelenik meg (titkos fal lehet)
+function autoUse(dt) {
+  if (!IN.touch || IN.pad) return;
+  const L = G.L, p = G.p;
+  G.useT = (G.useT || 0) - dt;
+  if (G.useT > 0) return;
+  G.useT = 0.12;
+  const c = Math.cos(p.a), sn = Math.sin(p.a);
+  let show = false;
+  for (const d of [0.45, 0.8]) {
+    const x = (p.x + c * d) | 0, y = (p.y + sn * d) | 0;
+    if (x < 0 || y < 0 || x >= L.w || y >= L.h) break;
+    const i = y * L.w + x, t = L.map[i];
+    if (t === 0) {
+      if (!L.turretsOff && L.items.some(it => it.type === 'terminal' && (it.x | 0) === x && (it.y | 0) === y)) { useAction(); G.useT = 1; }
+      else continue;
+    } else if (t === T_DOOR || (t === T_DOOR_R && p.keyR) || (t === T_DOOR_B && p.keyB)) { if (!L.dstate[i]) useAction(); }
+    else if (t === T_DOOR_R || t === T_DOOR_B) { if (!(G.denyT > G.time)) { useAction(); G.denyT = G.time + 3; } }
+    else if (t === T_EXIT) { useAction(); G.useT = 1.5; }
+    else if (t === 1 || t === T_SECRET) show = true;
+    break;
+  }
+  if (show !== G.useShown) { G.useShown = show; $('t-use').classList.toggle('ctx', show); }
+}
+function buzz(ms) { try { if (IN.touch && Save.data.settings.shake && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* nincs rezgés */ } }
 function updatePlayer(dt) {
   const p = G.p, K = IN.keys, sens = Save.data.settings.sens;
   let f = 0, s = 0;
@@ -700,10 +776,22 @@ function updatePlayer(dt) {
   f -= IN.joyY + IN.padY; s += IN.joyX + IN.padX;
   p.a += IN.padTurn * 2.8 * dt * sens;
   p.a += IN.mdx * 0.0028 * sens; IN.mdx = 0;
+  p.a += (IN.tdx || 0) * 0.0073 * (Save.data.settings.tsens || 1); IN.tdx = 0;
+  // fel-le nézés: egér, érintés, kontroller, giroszkóp; ha egy ideig nem nyúlsz hozzá, visszaáll vízszintesbe
+  const dv = (IN.mdy || 0) * 0.0022 * sens + (IN.tdy || 0) * 0.0045 * (Save.data.settings.tsens || 1) + (IN.padPitch || 0) * 1.8 * dt * sens + (IN.gdy || 0);
+  p.a += IN.gdx || 0;
+  IN.mdy = IN.tdy = IN.gdx = IN.gdy = 0;
+  if (Math.abs(dv) > 0.0005) { p.pitch = Math.max(-0.75, Math.min(0.75, (p.pitch || 0) - dv)); p.pitchT = 1.6; }
+  else if (document.pointerLockElement === null && (p.pitchT = (p.pitchT || 0) - dt) < 0) p.pitch = (p.pitch || 0) * Math.max(0, 1 - 3 * dt);
+  aimAssist(dt);
+  if (p.dashCool > 0) p.dashCool -= dt;
+  let boost = 1;
+  if (p.dashT > 0) { p.dashT -= dt; f = p.dashF; s = p.dashS; boost = 3.4; }
+  else if (IN.joyId !== -1 && Math.hypot(IN.joyX, IN.joyY) > 0.93) boost = 1.3; // teljesen kitolt kar: futás
   const len = Math.hypot(f, s);
   if (len > 1) { f /= len; s /= len; }
   if (len > 0.05) {
-    const c = Math.cos(p.a), sn = Math.sin(p.a), sp = 3.6 * dt;
+    const c = Math.cos(p.a), sn = Math.sin(p.a), sp = 3.6 * dt * boost;
     const dx = (c * f - sn * s) * sp, dy = (sn * f + c * s) * sp;
     let okx = canStand(p.x + dx, p.y, 0.25), oky = canStand(p.x, p.y + dy, 0.25);
     for (const e of G.L.enemies) {
@@ -715,8 +803,11 @@ function updatePlayer(dt) {
     }
     if (okx) p.x += dx;
     if (oky && canStand(p.x, p.y + dy, 0.25)) p.y += dy;
+    const b0 = p.bob;
     p.bob += dt * 9 * Math.min(1, len);
+    if (Math.floor(b0 / Math.PI) !== Math.floor(p.bob / Math.PI)) SFX.play('step');
   }
+  autoUse(dt);
   if (p.cool > 0) p.cool -= dt;
   if (p.fireT > 0) p.fireT -= dt;
   if (p.hurtT > 0) p.hurtT -= dt;
@@ -1010,6 +1101,7 @@ function startLevel(useCp) {
   G.slow = 0; scanSeen();
   resize(); lockPointer();
   msg(G.L.name);
+  if (IN.touch && !Save.data.settings.tut && !G.custom) { G.state = 'pause'; G.pausedAt = performance.now(); showScreen('s-tut', true); }
 }
 function newCampaign(idx, diffIdx) {
   G.diffIdx = diffIdx; G.diff = DIFFS[diffIdx];
@@ -1218,7 +1310,7 @@ function setupInput() {
     if (e.pointerType === 'mouse' && G.state === 'play' && !e.target.closest('#ui')) { if (e.button === 0) IN.mfire = true; else if (e.button === 2) IN.malt = true; lockPointer(); }
   });
   addEventListener('pointerup', e => { if (e.pointerType === 'mouse') { if (e.button === 2) IN.malt = false; else IN.mfire = false; } });
-  addEventListener('mousemove', e => { if (document.pointerLockElement === app && G.state === 'play') IN.mdx += e.movementX; });
+  addEventListener('mousemove', e => { if (document.pointerLockElement === app && G.state === 'play') { IN.mdx += e.movementX; IN.mdy = (IN.mdy || 0) + e.movementY; } });
   app.addEventListener('wheel', e => { if (G.state === 'play') nextWeapon(e.deltaY > 0 ? 1 : -1); }, { passive: true });
   app.addEventListener('contextmenu', e => { if (G.state === 'play') e.preventDefault(); });
   document.addEventListener('pointerlockchange', () => {
@@ -1231,6 +1323,9 @@ function setupInput() {
   const tl = $('t-left'), tr = $('t-right'), base = $('joy-base'), knob = $('joy-knob');
   tl.addEventListener('pointerdown', e => {
     if (IN.joyId !== -1) return;
+    const now = performance.now();
+    if (now - (IN.lastL || 0) < 300 && G.state === 'play') dodge();
+    IN.lastL = now;
     IN.joyId = e.pointerId; IN.jox = e.clientX; IN.joy0 = e.clientY;
     try { tl.setPointerCapture(e.pointerId); } catch (err) { /* nem baj */ }
     base.style.left = e.clientX + 'px'; base.style.top = e.clientY + 'px';
@@ -1250,21 +1345,29 @@ function setupInput() {
 
   tr.addEventListener('pointerdown', e => {
     if (IN.lookId !== -1) return;
-    IN.lookId = e.pointerId; IN.lookX = e.clientX;
+    const now = performance.now();
+    if (now - (IN.lastR || 0) < 320) { IN.tfire = true; IN.lookFire = true; }
+    IN.lastR = now;
+    IN.lookId = e.pointerId; IN.lookX = e.clientX; IN.lookY = e.clientY; IN.lookT = now;
     try { tr.setPointerCapture(e.pointerId); } catch (err) { /* nem baj */ }
   });
-  tr.addEventListener('pointermove', e => { if (e.pointerId !== IN.lookId) return; IN.mdx += (e.clientX - IN.lookX) * 2.6; IN.lookX = e.clientX; });
-  const lookEnd = e => { if (e.pointerId === IN.lookId) IN.lookId = -1; };
+  // gyorsuló forgás: lassú húzás pontos, gyors húzás nagyot fordít
+  const lookMove = (dx, now, last) => { const v = Math.abs(dx) / Math.max(4, now - last); IN.tdx = (IN.tdx || 0) + dx * (0.55 + Math.min(1.5, v * 1.1)); };
+  tr.addEventListener('pointermove', e => { if (e.pointerId !== IN.lookId) return; const now = performance.now(); lookMove(e.clientX - IN.lookX, now, IN.lookT); IN.tdy = (IN.tdy || 0) + (e.clientY - IN.lookY); IN.lookX = e.clientX; IN.lookY = e.clientY; IN.lookT = now; });
+  const lookEnd = e => { if (e.pointerId !== IN.lookId) return; IN.lookId = -1; if (IN.lookFire) { IN.lookFire = false; IN.tfire = false; } };
   tr.addEventListener('pointerup', lookEnd); tr.addEventListener('pointercancel', lookEnd);
 
-  const fb = $('t-fire');
-  fb.addEventListener('pointerdown', e => {
-    e.preventDefault(); IN.tfire = true; IN.fireId = e.pointerId; IN.fireX = e.clientX; fb.classList.add('on');
-    try { fb.setPointerCapture(e.pointerId); } catch (err) { /* nem baj */ }
-  });
-  fb.addEventListener('pointermove', e => { if (e.pointerId !== IN.fireId) return; IN.mdx += (e.clientX - IN.fireX) * 2.6; IN.fireX = e.clientX; });
-  const fireEnd = e => { if (e.pointerId !== IN.fireId) return; IN.tfire = false; IN.fireId = -1; fb.classList.remove('on'); };
-  fb.addEventListener('pointerup', fireEnd); fb.addEventListener('pointercancel', fireEnd);
+  // két tűzgomb, mint a mobilos lövöldékben: a jobb oldali húzva céloz is, a bal oldalival a jobb hüvelykujj szabadon forgathat
+  for (const fid of ['t-fire', 't-fire2']) {
+    const fb = $(fid); let id = -1, fx = 0, fy = 0, ft = 0;
+    fb.addEventListener('pointerdown', e => {
+      e.preventDefault(); e.stopPropagation(); IN.tfire = true; id = e.pointerId; fx = e.clientX; fy = e.clientY; ft = performance.now(); fb.classList.add('on');
+      try { fb.setPointerCapture(e.pointerId); } catch (err) { /* nem baj */ }
+    });
+    fb.addEventListener('pointermove', e => { if (e.pointerId !== id || fid === 't-fire2') return; const now = performance.now(); lookMove(e.clientX - fx, now, ft); IN.tdy = (IN.tdy || 0) + (e.clientY - fy); fx = e.clientX; fy = e.clientY; ft = now; });
+    const end = e => { if (e.pointerId !== id) return; IN.tfire = false; id = -1; fb.classList.remove('on'); };
+    fb.addEventListener('pointerup', end); fb.addEventListener('pointercancel', end);
+  }
 
   const tap = (id, fn) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SFX.init(); if (G.state === 'play') fn(); });
   tap('t-use', useAction);
@@ -1273,9 +1376,65 @@ function setupInput() {
   ab.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); IN.talt = true; ab.classList.add('on'); try { ab.setPointerCapture(e.pointerId); } catch (err) { /* nem baj */ } });
   const altEnd = () => { IN.talt = false; ab.classList.remove('on'); };
   ab.addEventListener('pointerup', altEnd); ab.addEventListener('pointercancel', altEnd);
-  tap('t-wpn', () => nextWeapon(1));
-  tap('t-map', toggleMap);
+  tap('t-dodge', dodge);
+  // fegyverváltás: koppintás a számra, vagy húzás a fegyversávon
+  const slots = $('h-slots'); let swX = null;
+  slots.addEventListener('pointerdown', e => { if (G.state !== 'play') return; e.preventDefault(); e.stopPropagation(); swX = e.clientX; try { slots.setPointerCapture(e.pointerId); } catch (err) { /* nem baj */ } });
+  slots.addEventListener('pointerup', e => {
+    if (swX === null || G.state !== 'play') return;
+    const dx = e.clientX - swX; swX = null;
+    if (Math.abs(dx) > 24) nextWeapon(dx > 0 ? 1 : -1);
+    else { const el = document.elementFromPoint(e.clientX, e.clientY), k = el && el.parentNode === slots ? Array.prototype.indexOf.call(slots.children, el) : -1; if (k >= 0) selectWeapon(WORDER[k]); else nextWeapon(1); }
+  });
+  $('minimap').addEventListener('pointerdown', e => { if (G.state === 'play' && IN.touch) { e.preventDefault(); $('minimap').classList.toggle('bigmap'); } });
+  // gombok áthúzása: Beállítások → Gombok elrendezése
+  const tw = $('touch');
+  let drag = null;
+  tw.addEventListener('pointerdown', e => {
+    if (!G.layoutEdit) return;
+    e.stopPropagation(); e.preventDefault();
+    const b = e.target.closest('.tb'); if (!b || b.classList.contains('small')) return;
+    const tp = Save.data.settings.tpos, o = tp[b.id] || [0, 0];
+    drag = { b, id: e.pointerId, x: e.clientX, y: e.clientY, ox: o[0], oy: o[1] };
+  }, true);
+  addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    Save.data.settings.tpos[drag.b.id] = [Math.round(drag.ox + e.clientX - drag.x), Math.round(drag.oy + e.clientY - drag.y)];
+    applyLayout();
+  });
+  addEventListener('pointerup', e => { if (drag && e.pointerId === drag.id) { drag = null; Save.store(); } });
   tap('t-pause', pause);
+}
+function applyLayout() {
+  const s = Save.data.settings, k = s.tbs || 1;
+  for (const b of document.querySelectorAll('#touch .tb:not(.small)')) { const o = (s.tpos || {})[b.id] || [0, 0]; b.style.transform = 'translate(' + o[0] + 'px,' + o[1] + 'px) scale(' + k + ')'; }
+}
+function layoutEdit(on) {
+  G.layoutEdit = on;
+  $('app').classList.toggle('layout', on);
+  $('touch').classList.toggle('hidden', !on && !(IN.touch && (G.state === 'play' || G.state === 'pause')));
+  $('layout-bar').classList.toggle('hidden', !on);
+  $('ui').classList.toggle('hidden', on);
+}
+// giroszkópos célzás (kísérleti): a telefon forgatása finoman mozgatja a nézést
+function setGyro(on) {
+  Save.data.settings.gyro = on; Save.store();
+  if (!on || G.gyroOn) return;
+  const start = () => {
+    G.gyroOn = true;
+    addEventListener('devicemotion', e => {
+      const r = e.rotationRate;
+      if (!r || !Save.data.settings.gyro || G.state !== 'play' || !IN.touch) return;
+      const dt = Math.min(0.05, (e.interval || 16) / 1000), ang = (screen.orientation && screen.orientation.angle) || 0, sg = ang === 270 || ang === -90 ? -1 : 1, k = Math.PI / 180 * dt;
+      const yaw = Math.abs(ang) === 90 || ang === 270 ? (r.alpha || 0) * sg : (r.beta || 0), pit = Math.abs(ang) === 90 || ang === 270 ? (r.beta || 0) * -sg : (r.alpha || 0);
+      if (Math.abs(yaw) > 1.5) IN.gdx = (IN.gdx || 0) - yaw * k;
+      if (Math.abs(pit) > 1.5) IN.gdy = (IN.gdy || 0) - pit * k;
+    });
+  };
+  try {
+    if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) DeviceMotionEvent.requestPermission().then(r => { if (r === 'granted') start(); }).catch(() => { /* nem engedélyezte */ });
+    else start();
+  } catch (e) { /* nincs giroszkóp */ }
 }
 function toggleMap() {
   const s = Save.data.settings;
@@ -1357,6 +1516,15 @@ function setupMenus() {
   $('set-map').addEventListener('change', e => { Save.data.settings.map = e.target.checked; Save.store(); });
   $('set-gfx').addEventListener('change', e => setGfx(e.target.value));
   $('set-mus').addEventListener('input', e => { Save.data.settings.mus = e.target.value / 100; SFX.setMusicVolume(Save.data.settings.mus); Save.store(); });
+  $('set-assist').addEventListener('change', e => { Save.data.settings.assist = e.target.checked; Save.store(); });
+  $('set-tbs').addEventListener('input', e => { Save.data.settings.tbs = e.target.value / 100; applyLayout(); Save.store(); });
+  $('set-tsens').addEventListener('input', e => { Save.data.settings.tsens = e.target.value / 100; Save.store(); });
+  $('set-gyro').addEventListener('change', e => setGyro(e.target.checked));
+  $('set-dmgnum').addEventListener('change', e => { Save.data.settings.dmgnum = e.target.checked; Save.store(); });
+  on('b-layout', () => layoutEdit(true));
+  on('b-layout-done', () => layoutEdit(false));
+  on('b-layout-reset', () => { Save.data.settings.tpos = {}; Save.store(); applyLayout(); });
+  on('b-tut-ok', () => { Save.data.settings.tut = true; Save.store(); G.state = 'pause'; resume(); });
   $('set-auto').addEventListener('change', e => { Save.data.settings.auto = e.target.checked; Save.store(); });
   $('set-shake').addEventListener('change', e => { Save.data.settings.shake = e.target.checked; Save.store(); });
   $('set-sub').addEventListener('change', e => { Save.data.settings.bigsub = e.target.checked; $('app').classList.toggle('bigsub', e.target.checked); Save.store(); });
@@ -1390,14 +1558,15 @@ function showKeys() {
 /* ---------- kontroller (gamepad) ---------- */
 const PAD = { prev: [], t: 0 };
 function pollPad(dt) {
-  IN.padX = IN.padY = IN.padTurn = 0; IN.padFire = IN.padAlt = false;
+  IN.padX = IN.padY = IN.padTurn = IN.padPitch = 0; IN.padFire = IN.padAlt = false;
   let gp = null;
   try { gp = navigator.getGamepads ? Array.from(navigator.getGamepads()).find(g => g && g.connected) : null; } catch (e) { gp = null; }
   if (!!gp !== !!IN.pad) { IN.pad = !!gp; $('app').classList.toggle('padon', IN.pad); if (G.state === 'play') msg(gp ? 'Kontroller csatlakoztatva' : 'Kontroller leválasztva'); }
   if (!gp) return;
   const dz = v => Math.abs(v) < 0.18 ? 0 : v, b = i => !!(gp.buttons[i] && gp.buttons[i].pressed), hit = i => b(i) && !PAD.prev[i];
   if (G.state === 'play') {
-    IN.padX = dz(gp.axes[0] || 0); IN.padY = dz(gp.axes[1] || 0); IN.padTurn = dz(gp.axes[2] || 0);
+    IN.padX = dz(gp.axes[0] || 0); IN.padY = dz(gp.axes[1] || 0); IN.padTurn = dz(gp.axes[2] || 0); IN.padPitch = dz(gp.axes[3] || 0);
+    if (hit(2)) dodge();
     IN.padFire = b(7); IN.padAlt = b(6);
     if (hit(0)) useAction();
     if (hit(1)) throwGrenade();
@@ -1427,6 +1596,11 @@ function showSettings(over) {
   $('set-mus').value = Math.round(s.mus * 100);
   $('set-shake').checked = !!s.shake;
   $('set-auto').checked = s.auto !== false;
+  $('set-assist').checked = s.assist !== false;
+  $('set-tbs').value = Math.round((s.tbs || 1) * 100);
+  $('set-tsens').value = Math.round((s.tsens || 1) * 100);
+  $('set-gyro').checked = !!s.gyro;
+  $('set-dmgnum').checked = s.dmgnum !== false;
   $('set-sub').checked = !!s.bigsub;
   $('set-gfx').value = Render.quality;
   r.dataset.sure = ''; r.textContent = 'Mentés törlése';
@@ -1466,6 +1640,9 @@ async function boot() {
   Save.load();
   SFX.setVolume(Save.data.settings.vol); SFX.setMusicVolume(Save.data.settings.mus);
   $('app').classList.toggle('bigsub', !!Save.data.settings.bigsub);
+  if (!Save.data.settings.tpos) Save.data.settings.tpos = {};
+  if (Save.data.settings.gyro) addEventListener('pointerdown', () => setGyro(true), { once: true });
+  applyLayout();
   if (window.matchMedia && matchMedia('(pointer: coarse)').matches) IN.touch = true;
   G.mctx = $('minimap').getContext('2d');
   setupInput(); setupMenus();
