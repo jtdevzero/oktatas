@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const Save = {
   data: null,
   defaults() {
-    return { v: SAVE_VERSION, unlocked: 0, run: null, best: {}, custom: [], times: {}, ach: {}, surv: [], ngp: null, settings: { keys: {}, vol: 0.6, mus: 0.5, sens: 1, map: true, gfx: 'high', shake: true, bigsub: false, auto: true } };
+    return { v: SAVE_VERSION, unlocked: 0, run: null, best: {}, custom: [], times: {}, ach: {}, surv: [], ngp: null, settings: { keys: {}, vol: 0.6, mus: 0.5, sens: 1, map: true, gfx: 'high', shake: true, bigsub: false, auto: true, assist: true, tbs: 1 } };
   },
   load() {
     let d = null;
@@ -46,7 +46,7 @@ function parseLevel(def) {
   const L = {
     name: def.name, w, h, map: new Uint8Array(n), door: new Float32Array(n), dstate: new Uint8Array(n), dtimer: new Float32Array(n),
     block: new Uint8Array(n), seen: new Uint8Array(n), flow: new Int16Array(n), q: new Int32Array(n), active: [],
-    enemies: [], items: [], proj: [], fx: [], parts: [], start: { x: 1.5, y: 1.5, a: 0 }, kills: 0, secrets: 0, totalSecrets: 0, boss: null, flowT: 0, turretsOff: false
+    enemies: [], items: [], proj: [], fx: [], parts: [], decals: [], start: { x: 1.5, y: 1.5, a: 0 }, kills: 0, secrets: 0, totalSecrets: 0, boss: null, flowT: 0, turretsOff: false
   };
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const ch = rows[y][x] || '#', i = y * w + x;
@@ -304,7 +304,7 @@ function damagePlayer(d, sx, sy) {
   if (sx !== undefined) { G.dmgT = 0.9; G.dmgAng = Math.atan2(sy - p.y, sx - p.x) - p.a; }
   if (p.armor > 0) { const ab = Math.min(p.armor, d * 0.5); p.armor -= ab; d -= ab; }
   p.hp -= d; p.hurtT = 0.35;
-  SFX.play('hurt');
+  SFX.play('hurt'); buzz(40);
   if (p.hp <= 0) {
     p.hp = 0; G.state = 'dead';
     unlockPointer(); hud(); Render.draw(); SFX.intensity(0);
@@ -373,6 +373,19 @@ function nextWeapon(dir) {
   for (let k = 1; k <= 5; k++) { const n = WORDER[(at + dir * k + 10) % 5]; if (p.weapons[n]) { selectWeapon(n); return; } }
 }
 // egy sugárlövés; pierce: a vonalban álló összes ellenfelet eltalálja
+// lövésnyom a falon: a megjelenítő rajzolja ki, a legrégebbiek eltűnnek
+function wallMark(c, s, dist, big) {
+  const p = G.p, L = G.L;
+  const bx = Math.floor(p.x + c * (dist - 0.07)), by = Math.floor(p.y + s * (dist - 0.07)), hx = p.x + c * (dist + 0.07), hy = p.y + s * (dist + 0.07);
+  const wx = Math.floor(hx), wy = Math.floor(hy);
+  if (wx < 0 || wy < 0 || wx >= L.w || wy >= L.h || (wx === bx) === (wy === by)) return;
+  const t = L.map[wy * L.w + wx];
+  if (!(t >= 1 && t <= T_EXIT) && t !== T_SECRET) return;
+  const nx = bx - wx, nz = by - wy;
+  const d = { x: nx ? (nx > 0 ? wx + 1 : wx) + nx * 0.006 : hx - c * 0.07, z: nz ? (nz > 0 ? wy + 1 : wy) + nz * 0.006 : hy - s * 0.07, y: 0.5 + (Math.random() - 0.5) * 0.07, nx, nz, size: (big ? 0.2 : 0.1) * (0.8 + Math.random() * 0.4), rot: Math.random() * 6.28 };
+  L.decals.push(d);
+  if (L.decals.length > 80) L.decals.shift();
+}
 function shootRay(ang, dmg, pierce) {
   const p = G.p, c = Math.cos(ang), s = Math.sin(ang);
   if (pierce) {
@@ -383,12 +396,13 @@ function shootRay(ang, dmg, pierce) {
       if (t > 0 && t < wd && Math.abs(dx * s - dy * c) < ENEMIES[e.type].r + 0.1) damageEnemy(e, dmg);
     }
     burst(p.x + c * (wd - 0.08), 0.5, p.y + s * (wd - 0.08), 6, 2, FX_COL.w1, 0.02, 2.5, 0.3);
+    wallMark(c, s, wd, true);
     return wd;
   }
   const h = hitscan(ang, 40, 0.05);
   if (h.enemy) damageEnemy(h.enemy, dmg);
   else if (h.can) h.can.fuse = 0.05;
-  else burst(p.x + c * (h.dist - 0.08), 0.5, p.y + s * (h.dist - 0.08), 2, 1.6, FX_COL.spark, 0.015, 2.5, 0.25);
+  else { burst(p.x + c * (h.dist - 0.08), 0.5, p.y + s * (h.dist - 0.08), 2, 1.6, FX_COL.spark, 0.015, 2.5, 0.25); wallMark(c, s, h.dist, false); }
   return h.dist;
 }
 // a lövés zaja felriasztja a közeli ellenfeleket
@@ -688,6 +702,22 @@ function autoTarget() {
   }
   return false;
 }
+// célzássegítés érintéssel és kontrollerrel: a célkereszt finoman ráhúz a közeli, látható ellenfélre
+function aimAssist(dt) {
+  if (!(IN.touch || IN.pad) || Save.data.settings.assist === false) return;
+  const p = G.p;
+  let best = 0.2, turn = 0;
+  for (const e of G.L.enemies) {
+    if (e.state === 'dead' || e.hang > 0.5) continue;
+    const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
+    if (d > 12 || d < 0.3) continue;
+    let da = Math.atan2(dy, dx) - p.a;
+    da = Math.atan2(Math.sin(da), Math.cos(da));
+    if (Math.abs(da) < best && los(p.x, p.y, e.x, e.y)) { best = Math.abs(da); turn = da; }
+  }
+  p.a += turn * Math.min(1, 4 * dt);
+}
+function buzz(ms) { try { if (IN.touch && Save.data.settings.shake && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* nincs rezgés */ } }
 function updatePlayer(dt) {
   const p = G.p, K = IN.keys, sens = Save.data.settings.sens;
   let f = 0, s = 0;
@@ -700,6 +730,7 @@ function updatePlayer(dt) {
   f -= IN.joyY + IN.padY; s += IN.joyX + IN.padX;
   p.a += IN.padTurn * 2.8 * dt * sens;
   p.a += IN.mdx * 0.0028 * sens; IN.mdx = 0;
+  aimAssist(dt);
   const len = Math.hypot(f, s);
   if (len > 1) { f /= len; s /= len; }
   if (len > 0.05) {
@@ -715,7 +746,9 @@ function updatePlayer(dt) {
     }
     if (okx) p.x += dx;
     if (oky && canStand(p.x, p.y + dy, 0.25)) p.y += dy;
+    const b0 = p.bob;
     p.bob += dt * 9 * Math.min(1, len);
+    if (Math.floor(b0 / Math.PI) !== Math.floor(p.bob / Math.PI)) SFX.play('step');
   }
   if (p.cool > 0) p.cool -= dt;
   if (p.fireT > 0) p.fireT -= dt;
@@ -1357,6 +1390,8 @@ function setupMenus() {
   $('set-map').addEventListener('change', e => { Save.data.settings.map = e.target.checked; Save.store(); });
   $('set-gfx').addEventListener('change', e => setGfx(e.target.value));
   $('set-mus').addEventListener('input', e => { Save.data.settings.mus = e.target.value / 100; SFX.setMusicVolume(Save.data.settings.mus); Save.store(); });
+  $('set-assist').addEventListener('change', e => { Save.data.settings.assist = e.target.checked; Save.store(); });
+  $('set-tbs').addEventListener('input', e => { Save.data.settings.tbs = e.target.value / 100; $('app').style.setProperty('--tbs', Save.data.settings.tbs); Save.store(); });
   $('set-auto').addEventListener('change', e => { Save.data.settings.auto = e.target.checked; Save.store(); });
   $('set-shake').addEventListener('change', e => { Save.data.settings.shake = e.target.checked; Save.store(); });
   $('set-sub').addEventListener('change', e => { Save.data.settings.bigsub = e.target.checked; $('app').classList.toggle('bigsub', e.target.checked); Save.store(); });
@@ -1427,6 +1462,8 @@ function showSettings(over) {
   $('set-mus').value = Math.round(s.mus * 100);
   $('set-shake').checked = !!s.shake;
   $('set-auto').checked = s.auto !== false;
+  $('set-assist').checked = s.assist !== false;
+  $('set-tbs').value = Math.round((s.tbs || 1) * 100);
   $('set-sub').checked = !!s.bigsub;
   $('set-gfx').value = Render.quality;
   r.dataset.sure = ''; r.textContent = 'Mentés törlése';
@@ -1466,6 +1503,7 @@ async function boot() {
   Save.load();
   SFX.setVolume(Save.data.settings.vol); SFX.setMusicVolume(Save.data.settings.mus);
   $('app').classList.toggle('bigsub', !!Save.data.settings.bigsub);
+  $('app').style.setProperty('--tbs', Save.data.settings.tbs || 1);
   if (window.matchMedia && matchMedia('(pointer: coarse)').matches) IN.touch = true;
   G.mctx = $('minimap').getContext('2d');
   setupInput(); setupMenus();

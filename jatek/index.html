@@ -91,7 +91,7 @@
         <button id="b-ach">Teljesítmények</button>
         <button id="b-settings">Beállítások</button>
         <button id="b-help">Irányítás</button>
-        <a class="verlink" href="../jatek-verziok/">v5 · korábbi verziók</a>
+        <a class="verlink" href="../jatek-verziok/">v6 · korábbi verziók</a>
       </div>
     </section>
 
@@ -118,6 +118,7 @@
         <label>Forgási érzékenység <input type="range" id="set-sens" min="30" max="250" step="10"></label>
         <label>Grafika
           <select id="set-gfx">
+            <option value="ultra">Ultra (térbeli árnyékolás is; erős géphez)</option>
             <option value="high">Magas (árnyék, ragyogás, élsimítás)</option>
             <option value="low">Alacsony (gyorsabb)</option>
           </select>
@@ -126,6 +127,8 @@
         <label class="row"><input type="checkbox" id="set-shake"> Képernyőrázás</label>
         <label class="row"><input type="checkbox" id="set-sub"> Nagy feliratok</label>
         <label class="row"><input type="checkbox" id="set-auto"> Automata tűz érintőképernyőn</label>
+        <label class="row"><input type="checkbox" id="set-assist"> Célzássegítés (érintés, kontroller)</label>
+        <label>Érintőgombok mérete <input type="range" id="set-tbs" min="70" max="150" step="5"></label>
       </div>
       <div class="menu">
         <button id="b-keys">Billentyűk kiosztása</button>

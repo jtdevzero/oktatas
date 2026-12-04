@@ -173,3 +173,6 @@ kbd { border: 1px solid #35e0ff88; border-radius: 3px; padding: 0 5px; margin: 0
 .padon #touch { display: none; }
 
 .verlink { display: block; margin-top: 6px; font-size: 13px; color: #8fb3c8; text-align: center; }
+
+/* állítható méretű érintőgombok */
+#touch .tb:not(.small) { transform: scale(var(--tbs, 1)); transform-origin: 100% 100%; }
