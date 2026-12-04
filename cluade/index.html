@@ -1,22 +1,197 @@
 <!doctype html>
-<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a1828"><title>Közlekedési figyelő | Budapest és a Duna</title>
-<style>
-:root{color-scheme:dark;--bg:#081522;--panel:#11263a;--muted:#aec3d3;--accent:#56dfcc;--yellow:#ffc766}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#144053 0,transparent 36%),var(--bg);color:#f4f9fc;font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}a{color:#7fece1}a:hover{color:white}main{max-width:1120px;margin:auto;padding:30px 24px 70px}.brand{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #294155;padding-bottom:22px;color:var(--muted);font-size:.9rem}.brand strong{color:var(--accent);letter-spacing:.14em}.hero{padding:60px 0 42px}.tag{color:var(--accent);text-transform:uppercase;letter-spacing:.14em;font-size:.85rem;font-weight:700}h1{font-size:clamp(2.4rem,6vw,4.7rem);line-height:1.04;letter-spacing:-.05em;max-width:850px;margin:12px 0 20px}h2{font-size:1.6rem;line-height:1.2;margin:0 0 14px}h3{margin:0 0 8px;font-size:1.2rem}.lead{max-width:760px;font-size:1.15rem;color:var(--muted)}.notice{background:#3c3120;border:1px solid #9a7037;border-radius:14px;padding:16px 20px;color:#ffe4ad}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:26px 0}.card{background:linear-gradient(145deg,#142c40,#102235);border:1px solid #29465b;border-radius:20px;padding:26px}.eyebrow{display:flex;align-items:center;gap:10px;color:var(--accent);font-weight:700;margin-bottom:15px}.icon{display:grid;place-items:center;background:#1a4954;border-radius:12px;width:42px;height:42px;font-size:1.3rem}.date{display:inline-block;background:#4b371a;color:#ffdd9c;border-radius:30px;padding:3px 12px;font-size:.85rem;font-weight:700}.card p,.muted{color:var(--muted)}.timeline{display:grid;gap:10px;margin:20px 0}.row{display:grid;grid-template-columns:100px 1fr;gap:14px;border-top:1px solid #2a4357;padding-top:12px}.row b{color:#fff}.row span{color:var(--muted)}.wide{grid-column:1/-1}.sources{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}.sources a{background:#1b3c4b;border-radius:10px;padding:8px 13px;text-decoration:none}.foot{border-top:1px solid #294155;padding-top:22px;color:var(--muted);font-size:.9rem} @media(max-width:680px){main{padding:22px 18px 50px}.brand{align-items:flex-start;flex-direction:column}.hero{padding:42px 0 28px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.row{grid-template-columns:86px 1fr}.card{padding:21px}}
-.market-map{height:430px;border-radius:14px;background:#d7e5df;overflow:hidden}.market-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}.market-item{background:#193448;padding:16px;border-radius:12px}.market-item h3{margin:0}.market-item p{margin:4px 0 8px}.market-item a{margin-right:14px}@media(max-width:680px){.market-list{grid-template-columns:1fr}.market-map{height:350px}}
-/* Dashboard layout */
-:root{--accent:#5de7ca;--muted:#a9becd}body{background:#07121d}main{max-width:1380px;padding:24px 32px 70px}.brand{border:0;padding:16px 22px;background:#102333;border:1px solid #264352;border-radius:16px}.brand strong{letter-spacing:.1em;color:#d9fff4}.brand span{font-size:.9rem}.hero{position:relative;overflow:hidden;padding:54px 42px;margin:22px 0;background:linear-gradient(115deg,#113b46 0%,#102d40 56%,#13263b);border:1px solid #2a5960;border-radius:24px}.hero:after{content:"";position:absolute;width:420px;height:420px;right:-60px;top:-180px;border:1px solid #5de7ca40;border-radius:50%;box-shadow:0 0 0 60px #5de7ca0a,0 0 0 120px #5de7ca08;pointer-events:none}.hero h1{font-size:clamp(2.2rem,4vw,3.8rem);max-width:780px}.hero .lead{max-width:680px}.quicknav{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}.quicknav a{font-size:.9rem;color:#c5dedc;background:#152e3b;border:1px solid #2b4a57;border-radius:99px;padding:9px 16px;text-decoration:none}.quicknav a:hover,.quicknav a:focus-visible{background:#285461;color:#fff}.notice{font-size:.9rem;background:#2c2b21;color:#f6dfa8;border-color:#67583a}.grid{gap:16px;margin:18px 0}.card{background:#102332;border-color:#274252;border-radius:18px;padding:26px}.card h2{font-size:1.45rem;letter-spacing:-.02em}.eyebrow{font-size:.78rem;letter-spacing:.1em;color:#78e7d0}.eyebrow .icon{background:#204b4d;color:#81f1dc}#weather-temp{font-size:3rem;letter-spacing:-.05em;line-height:1.1;margin-bottom:12px}.sources a{background:#1b3c48;font-size:.88rem}.market-map{height:460px}.market-item{background:#162e3e;border:1px solid #294454}.forecast-card{margin:18px 0}.chart-wrap{min-height:210px;overflow-x:auto;background:#0b1c29;border-radius:14px;padding:12px}.chart-wrap svg{display:block;width:100%;min-width:540px;height:190px}.chart-label{fill:#b6cbd3;font:12px system-ui}.chart-value{fill:#e2fff7;font:600 13px system-ui}.chart-grid{stroke:#34505c;stroke-width:1}.chart-line{fill:none;stroke:#61e5c7;stroke-width:3}.chart-point{fill:#61e5c7}.chart-note{font-size:.9rem;color:#a9becd}.timeline .row{border-left:3px solid #5de7ca;padding-left:14px}.section-label{color:#7edacb;text-transform:uppercase;letter-spacing:.12em;font-size:.8rem;margin:36px 0 0}.foot{margin-top:30px}@media(max-width:680px){main{padding:14px 14px 45px}.hero{padding:34px 22px}.hero:after{opacity:.4}.market-map{height:350px}.card{padding:20px}.brand{padding:14px}.quicknav a{padding:8px 12px}}
-</style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></head><body><main>
-<header class="brand"><strong>◈ KÖZLEKEDÉSI FIGYELŐ</strong><span>Budapest és a Duna</span></header>
-<section class="hero"><div class="tag">Hajózás · rendezvények · közlekedés</div><h1>Mi történik az utakon és a Dunán?</h1><p class="lead">Áttekintés a hajózási korlátozásokról és a budapesti rendezvények közlekedési hatásairól, hivatalos tájékoztatások alapján.</p></section>
-<nav class="quicknav" aria-label="Ugrás a témához"><a href="#idojaras">Időjárás</a><a href="#elorejelzes">Hőmérséklet</a><a href="#kozlekedes">Közlekedés</a><a href="#kiemelt-hir">Hírek</a><a href="#karacsonyi-vasarok">Adventi térkép</a></nav><div class="notice"><strong>Időponthoz kötött pillanatkép.</strong> A paksi hajózási és belvárosi futóverseny-adatokat 2026. december 4-én 12:38-kor ellenőriztük; a kispesti közlemény utolsó ellenőrzése 11:44. A források és a közzététel frissessége eltérhet; indulás előtt nézd meg a hivatkozott forrásokat.</div>
-<section class="grid" aria-label="Időjárás és hírek"><article class="card" id="idojaras"><div class="eyebrow"><span class="icon" aria-hidden="true">☁</span> IDŐJÁRÁS · BUDAPEST</div><h2 id="weather-temp">Időjárás betöltése…</h2><p id="weather-description">Az aktuális időjárási adatokat kérjük le.</p><p id="weather-time" class="muted"></p><div class="sources"><a href="https://open-meteo.com/">Open-Meteo</a><a href="https://www.met.hu/idojaras/veszelyjelzes/">HungaroMet veszélyjelzés</a></div></article><article class="card" id="kiemelt-hir"><div class="eyebrow"><span class="icon" aria-hidden="true">◉</span> KIEMELT HÍR</div><span class="date">Közlemény: 2026. december 3.</span><h2>Újraindul a nyomozás az Elios-ügyben</h2><p>A Legfőbb Ügyészség bejelentése szerint az Elios és a Híd a munka világába program ügyében is folytatják a korábban megszüntetett nyomozást.</p><p>Válogatott közéleti hír · Ellenőrizve: 2026. december 4., 12:38</p><div class="sources"><a href="https://mti.hu/hirek/2026/12/03/legfobb-ugyeszseg-ujraindul-nyomozas-az-elios-zrt-es-hid-munka-vilagaba-program">MTI: részletek</a></div></article></section><section class="card forecast-card" id="elorejelzes" aria-labelledby="forecast-title"><div class="eyebrow"><span class="icon" aria-hidden="true">⌁</span> IDŐJÁRÁS · ELŐREJELZÉS</div><h2 id="forecast-title">A következő órák hőmérséklete</h2><p class="chart-note">Budapesti előrejelzés, a következő elérhető órás értékek alapján.</p><div id="forecast-chart" class="chart-wrap" role="img" aria-label="Óránkénti hőmérsékleti előrejelzés"><p class="muted">Az előrejelzés betöltése…</p></div><p id="forecast-status" class="chart-note"></p><div class="sources"><a href="https://open-meteo.com/">Adatforrás: Open-Meteo</a></div></section><p class="section-label" id="kozlekedes">Forgalom és rendezvények</p><section class="grid" aria-label="Közlekedési helyzet">
-<article class="card"><div class="eyebrow"><span class="icon" aria-hidden="true">≈</span> HAJÓZÁS</div><span class="date">Érvényesség: december 5. 16:00-ig</span><h2>Paks térségében korlátozott áthaladás</h2><p>A Duna 1525,5–1527,5 folyamkilométere között, <strong>Paks–Dunaszentbenedek térségében</strong> a hajózási zárlatot ideiglenesen feloldották; az áthaladás meghatározott feltételek és váltakozó forgalmi rend szerint történik.</p><p>A PannonRIS szerint december 3-tól az alacsony vízállás miatt az előfogatot adó hajó további értesítésig nem áll rendelkezésre.</p><p><strong>Ez a szakasz nem Budapestnél található.</strong> A budapesti szakasz zavartalanságát e közlemény alapján nem lehet megállapítani.</p><div class="sources"><a href="https://pannonris.hu/paks_info">PannonRIS: Paks</a><a href="https://pannonris.hu/pdf/117_Du_2026">Hajózási rend</a></div></article>
-<article class="card"><div class="eyebrow"><span class="icon" aria-hidden="true">◷</span> RENDEZVÉNY · ELŐREJELZÉS</div><span class="date">December 6., vasárnap</span><h2>Futóverseny a belvárosban</h2><p>A rendőrség szerint a futóverseny miatt az V. és IX. kerületben lezárásokra kell készülni.</p><div class="timeline"><div class="row"><b>06:00–18:00</b><span>Sóház utca: Fővám tér–Csarnok tér; Fővám tér: Közraktár utca–Szabadság híd.</span></div><div class="row"><b>10:00–14:30</b><span>Pesti alsó rakpart: Jászai Mari tér–Közraktár utca.</span></div><div class="row"><b>12:00–14:30</b><span>A verseny útvonalán további szakaszos lezárások, időszakonként eltérő útvonalon.</span></div></div><div class="sources"><a href="https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/ideiglenes-forgalomkorlatozas-budapest-v-es-ix-9">Részletes rendőrségi közlemény</a></div></article>
-<article class="card wide"><div class="eyebrow"><span class="icon" aria-hidden="true">●</span> RENDEZVÉNY · ELŐREJELZÉS</div><span class="date">December 6. · 14:00–22:00</span><h2>Mérkőzés miatti korlátozások Kispesten</h2><p>A XIX. kerületben lezárják a <strong>Temető közt</strong>, és több környező utcában megállási tilalom lép életbe. Az érintett szakaszok teljes listája a rendőrségi közleményben található.</p><div class="sources"><a href="https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/ideiglenes-forgalomkorlatozas-kispesten-15">Kispesti korlátozások</a><a href="https://bkk.hu/menetrend-utazastervezes/forgalmi-hirek/">BKK forgalmi hírek</a><a href="https://pannonris.hu/hszh">Hajózási hirdetmények</a></div></article></section>
-<section class="card" id="karacsonyi-vasarok" aria-labelledby="market-heading"><div class="eyebrow"><span class="icon" aria-hidden="true">✦</span> ADVENT BUDAPESTEN</div><h2 id="market-heading">Karácsonyi vásárok térképe</h2><p>Válassz helyszínt a térképen, vagy nyisd meg a listából az útvonalat és a szervezői információkat. Válogatás, nem teljes lista. Ellenőrizve: 2026. december 4.</p><div id="market-map" class="market-map" role="region" aria-label="Budapesti karácsonyi vásárok interaktív térképe"></div><p id="map-status">A térkép betöltése… Ha nem jelenik meg, használd az alábbi helyszínlinkeket.</p><div class="market-list"><div class="market-item"><h3>Advent Bazilika</h3><p>Szent István tér · 2026. nov. 13. – 2027. jan. 1.</p><a href="https://www.openstreetmap.org/?mlat=47.5009&amp;mlon=19.0539#map=17/47.5009/19.0539">Helyszín</a><a href="https://adventbazilika.hu/">Szervező</a></div><div class="market-item"><h3>Vörösmarty Classic Xmas</h3><p>Vörösmarty tér · nyitás: 2026. nov. 13.</p><a href="https://www.openstreetmap.org/?mlat=47.4975&amp;mlon=19.0500#map=17/47.4975/19.0500">Helyszín</a><a href="https://vorosmartyclassicxmas.hu/">Szervező és nyitvatartás</a></div><div class="market-item"><h3>Városháza Park téli élménypark</h3><p>Városháza Park · 2026. nov. 17. – 2027. jan. 10.</p><a href="https://www.openstreetmap.org/?mlat=47.4971&amp;mlon=19.0557#map=17/47.4971/19.0557">Helyszín</a><a href="https://budapest.hu/karacsony2026">Fővárosi információk</a></div><div class="market-item"><h3>Advent Óbudán</h3><p>Óbuda, Fő tér · 2026. nov. 27. – dec. 23.</p><a href="https://www.openstreetmap.org/?mlat=47.5417&amp;mlon=19.0453#map=17/47.5417/19.0453">Helyszín</a><a href="https://www.adventobudan.hu/adventi-vasar-obuda-fo-teren/">Szervező és nyitvatartás</a></div></div><p>A nyitvatartás és a különleges ünnepi rend változhat; indulás előtt ellenőrizd a szervező oldalát.</p></section><footer class="foot">Tájékoztató jellegű összefoglaló. A hivatalos közlemények és az aktuális helyszíni jelzések az irányadók. A tervezett rendezvények nem a mostani lezárásokat jelentik.</footer>
-</main><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
-async function updateWeather(){const t=document.getElementById('weather-temp'),d=document.getElementById('weather-description'),stamp=document.getElementById('weather-time');try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=47.4979&longitude=19.0402&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code&hourly=temperature_2m&forecast_days=2&timezone=Europe%2FBudapest');if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json(),c=j.current;if(!c||!Number.isFinite(c.temperature_2m)||!c.time)throw Error('Hiányos adat');const names={0:'Derült',1:'Többnyire derült',2:'Változóan felhős',3:'Borult',45:'Ködös',48:'Zúzmarás köd',51:'Szitálás',53:'Szitálás',55:'Erős szitálás',61:'Gyenge eső',63:'Eső',65:'Erős eső',71:'Gyenge havazás',73:'Havazás',75:'Erős havazás',80:'Zápor',81:'Zápor',82:'Erős zápor',95:'Zivatar'};t.textContent=c.temperature_2m+' °C';d.textContent=(names[c.weather_code]||'Időjárási állapot: '+c.weather_code)+' · Hőérzet: '+c.apparent_temperature+' °C · Szél: '+c.wind_speed_10m+' km/h';stamp.textContent='Adat időpontja: '+c.time.replace('T',' ')+' (budapesti idő)';try{renderForecast(j)}catch(e){document.getElementById('forecast-chart').textContent='Az előrejelzés jelenleg nem érhető el.';document.getElementById('forecast-status').textContent='';}}catch(e){t.textContent='Időjárás jelenleg nem elérhető';d.textContent='Nézd meg a HungaroMet előrejelzését.';stamp.textContent='';document.getElementById('forecast-chart').textContent='Az előrejelzés jelenleg nem érhető el.';document.getElementById('forecast-status').textContent='';}}
-function renderForecast(data){const box=document.getElementById('forecast-chart'),status=document.getElementById('forecast-status');const hourly=data.hourly||{},times=hourly.time||[],values=hourly.temperature_2m||[];const start=times.findIndex(t=>t>=data.current.time);if(start<0)throw Error('Előrejelzés hiányzik');const entries=times.slice(start,start+12).map((t,i)=>({time:t,value:values[start+i]})).filter(x=>Number.isFinite(x.value));if(entries.length<2)throw Error('Előrejelzés hiányos');let min=Math.min(...entries.map(x=>x.value)),max=Math.max(...entries.map(x=>x.value));if(max-min<2){min-=1;max+=1;}const w=900,left=42,right=20,top=28,bottom=142;const pts=entries.map((x,i)=>({x:left+i*(w-left-right)/(entries.length-1),y:bottom-(x.value-min)/(max-min)*(bottom-top),...x}));const svg='<svg viewBox="0 0 900 190" role="presentation" aria-hidden="true"><line class="chart-grid" x1="42" y1="142" x2="880" y2="142"></line><polyline class="chart-line" points="'+pts.map(p=>p.x+','+p.y).join(' ')+'"></polyline>'+pts.map(p=>'<circle class="chart-point" cx="'+p.x+'" cy="'+p.y+'" r="4"></circle><text class="chart-value" text-anchor="middle" x="'+p.x+'" y="'+(p.y-12)+'">'+p.value+'°</text><text class="chart-label" text-anchor="middle" x="'+p.x+'" y="170">'+p.time.slice(11,16)+'</text>').join('')+'</svg>';box.innerHTML=svg;box.setAttribute('aria-label','Budapest órás hőmérséklet-előrejelzése: '+entries.map(x=>x.time.replace('T',' ')+' '+x.value+' Celsius-fok').join('; '));status.textContent='Előrejelzés · forrás: Open-Meteo · adat időpontja: '+data.current.time.replace('T',' ')+' (budapesti idő).';}
-updateWeather();setInterval(updateWeather,600000);
-if(window.L){try{const map=L.map('market-map').setView([47.515,19.050],12);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap közreműködők</a>'}).addTo(map);[['Advent Bazilika',47.5009,19.0539],['Vörösmarty Classic Xmas',47.4975,19.0500],['Városháza Park',47.4971,19.0557],['Advent Óbudán – Fő tér',47.5417,19.0453]].forEach(([name,lat,lon])=>L.marker([lat,lon]).addTo(map).bindPopup(name));document.getElementById('map-status').textContent='Kattints egy jelölőre a vásár nevéhez. A térkép az OpenStreetMap adatait használja.';}catch(e){document.getElementById('map-status').textContent='A térkép nem érhető el. A helyszínlinkekkel külön térképen nézheted meg a vásárokat.';}}else{document.getElementById('map-status').textContent='A térkép nem érhető el. A helyszínlinkekkel külön térképen nézheted meg a vásárokat.';}
-</script></body></html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07121d">
+<meta name="description" content="Budapesti közlekedési és városi információs dashboard: időjárás, Hungária körút, rendezvények miatti lezárások, hajózás, repülőjáratok, hírek és karácsonyi vásárok.">
+<title>Közlekedési figyelő | Budapest – Claude-változat</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#tartalom">Ugrás a tartalomra</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand" aria-label="Közlekedési figyelő">◈ KÖZLEKEDÉSI <span>FIGYELŐ</span></div>
+    <nav class="nav" aria-label="Ugrás a témához">
+      <a href="#attekintes">Áttekintés</a>
+      <a href="#idojaras">Időjárás</a>
+      <a href="#kozut">Közút</a>
+      <a href="#rendezvenyek">Lezárások</a>
+      <a href="#vasut">Vasút</a>
+      <a href="#legi">Légi</a>
+      <a href="#hajozas">Hajózás</a>
+      <a href="#hirek">Hírek</a>
+      <a href="#vasarok">Vásárok</a>
+      <a href="#allapot">Források állapota</a>
+    </nav>
+    <div class="agent-pill" id="agent-pill" role="status" aria-live="polite"><span class="badge b-snap">Adatok betöltése…</span></div>
+  </div>
+</header>
+
+<main id="tartalom" class="wrap" tabindex="-1">
+  <section class="hero" id="attekintes" aria-labelledby="hero-title">
+    <h1 id="hero-title">Budapest most – közlekedés, időjárás, hírek</h1>
+    <p class="lead">A kártyák külön jelzik, mi <strong>aktuális</strong>, mi <strong>előrejelzés</strong>, mi <strong>tervezett</strong> esemény és mi <strong>korábbi pillanatkép</strong>. Minden adatcsoportnál látszik a forrás, az adat időpontja és az utolsó sikeres ellenőrzés. Ha egy forrás nem érhető el, azt kiírjuk – az adathiány nem azt jelenti, hogy nincs esemény.</p>
+    <div class="overview" id="overview" aria-live="polite">
+      <a class="tile" href="#idojaras"><span class="k">Időjárás</span><span class="v" id="ov-wx">…</span><span class="d" id="ov-wx-d">Betöltés…</span><span class="badges" id="ov-wx-b"></span></a>
+      <a class="tile" href="#kozut"><span class="k">Hungária körút</span><span class="v smallv" id="ov-hu">…</span><span class="d" id="ov-hu-d"></span><span class="badges" id="ov-hu-b"></span></a>
+      <a class="tile" href="#rendezvenyek"><span class="k">Lezárások, BKK</span><span class="v" id="ov-cl">…</span><span class="d" id="ov-cl-d"></span><span class="badges" id="ov-cl-b"></span></a>
+      <a class="tile" href="#legi"><span class="k">Légi késések ≥30 perc</span><span class="v" id="ov-fl">…</span><span class="d" id="ov-fl-d"></span><span class="badges" id="ov-fl-b"></span></a>
+      <a class="tile" href="#hirek"><span class="k">Kiemelt hír</span><span class="v smallv" id="ov-news">…</span><span class="d" id="ov-news-d"></span><span class="badges" id="ov-news-b"></span></a>
+    </div>
+  </section>
+
+  <section class="block" id="idojaras" aria-labelledby="wx-title">
+    <div class="section-head"><div><div class="kicker">Időjárás · Budapest</div><h2 id="wx-title">Aktuális időjárás és előrejelzés</h2></div></div>
+    <div class="grid g2">
+      <article class="card" aria-labelledby="wx-now-title">
+        <div class="card-head"><h3 id="wx-now-title">Most</h3><span class="badges" id="wx-badges"></span></div>
+        <div class="wx-now">
+          <div class="wx-temp" id="wx-temp">–</div>
+          <dl class="wx-facts" id="wx-facts"></dl>
+        </div>
+        <p class="small muted" id="wx-note"></p>
+        <div class="meta" id="wx-meta"></div>
+      </article>
+      <article class="card" aria-labelledby="fc-title">
+        <div class="card-head"><h3 id="fc-title">A következő órák hőmérséklete</h3><span class="badge b-fc">Előrejelzés</span></div>
+        <div class="chart-wrap" id="fc-chart" role="img" aria-label="Óránkénti hőmérséklet-előrejelzés betöltése"><p class="muted">Betöltés…</p></div>
+        <details class="table-alt"><summary>Táblázatos nézet</summary><div class="table-scroll" id="fc-table"></div></details>
+        <div class="meta" id="fc-meta"></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" id="kozut" aria-labelledby="road-title">
+    <div class="section-head"><div><div class="kicker">Közúti forgalom</div><h2 id="road-title">Hungária körút</h2></div></div>
+    <div class="grid g2">
+      <article class="card" aria-labelledby="hu-title">
+        <div class="card-head"><h3 id="hu-title">Balesetek és forgalmi korlátozások</h3><span class="badges" id="hu-badges"></span></div>
+        <div id="hu-body"><p class="muted">Betöltés…</p></div>
+        <div class="meta" id="hu-meta"></div>
+      </article>
+      <article class="card" aria-labelledby="cam-title">
+        <div class="card-head"><h3 id="cam-title">Forgalmi kamerák</h3><span class="badges" id="cam-badges"></span></div>
+        <div id="cam-body"><p class="muted">Betöltés…</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" id="rendezvenyek" aria-labelledby="cl-title">
+    <div class="section-head"><div><div class="kicker">Rendezvények · közösségi közlekedés</div><h2 id="cl-title">Lezárások, terelések, BKK-változások</h2></div><span class="badges" id="cl-badges"></span></div>
+    <article class="card">
+      <div class="tabs" role="tablist" aria-label="Szűrés időszak szerint">
+        <button role="tab" id="tab-now" aria-selected="true" aria-controls="cl-list" data-phase="aktuális">Aktuális</button>
+        <button role="tab" id="tab-plan" aria-selected="false" aria-controls="cl-list" data-phase="tervezett">Tervezett</button>
+        <button role="tab" id="tab-unk" aria-selected="false" aria-controls="cl-list" data-phase="ismeretlen">Időpont nem megállapítható</button>
+        <button role="tab" id="tab-past" aria-selected="false" aria-controls="cl-list" data-phase="lejárt">Nemrég lejárt</button>
+      </div>
+      <div id="cl-list" role="tabpanel" aria-live="polite"><p class="muted">Betöltés…</p></div>
+      <p class="small muted" id="cl-note"></p>
+      <div class="meta" id="cl-meta"></div>
+    </article>
+  </section>
+
+  <section class="block" id="vasut" aria-labelledby="rail-title">
+    <div class="section-head"><div><div class="kicker">Vasút</div><h2 id="rail-title">MÁV és GYSEV késések</h2></div><span class="badges" id="rail-badges"></span></div>
+    <article class="card" id="rail-body"><p class="muted">Betöltés…</p></article>
+  </section>
+
+  <section class="block" id="legi" aria-labelledby="air-title">
+    <div class="section-head"><div><div class="kicker">Légi közlekedés</div><h2 id="air-title">Wizz Air és Ryanair – Budapest</h2></div></div>
+    <div class="grid g2">
+      <article class="card span2" aria-labelledby="fl-title">
+        <div class="card-head"><h3 id="fl-title">Legalább 30 perccel késő járatok</h3><span class="badges" id="fl-badges"></span></div>
+        <div id="fl-summary" class="small muted"></div>
+        <div class="chart-wrap" id="fl-chart" role="img" aria-label="Késések diagramja betöltés alatt" style="margin:10px 0"></div>
+        <div class="table-scroll" id="fl-table"><p class="muted">Betöltés…</p></div>
+        <p class="small muted" id="fl-note"></p>
+        <div class="meta" id="fl-meta"></div>
+      </article>
+      <article class="card span2" aria-labelledby="ov-title">
+        <div class="card-head"><h3 id="ov-title">Repülőgépek a Hungária körút felett</h3><span class="badges" id="ovf-badges"></span></div>
+        <div class="grid g2">
+          <div>
+            <div id="road-map" class="map" role="region" aria-label="Térkép: a Hungária körút nyomvonala és a körút felett észlelt repülőgépek pozíciói"></div>
+            <p class="map-status" id="road-map-status">A térkép betöltése…</p>
+          </div>
+          <div id="ovf-body"><p class="muted">Betöltés…</p></div>
+        </div>
+        <p class="small muted" id="ovf-note"></p>
+        <div class="meta" id="ovf-meta"></div>
+      </article>
+      <article class="card span2" aria-labelledby="cmp-title">
+        <h3 id="cmp-title">Vasúti és légi késések összevetése</h3>
+        <div id="cmp-body" class="muted"></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" id="hajozas" aria-labelledby="dn-title">
+    <div class="section-head"><div><div class="kicker">Hajózás · Duna</div><h2 id="dn-title">PannonRIS hajózási hirdetmények</h2></div><span class="badges" id="dn-badges"></span></div>
+    <article class="card">
+      <div id="dn-body"><p class="muted">Betöltés…</p></div>
+      <p class="small muted" id="dn-note"></p>
+      <div class="meta" id="dn-meta"></div>
+    </article>
+  </section>
+
+  <section class="block" id="hirek" aria-labelledby="news-title">
+    <div class="section-head"><div><div class="kicker">Hírek</div><h2 id="news-title">Kiemelt hír és friss címek</h2></div></div>
+    <div class="grid g2">
+      <article class="card featured" aria-labelledby="ft-title">
+        <div class="card-head"><h3 id="ft-title" class="sr-only">Kiemelt hír</h3><span class="badge b-snap">Szerkesztői választás</span><span class="badges" id="ft-badges"></span></div>
+        <div id="ft-body"><p class="muted">Betöltés…</p></div>
+        <div class="meta" id="ft-meta"></div>
+      </article>
+      <article class="card" aria-labelledby="hl-title">
+        <div class="card-head"><h3 id="hl-title">Friss címek (automatikus)</h3><span class="badges" id="hl-badges"></span></div>
+        <ul class="headlines" id="hl-list"><li class="muted">Betöltés…</li></ul>
+        <p class="small muted" id="hl-note"></p>
+        <div class="meta" id="hl-meta"></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" id="vasarok" aria-labelledby="mk-title">
+    <div class="section-head"><div><div class="kicker">Advent Budapesten</div><h2 id="mk-title">Karácsonyi vásárok térképe</h2></div><span class="badges" id="mk-badges"></span></div>
+    <article class="card">
+      <div id="market-map" class="map" role="region" aria-label="Interaktív térkép a budapesti karácsonyi vásárokról; a jelölőre kattintva megjelenik a vásár neve"></div>
+      <p class="map-status" id="market-map-status">A térkép betöltése… Ha nem jelenik meg, használd az alábbi listát.</p>
+      <div class="markets" id="mk-list"></div>
+      <p class="small muted" id="mk-note"></p>
+    </article>
+  </section>
+
+  <section class="block" id="allapot" aria-labelledby="st-title">
+    <div class="section-head"><div><div class="kicker">Átláthatóság</div><h2 id="st-title">Források állapota és eseménynapló</h2></div></div>
+    <div class="grid g2">
+      <article class="card span2" aria-labelledby="src-title">
+        <h3 id="src-title">Adatcsoportok</h3>
+        <div class="table-scroll" id="src-table"><p class="muted">Betöltés…</p></div>
+        <p class="small muted" id="agent-info"></p>
+      </article>
+      <article class="card" aria-labelledby="ev-title">
+        <h3 id="ev-title">Eseménynapló</h3>
+        <p class="small muted">Új tételek, súlyos események és forráshibák az ügynök futásaiból. Értesítés (push, e-mail) nincs beállítva – az eseményeket itt követheted.</p>
+        <ul class="events" id="ev-list"><li class="muted">Betöltés…</li></ul>
+      </article>
+      <article class="card" aria-labelledby="how-title">
+        <h3 id="how-title">Hogyan frissül?</h3>
+        <p class="muted small">A megjelenítés (ez az oldal) és a rendszeresen frissített adatok (<code>data/*.json</code>) külön fájlokban vannak. Az adatokat egy GitHub Actions-ügynök nagyjából 10 percenként ellenőrzi, és csak akkor ír, ha sikeresen ellenőrzött, érdemben új adatot talált (legalább félóránként rögzíti az ellenőrzés idejét). A GitHub ütemezője nem garantál pontos időzítést: a futások késhetnek vagy kimaradhatnak – ezért mutatjuk minden csoportnál az utolsó sikeres ellenőrzést.</p>
+        <p class="small"><a href="https://github.com/jtdevzero/oktatas/blob/main/cluade/README.md">Leírás: leállítás, újraindítás, ellenőrzés</a> · <a href="https://github.com/jtdevzero/oktatas/actions/workflows/cluade-agent.yml">Futások a GitHub Actionsben</a></p>
+      </article>
+    </div>
+  </section>
+
+  <footer class="foot">
+    Tájékoztató jellegű összefoglaló, nem hivatalos forrás. A hivatalos közlemények és a helyszíni jelzések az irányadók. Térképadatok: © OpenStreetMap közreműködők. Időjárás: Open-Meteo (CC BY 4.0). Repülési adatok: adsb.lol (ODbL) / adsb.fi; járatadatok: Budapest Airport.
+  </footer>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+{
+ "_info": "Szerkesztett (kézzel karbantartott) tartalom. Az ügynök ezt nem írja felül, csak a kiemelt hír forráslinkjének elérhetőségét ellenőrzi.",
+ "featured": {
+  "title": "Újraindul a nyomozás az Elios-ügyben és a Híd a munka világába program ügyében",
+  "summary": "A Legfőbb Ügyészség december 3-i sajtótájékoztatóján bejelentette: mindkét ügyben hatályon kívül helyezte a büntetőeljárást megszüntető határozatot, és elrendelte a nyomozás folytatását. Az ügyészség álláspontja szerint az Elios-ügyben a tényállás nem kellően felderített.",
+  "published": "2026-12-03T08:38:00+01:00",
+  "source_name": "MTI",
+  "url": "https://mti.hu/hirek/2026/12/03/legfobb-ugyeszseg-ujraindul-nyomozas-az-elios-zrt-es-hid-munka-vilagaba-program",
+  "selected_at": "2026-12-04T12:38:00+01:00",
+  "selection_note": "Szerkesztői választás egy jelentős közéleti hírből – nem objektív rangsor."
+ },
+ "markets": {
+  "checked_at": "2026-12-04",
+  "items": [
+   {"name": "Advent Bazilika", "place": "V. ker., Szent István tér", "lat": 47.5009, "lon": 19.0539,
+    "start": "2026-11-13", "end": "2027-01-01",
+    "hours": "H–Cs 11–22, P–Szo 11–23, V 11–22; dec. 24.: 11–15, dec. 25–26.: 11–20, dec. 31.: 11–03, jan. 1.: 11–18",
+    "organizer_url": "https://adventbazilika.hu/", "date_source": "adventbazilika.hu"},
+   {"name": "Vörösmarty Classic Xmas", "place": "V. ker., Vörösmarty tér", "lat": 47.4969, "lon": 19.0507,
+    "start": "2026-11-13", "end": "2026-12-28",
+    "hours": "V–Cs 11–21, P–Szo 11–22 (a szervező szerint); a kiállítók a Fővárosi tájékoztatás szerint dec. 28-ig vannak kint",
+    "organizer_url": "https://vorosmartyclassicxmas.hu/", "date_source": "vorosmartyclassicxmas.hu (nyitás, nyitvatartás); budapest.hu/karacsony2026 (záró nap)"},
+   {"name": "Városháza Park – Budapesti Karácsonyi Vásár és Téli Élménypark", "place": "V. ker., Városháza Park – Deák tér", "lat": 47.4964, "lon": 19.0548,
+    "start": "2026-11-17", "end": "2027-01-10",
+    "hours": "Minden nap nyitva; jégpálya 2027. jan. 31-ig",
+    "organizer_url": "https://budapest.hu/karacsony2026", "date_source": "budapest.hu/karacsony2026"},
+   {"name": "Advent Óbudán – Fő tér", "place": "III. ker., Fő tér", "lat": 47.5418, "lon": 19.0455,
+    "start": "2026-11-27", "end": "2026-12-23",
+    "hours": "H–Cs 14–21, P 14–22, Szo 10–22, V 10–21",
+    "organizer_url": "https://www.adventobudan.hu/adventi-vasar-obuda-fo-teren/", "date_source": "adventobudan.hu"}
+  ],
+  "note": "Válogatás, nem teljes lista. Az időpontokat és a nyitvatartást 2026. december 4-én a szervezők oldalain ellenőriztük; a különleges ünnepi rend változhat."
+ },
+ "rail": {
+  "checked_at": "2026-12-04",
+  "status": "unavailable",
+  "summary": "Országos MÁV- és GYSEV-késésadatot jelenleg nem jelenítünk meg.",
+  "details": [
+   "A MÁV utastájékoztató felületei (vonatinfo.mav.hu, MÁV-alkalmazás) mögötti adatkapcsolat nem nyilvánosan dokumentált, szabad felhasználású API; ennek gépi lekérdezését szándékosan nem építettük be.",
+   "A GYSEV honlapja (www.gysev.hu) az ellenőrzéskor HTTP 500 hibát adott; dokumentált, nyílt késésadat-forrást nem találtunk.",
+   "A működéshez hivatalos adathozzáférés kell (például a MÁV-csoport által kiadott GTFS-Realtime vagy más engedélyezett API-kulcs). Ha ilyen elérhető, az ügynök bővíthető."
+  ],
+  "links": [
+   {"name": "MÁV vonatinfó (élő térkép)", "url": "https://vonatinfo.mav.hu/"},
+   {"name": "GYSEV", "url": "https://gysev.hu/"}
+  ]
+ },
+ "comparison": {
+  "summary": "A vasúti és a légi késéseket nem vetjük össze.",
+  "details": "Összehasonlításhoz azonos kör, időszak és mérési mód kellene. A légi adat csak két légitársaság budapesti járataira és egy néhány órás ablakra vonatkozik, vasúti késésadat pedig jelenleg nem áll rendelkezésre – ezért külön mutatjuk őket."
+ },
+ "cameras": {
+  "checked_at": "2026-12-04",
+  "status": "unavailable",
+  "summary": "Nyilvános, gépileg elérhető és értelmezhető forgalmi kamerakép a Hungária körútról nem állt rendelkezésre.",
+  "details": [
+   "Az utinform.hu (Magyar Közút) kameraoldala a lekérdezéskor HTTP 403-at adott, és jellemzően az országos úthálózatot fedi le, nem a fővárosi körutat.",
+   "A Budapest Közút és a BKK honlapján nem találtunk nyilvános Hungária körúti kameraképet.",
+   "Ezért kameraképből semmilyen megfigyelést nem közlünk; kamerakép önmagában a sérülések súlyosságáról amúgy sem adna megbízható információt."
+  ]
+ },
+ "notifications": {
+  "status": "not_configured",
+  "summary": "Push- vagy e-mail-értesítés nincs beállítva és nincs ellenőrizve. Az eseményeket az oldal „Eseménynapló” része mutatja."
+ }
+}

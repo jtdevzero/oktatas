@@ -1,0 +1,54 @@
+# Közlekedési figyelő (Claude-változat) – adatfrissítő ügynök.
+# KIZÁRÓLAG a cluade/data/ könyvtárat írja; a repó gyökerében lévő oldalt nem érinti.
+# Leírás: cluade/README.md
+name: cluade-figyelo
+
+on:
+  schedule:
+    # 10 percenként, nem egész órakor (a GitHub ütemezője best effort: késhet, kimaradhat)
+    - cron: "3-59/10 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cluade-figyelo
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Szüneteltetés ellenőrzése
+        id: pause
+        run: |
+          if [ -f cluade/agent/PAUSED ]; then
+            echo "paused=true" >> "$GITHUB_OUTPUT"
+            echo "Az ügynök szüneteltetve (cluade/agent/PAUSED létezik)."
+          else
+            echo "paused=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.pause.outputs.paused == 'false'
+        with:
+          python-version: "3.12"
+
+      - name: Függőség (PDF-szöveg ellenőrzéshez)
+        if: steps.pause.outputs.paused == 'false'
+        run: pip install --quiet "pypdf==5.4.0"
+
+      - name: Források ellenőrzése
+        if: steps.pause.outputs.paused == 'false'
+        run: python cluade/agent/agent.py
+
+      - name: Közzététel (csak cluade/data)
+        if: steps.pause.outputs.paused == 'false'
+        run: bash cluade/agent/publish.sh
