@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const Save = {
   data: null,
   defaults() {
-    return { v: SAVE_VERSION, unlocked: 0, run: null, best: {}, custom: [], times: {}, ach: {}, surv: [], ngp: null, settings: { keys: {}, vol: 0.6, mus: 0.5, sens: 1, map: true, gfx: 'high', shake: true, bigsub: false, auto: true, assist: true, tbs: 1, tsens: 1, tpos: {}, tut: false, gyro: false, dmgnum: true } };
+    return { v: SAVE_VERSION, unlocked: 0, run: null, best: {}, custom: [], times: {}, ach: {}, surv: [], ngp: null, settings: { keys: {}, vol: 0.6, mus: 0.5, sens: 1, map: true, gfx: 'high', shake: true, bigsub: false, auto: true, assist: true, tbs: 1, tsens: 1, tpos: {}, tut: false, gyro: false, dmgnum: true, tlay: 'simple' } };
   },
   load() {
     let d = null;
@@ -376,7 +376,7 @@ function spawnProj(x, y, a, speed, dmg, fp, kind) {
 }
 function selectWeapon(n) {
   const p = G.p;
-  if (p.weapons[n] && p.cur !== n) { p.cur = n; p.cool = Math.max(p.cool, 0.22); G.swapT = 0.2; SFX.play('swap'); }
+  if (p.weapons[n] && p.cur !== n) { G.slotT = 3; $('app').classList.remove('slotsoff'); p.cur = n; p.cool = Math.max(p.cool, 0.22); G.swapT = 0.2; SFX.play('swap'); }
 }
 const WORDER = [0, 1, 4, 2, 3]; // váltási sorrend és számgombok: a szórólövő a pisztoly után jön
 function nextWeapon(dir) {
@@ -859,6 +859,7 @@ function update(dt) {
     let n = 0;
     for (const e of L.enemies) if (e.alert && e.state !== 'dead' && !(e.type === 'turret' && L.turretsOff) && Math.abs(e.x - G.p.x) + Math.abs(e.y - G.p.y) < 14) n += e.type === 'boss' ? 3 : 1;
     SFX.intensity(n / 3);
+    if ((n > 0) !== G.combat) { G.combat = n > 0; $('app').classList.toggle('combat', G.combat); }
   }
 }
 /* ---------- túlélő mód: egyre erősebb hullámok egy arénában ---------- */
@@ -987,11 +988,17 @@ function hud() {
     $('h-wp').textContent = w.name;
     $('h-alt').textContent = w.alt.name;
     $('h-slots').innerHTML = WORDER.map((n, i) => '<i class="' + (p.weapons[n] ? 'has' : '') + (n === p.cur ? ' cur' : '') + '">' + (i + 1) + '</i>').join('');
+    $('t-gren').classList.toggle('none', p.gren <= 0);
     $('h-gr').textContent = '◆'.repeat(p.gren) + '◇'.repeat(Math.max(0, maxGren() - p.gren));
     $('h-keys').innerHTML = (p.keyR ? '<i style="background:#e03030"></i>' : '') + (p.keyB ? '<i style="background:#3060e8"></i>' : '');
   }
   $('hb-alt').style.width = (p.altCool > 0 ? Math.max(0, 1 - p.altCool / (p.altMax || 1)) * 100 : 100) + '%';
   $('alt-box').classList.toggle('ready', p.altCool <= 0);
+  if (IN.touch) {
+    const ta = $('t-alt'), pct = Math.round(p.altCool > 0 ? Math.max(0, 1 - p.altCool / (p.altMax || 1)) * 100 : 100);
+    if (ta._p !== pct) { ta._p = pct; ta.style.setProperty('--alt', pct); ta.classList.toggle('ready', pct >= 100); }
+    if (G.slotT > 0 && (G.slotT -= 1 / 30) <= 0) $('app').classList.add('slotsoff');
+  }
   $('vig').style.opacity = p.hp <= 30 && G.state === 'play' ? 0.3 + (30 - p.hp) / 60 : 0;
   $('h-wave').textContent = G.survival ? 'HULLÁM ' + G.survival.wave : '';
   const fl = $('flash');
@@ -1100,7 +1107,7 @@ function startLevel(useCp) {
   showScreen(null); setPlayUI(true);
   G.slow = 0; scanSeen();
   resize(); lockPointer();
-  msg(G.L.name);
+  msg(G.L.name); G.slotT = 4; G.combat = false; $('app').classList.remove('slotsoff', 'combat');
   if (IN.touch && !Save.data.settings.tut && !G.custom) { G.state = 'pause'; G.pausedAt = performance.now(); showScreen('s-tut', true); }
 }
 function newCampaign(idx, diffIdx) {
@@ -1271,6 +1278,7 @@ function afterShop() {
 function enableTouch() {
   if (IN.touch) return;
   IN.touch = true;
+  $('app').classList.add('touchon');
   unlockPointer();
   if (G.state === 'play' || G.state === 'pause') $('touch').classList.remove('hidden');
 }
@@ -1379,7 +1387,7 @@ function setupInput() {
   tap('t-dodge', dodge);
   // fegyverváltás: koppintás a számra, vagy húzás a fegyversávon
   const slots = $('h-slots'); let swX = null;
-  slots.addEventListener('pointerdown', e => { if (G.state !== 'play') return; e.preventDefault(); e.stopPropagation(); swX = e.clientX; try { slots.setPointerCapture(e.pointerId); } catch (err) { /* nem baj */ } });
+  slots.addEventListener('pointerdown', e => { if (G.state !== 'play') return; G.slotT = 3; $('app').classList.remove('slotsoff'); e.preventDefault(); e.stopPropagation(); swX = e.clientX; try { slots.setPointerCapture(e.pointerId); } catch (err) { /* nem baj */ } });
   slots.addEventListener('pointerup', e => {
     if (swX === null || G.state !== 'play') return;
     const dx = e.clientX - swX; swX = null;
@@ -1407,6 +1415,7 @@ function setupInput() {
 }
 function applyLayout() {
   const s = Save.data.settings, k = s.tbs || 1;
+  $('app').classList.toggle('lay-simple', s.tlay !== 'full');
   for (const b of document.querySelectorAll('#touch .tb:not(.small)')) { const o = (s.tpos || {})[b.id] || [0, 0]; b.style.transform = 'translate(' + o[0] + 'px,' + o[1] + 'px) scale(' + k + ')'; }
 }
 function layoutEdit(on) {
@@ -1519,6 +1528,7 @@ function setupMenus() {
   $('set-assist').addEventListener('change', e => { Save.data.settings.assist = e.target.checked; Save.store(); });
   $('set-tbs').addEventListener('input', e => { Save.data.settings.tbs = e.target.value / 100; applyLayout(); Save.store(); });
   $('set-tsens').addEventListener('input', e => { Save.data.settings.tsens = e.target.value / 100; Save.store(); });
+  $('set-tlay').addEventListener('change', e => { Save.data.settings.tlay = e.target.value; Save.store(); applyLayout(); });
   $('set-gyro').addEventListener('change', e => setGyro(e.target.checked));
   $('set-dmgnum').addEventListener('change', e => { Save.data.settings.dmgnum = e.target.checked; Save.store(); });
   on('b-layout', () => layoutEdit(true));
@@ -1600,6 +1610,7 @@ function showSettings(over) {
   $('set-tbs').value = Math.round((s.tbs || 1) * 100);
   $('set-tsens').value = Math.round((s.tsens || 1) * 100);
   $('set-gyro').checked = !!s.gyro;
+  $('set-tlay').value = s.tlay === 'full' ? 'full' : 'simple';
   $('set-dmgnum').checked = s.dmgnum !== false;
   $('set-sub').checked = !!s.bigsub;
   $('set-gfx').value = Render.quality;
@@ -1643,7 +1654,7 @@ async function boot() {
   if (!Save.data.settings.tpos) Save.data.settings.tpos = {};
   if (Save.data.settings.gyro) addEventListener('pointerdown', () => setGyro(true), { once: true });
   applyLayout();
-  if (window.matchMedia && matchMedia('(pointer: coarse)').matches) IN.touch = true;
+  if (window.matchMedia && matchMedia('(pointer: coarse)').matches) { IN.touch = true; $('app').classList.add('touchon'); }
   G.mctx = $('minimap').getContext('2d');
   setupInput(); setupMenus();
   showScreen('s-load');

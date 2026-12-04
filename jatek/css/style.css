@@ -197,3 +197,25 @@ kbd { border: 1px solid #35e0ff88; border-radius: 3px; padding: 0 5px; margin: 0
 /* telefonon nagyobb élet- és energiakijelző */
 @media (pointer: coarse) { #hb-hp, #hb-ar { height: 8px; } #hud { font-size: clamp(13px, 2vw, 16px); } }
 #t-fire2 { left: calc(22px + env(safe-area-inset-left)); top: calc(64px + env(safe-area-inset-top)); border-color: #ff5a5a; color: #ffd0d0; }
+
+/* v8: letisztított érintős képernyő */
+#touch .tb { opacity: .38; transition: opacity .25s; }
+#touch .tb:active, #touch .tb.on, .layout #touch .tb { opacity: 1; }
+#touch .tb.small { opacity: .55; }
+.lay-simple #touch #t-dodge, .lay-simple #touch #t-fire2 { display: none; }
+.layout.lay-simple #touch #t-dodge, .layout.lay-simple #touch #t-fire2 { display: none; }
+#touch #t-gren.none { display: none; }
+.layout #touch #t-gren.none { display: block; }
+#touch #t-alt { width: 52px; height: 52px; font-size: 10px; background: conic-gradient(#ff7ae650 calc(var(--alt, 100) * 1%), #0b1a2299 0); }
+#touch #t-alt.ready { opacity: .6; }
+.touchon #alt-box, .touchon #h-gr { display: none; }
+.touchon #hud-top span:not(#h-wave) { display: none; }
+.touchon #minimap { width: 76px; height: 76px; opacity: .7; transition: opacity .4s; }
+.touchon.combat #minimap:not(.bigmap) { opacity: .22; }
+.touchon #minimap.bigmap { width: 220px; height: 220px; opacity: .95; }
+.touchon #radio { bottom: auto; top: calc(46px + env(safe-area-inset-top)); width: min(58vw, 460px); padding: 5px 9px; font-size: 12px; line-height: 1.3; background: #05080ca8; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.touchon #radio.hidden { display: none; }
+.touchon #h-slots, .touchon #h-wp { transition: opacity .5s; }
+.touchon.slotsoff #h-slots { opacity: .18; }
+.touchon.slotsoff #h-wp { opacity: 0; }
+.touchon #msg { top: 24%; }
