@@ -20,6 +20,25 @@ Valós idejű stratégia böngészőben: gazdaság és korszaklépés, mitológi
 
 A Lőpor korában mindenki megkapja a Földrengést, ami falat és épületet dönt.
 
+## Telefonos irányítás
+
+- Koppintás: kijelölés; kijelölt egységgel koppintás a célra: mozgás, támadás, gyűjtés.
+- Egy ujjal húzva a térkép mozog, két ujjal nagyítás.
+- Csapat kijelölése: hosszan nyomva húzás, vagy a **Keret** gomb. Dupla koppintás: minden azonos egység. **Sereg**: az összes katona.
+- Fal: a Paliszád vagy Kőfal gomb után húzással. **Mégse**: kilép az építésből, törli a kijelölést.
+- Álló és fekvő telefonra külön elrendezés van; a kamera a felső és alsó sáv közti látható részre igazít.
+
+## Képi irány: „Festett mitikus” (próba alatt)
+
+- **Hangulat**: mesekönyvszerű, meleg, hősies; nem sötét, nem fotórealista.
+- **Kamera**: magas, háromnegyedes felülnézet (kb. 50°), minden sprite ugyanabból a szögből.
+- **Formák**: zömök, leegyszerűsített tömegek, kicsit nagy fej és kéz, hogy 30–40 képponton is felismerhető legyen.
+- **Vonal**: vastag, egyenletes, sötétbarna tuskontúr.
+- **Tónus**: felületenként három világossági lépcső, meleg délutáni fény balról fentről, kis puha vetett árnyék.
+- **Paletta**: mészkő, terrakotta, bronzarany; a csapatszín (kék / vörös) sisakforgón, pajzson, zászlón, övön.
+- **Szabályok**: nincs apró részlet, felirat, talajdarab vagy háttér; átlátszó PNG, a figura középen, margóval.
+- Az első négy próbakép (citadella, hoplita, munkás, minótaurusz) elkészült; a teljes készlet csak jóváhagyás után jön.
+
 ## Technika
 
 - Statikus oldal, külső függőség és képfájl nélkül; minden grafika kódból rajzolódik (Canvas 2D).
@@ -43,4 +62,4 @@ A Lőpor korában mindenki megkapja a Földrengést, ami falat és épületet d�
 - **2. Ostrom mélyítése**: egységek a falon és a toronyban, ostromtorony és létra, vizesárok, forró szurok, épületjavítás, tűz.
 - **3. Tartalom**: korszakonként változó épületkinézet, több mitikus lény és isteni erő, hősképességek, fejlesztések (kovács).
 - **4. Játékmódok**: hadjárat mitológiai küldetésekkel, kötetlen várépítő mód, több ellenfél, pályaválasztás, a harc köde.
-- **5. Csiszolás**: játékállás mentése, egyensúly, hangok és zene, érintőképernyős kezelés rendbetétele.
+- **5. Csiszolás**: játékállás mentése, egyensúly, hangok és zene.
