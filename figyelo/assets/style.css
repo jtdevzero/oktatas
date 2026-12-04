@@ -15,7 +15,7 @@ h1{font-size:1.6rem;margin:18px 0 4px}
 .agent-state{margin:0 0 12px;font-weight:600}
 nav{border-top:1px solid var(--line)}
 .navrow{display:flex;gap:4px;overflow-x:auto;padding-top:6px;padding-bottom:6px}
-.navrow a{white-space:nowrap;padding:8px 10px;border-radius:6px;text-decoration:none;color:var(--text);font-size:.92rem}
+.navrow a{white-space:nowrap;padding:10px 10px;min-height:44px;display:inline-flex;align-items:center;border-radius:6px;text-decoration:none;color:var(--text);font-size:.92rem}
 .navrow a:hover{background:var(--info-bg)}
 main{outline:none}
 section{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
@@ -52,7 +52,7 @@ th{font-weight:600;background:#f3f4f6}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 details{margin:10px 0}summary{cursor:pointer;font-weight:600;padding:6px 0}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.tabs button{font:inherit;font-size:.92rem;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:40px}
+.tabs button{font:inherit;font-size:.92rem;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:44px}
 .tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .map{height:360px;border-radius:8px;border:1px solid var(--line);z-index:0}

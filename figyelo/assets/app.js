@@ -252,6 +252,7 @@ function render() {
   const t = { weather: weatherView(), hungaria: hungariaView(), closures: closuresView(), flights: flightsView(), danube: danubeView(), overflights: overflightsView() };
   camerasView(); railView(); newsView(); marketsView(); statusView();
   const T = [['weather', 'Időjárás', '#idojaras'], ['hungaria', 'Hungária körút', '#hungaria'], ['closures', 'Lezárások, BKK', '#lezarasok'], ['flights', 'Légi késések', '#legi'], ['danube', 'Hajózás', '#hajozas'], ['overflights', 'Átrepülés', '#atrepules']];
+  document.querySelectorAll('.scroll').forEach((e) => { e.tabIndex = 0; e.setAttribute('role', 'region'); e.setAttribute('aria-label', 'Vízszintesen görgethető táblázat'); });
   $('#tiles').innerHTML = T.map(([k, n, h]) => { const s = t[k].s || state(D.groups[k]); return `<a class="tile" href="${h}"><div class="k">${n} ${badge(s.cls, s.text)}</div><div class="v">${esc(t[k].tile)}</div><div class="s">${esc(t[k].sub)}</div></a>`; }).join('');
 }
 
