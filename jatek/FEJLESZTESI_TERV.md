@@ -172,3 +172,9 @@ Minden szakasz végén játszható, élesíthető változat van.
 - Sebzésszámok, kísérleti giroszkópos célzás (valódi eszközön nem volt tesztelve), kontrolleren X: kitérés, jobb kar: fel-le nézés.
 - A fel-le nézés csak látvány: a találatok továbbra is vízszintes síkban számolódnak.
 - Nem készült el: balkezes tükrözés (a gombok áthúzhatók, a mozgás/nézés oldala nem cserélhető).
+
+## 11. v8 – letisztított telefonos képernyő (kész)
+
+- „Egyszerű" (alap) és „Teljes" gombkészlet; halvány gombok, amelyek érintésre világosodnak ki; a GRÁNÁT gomb eltűnik, ha nincs gránát; a másodlagos tüzelés töltése az ALT gombon látszik.
+- Telefonon kisebb, harc közben elhalványuló minitérkép; kisebb rádiószöveg felül; a pontszám és a chipek játék közben nem látszanak; a fegyversáv pár másodperc után elhalványul.
+- Következő (v9): valódi függőleges célzás, gránátív.

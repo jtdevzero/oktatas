@@ -94,7 +94,7 @@
         <button id="b-ach">Teljesítmények</button>
         <button id="b-settings">Beállítások</button>
         <button id="b-help">Irányítás</button>
-        <a class="verlink" href="../jatek-verziok/">v7 · korábbi verziók</a>
+        <a class="verlink" href="../jatek-verziok/">v8 · korábbi verziók</a>
       </div>
     </section>
 
@@ -131,6 +131,12 @@
         <label class="row"><input type="checkbox" id="set-sub"> Nagy feliratok</label>
         <label class="row"><input type="checkbox" id="set-auto"> Automata tűz érintőképernyőn</label>
         <label class="row"><input type="checkbox" id="set-assist"> Célzássegítés (érintés, kontroller)</label>
+        <label>Érintőgombok
+          <select id="set-tlay">
+            <option value="simple">Egyszerű (tűz, másodlagos, gránát)</option>
+            <option value="full">Teljes (kitérés és bal oldali tűz is)</option>
+          </select>
+        </label>
         <label>Érintőgombok mérete <input type="range" id="set-tbs" min="70" max="150" step="5"></label>
         <label>Érintéses forgás érzékenysége <input type="range" id="set-tsens" min="40" max="250" step="10"></label>
         <label class="row"><input type="checkbox" id="set-gyro"> Giroszkópos célzás (kísérleti)</label>
@@ -205,7 +211,7 @@
           <li><b>Automata tűz:</b> ha ellenfél van a célkeresztben, a fegyver magától lő.</li>
           <li><b>Ajtó, terminál, lift:</b> magától működik, ha odalépsz. A NYIT gomb csak falpanel előtt jelenik meg – mögötte titkos kamra lehet.</li>
           <li><b>Fegyverváltás:</b> koppints a számára lent középen, vagy húzd el a sávot.</li>
-          <li>A gombok méretét és helyét a Beállításokban állíthatod.</li>
+          <li>Alapból csak a TŰZ, a másodlagos tüzelés és a GRÁNÁT gomb látszik, halványan. A Beállításokban kérhetsz teljes gombkészletet, és a gombok méretét, helyét is ott állíthatod.</li>
         </ul>
       </div>
       <div class="menu"><button id="b-tut-ok">Értem, kezdjük</button></div>
