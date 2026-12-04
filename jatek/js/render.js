@@ -13,11 +13,12 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 
 let renderer = null, scene, camera, composer = null, bloom, fxaa;
-let quality = 'high', touch = false, W = 2, H = 2, lastTime = 0;
+let quality = 'high', touch = false, lastTime = 0;
 let levelGroup = null, dynGroup = null, doors = [], robotSrc = null, robotClips = null, robotHeight = 1;
-let flashlight, hemi, viewGun, gunModels = [], parts, tracer, blobGeo, blobMat;
+let flashlight, hemi, viewGun, gunModels = [], parts, tracer, blobGeo, blobMat, veraObj = null, stamp = 0;
+const baseHemi = new THREE.Color(), ALARM = new THREE.Color(1, 0.12, 0.08);
 const mats = {}, lightPool = [], projPool = [], vis = new Map(), cand = [];
-const HIGH = 1.7, tmpM = new THREE.Object3D(), tmpC = new THREE.Color();
+const HIGH = 1.7, WHITE = [1, 1, 1], tmpM = new THREE.Object3D(), tmpC = new THREE.Color();
 
 /* ---------- anyagok és felületek ---------- */
 function dataTex(data, size, srgb) {
@@ -57,7 +58,7 @@ function makeMaterials() {
   }
 }
 
-/* ---------- kódból épített modellek: [alak, x,y,z, a,b,c, szín, világítás, forgatásY] ----------
+/* ---------- kódból épített modellek: [alak, x,y,z, a,b,c, szín, világítás, forgatásY, forgatásX, forgatásZ] ----------
    alakok: b doboz (a,b,c = teljes méret), s gömb (a = sugár), c henger (a = sugár, b = magasság),
    t tórusz (a = sugár, b = csővastagság), i ikozaéder (a = sugár). Előre: +Z, fel: +Y. */
 const litMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.12 });
@@ -68,8 +69,11 @@ function partGeo(p) {
   else if (p[0] === 's') g = new THREE.SphereGeometry(p[4], 16, 12);
   else if (p[0] === 'c') g = new THREE.CylinderGeometry(p[4], p[4], p[5], 14);
   else if (p[0] === 't') { g = new THREE.TorusGeometry(p[4], p[5], 8, 28); g.rotateX(Math.PI / 2); }
+  else if (p[0] === 'n') g = new THREE.ConeGeometry(p[4], p[5], 12);
   else g = new THREE.IcosahedronGeometry(p[4], 1);
   if (p[0] === 's' && p[5]) g.scale(1, p[5], p[6] || 1);
+  if (p[10]) g.rotateX(p[10]);
+  if (p[11]) g.rotateZ(p[11]);
   if (p[9]) g.rotateY(p[9]);
   g.translate(p[1], p[2], p[3]);
   const k = p[8] ? 1 + p[8] * 0.4 : 1;
@@ -92,35 +96,72 @@ function model(name, list, shadow) {
   return g;
 }
 const D = 0x23272d, ST = 0x8a96a2, NV = 0x39424d, RED = 0xff3030, CY = 0x45e4ff, OR = 0xff9a2e, YE = 0xffd23a, GR = 0x39ff6e, MG = 0xff3ad0, WH = 0xf0f4f7, KB = 0x3d7bff;
+const H = Math.PI / 2, PL = 0x4a2c66, SUIT = 0xd8dde2, GLOVE = 0x22262b, GM = 0x59626c, GD = 0x2e343a;
+// a játékos keze: kesztyű és alkar, minden fegyver markolatához igazítva
+const hand = (y, z) => [['b', 0, y, z, 0.05, 0.075, 0.06, GLOVE], ['b', 0.028, y + 0.01, z + 0.01, 0.014, 0.05, 0.05, GLOVE], ['c', 0.02, y - 0.1, z - 0.13, 0.036, 0.3, 0, SUIT, 0, 0, 0.95], ['c', 0.005, y - 0.035, z - 0.045, 0.039, 0.02, 0, CY, 1.2, 0, 0.95]];
 const MODELS = {
-  droneBody: [['s', 0, 0, 0, 0.14, 0, 0, 0x59636e], ['c', 0, 0.12, 0, 0.09, 0.04, 0, NV], ['s', 0, 0, 0.11, 0.055, 0, 0, RED, 2.2], ['b', -0.07, -0.16, 0.05, 0.03, 0.12, 0.03, D], ['b', 0.07, -0.16, 0.05, 0.03, 0.12, 0.03, D], ['t', 0, 0.02, 0, 0.15, 0.012, 0, NV]],
-  droneRotor: [['b', 0, 0, 0, 0.56, 0.012, 0.05, 0xb4bec8], ['b', 0, 0, 0, 0.05, 0.012, 0.56, 0xb4bec8], ['c', 0, 0, 0, 0.03, 0.04, 0, D]],
-  bossCore: [['i', 0, 0, 0, 0.27, 0, 0, 0x4a2c66], ['s', 0, 0, 0.21, 0.1, 0, 0, MG, 2.6], ['s', 0, 0, 0.29, 0.04, 0, 0, WH, 3]],
-  bossRing: [['t', 0, 0, 0, 0.42, 0.022, 0, ST], ['s', 0.42, 0, 0, 0.045, 0, 0, MG, 2], ['s', -0.42, 0, 0, 0.045, 0, 0, MG, 2], ['s', 0, 0, 0.42, 0.045, 0, 0, CY, 2], ['s', 0, 0, -0.42, 0.045, 0, 0, CY, 2]],
-  bossCable: [['c', 0, 0.3, 0, 0.025, 0.6, 0, D], ['c', 0.12, 0.33, -0.1, 0.015, 0.54, 0, D], ['c', -0.12, 0.33, -0.1, 0.015, 0.54, 0, D]],
-  spiderBody: [['s', 0, 0.02, -0.04, 0.13, 0.7, 1.2, 0x2b3038], ['s', 0, 0.02, 0.12, 0.075, 0, 0, 0x3a4250], ['s', 0.03, 0.05, 0.18, 0.018, 0, 0, RED, 2.5], ['s', -0.03, 0.05, 0.18, 0.018, 0, 0, RED, 2.5], ['s', 0.055, 0.03, 0.16, 0.012, 0, 0, RED, 2.5], ['s', -0.055, 0.03, 0.16, 0.012, 0, 0, RED, 2.5], ['b', 0, 0.09, -0.06, 0.05, 0.02, 0.16, OR, 0.8]],
-  spiderLeg: [['b', 0.1, 0.06, 0, 0.2, 0.025, 0.025, 0x3a4250], ['b', 0.21, -0.04, 0, 0.025, 0.2, 0.025, D]],
-  turretBase: [['c', 0, 0.06, 0, 0.2, 0.12, 0, NV], ['c', 0, 0.22, 0, 0.06, 0.24, 0, D], ['t', 0, 0.12, 0, 0.17, 0.015, 0, YE, 0.4]],
-  turretHead: [['b', 0, 0, 0, 0.22, 0.15, 0.26, 0x6a7480], ['c', 0.06, 0, 0.2, 0.025, 0.02, 0, D], ['b', 0.06, 0, 0.22, 0.045, 0.045, 0.2, D], ['b', -0.06, 0, 0.22, 0.045, 0.045, 0.2, D], ['b', 0, 0.05, 0.132, 0.12, 0.025, 0.01, RED, 2.2]],
+  droneBody: [['s', 0, 0, 0, 0.13, 0.85, 1.1, 0x66717c], ['s', 0, -0.035, 0, 0.115, 0.6, 1, D], ['t', 0, 0, 0.118, 0.05, 0.012, 0, NV, 0, 0, H], ['s', 0, 0, 0.115, 0.042, 0, 0, RED, 2.2],
+    ['c', 0.155, 0, -0.01, 0.034, 0.17, 0, NV, 0, 0, H], ['c', -0.155, 0, -0.01, 0.034, 0.17, 0, NV, 0, 0, H], ['c', 0.155, 0, -0.1, 0.024, 0.012, 0, OR, 2, 0, H], ['c', -0.155, 0, -0.1, 0.024, 0.012, 0, OR, 2, 0, H],
+    ['b', 0.1, 0, 0, 0.07, 0.018, 0.05, D], ['b', -0.1, 0, 0, 0.07, 0.018, 0.05, D], ['c', 0.05, 0.15, -0.06, 0.004, 0.12, 0, ST], ['s', 0.05, 0.215, -0.06, 0.011, 0, 0, RED, 2],
+    ['b', 0.05, -0.13, 0.07, 0.016, 0.11, 0.02, ST, 0, 0, 0.5], ['b', -0.05, -0.13, 0.07, 0.016, 0.11, 0.02, ST, 0, 0, 0.5], ['n', 0.05, -0.19, 0.1, 0.012, 0.05, 0, 0xc8d0d8, 0, 0, Math.PI], ['n', -0.05, -0.19, 0.1, 0.012, 0.05, 0, 0xc8d0d8, 0, 0, Math.PI],
+    ['c', 0, 0.12, 0, 0.022, 0.07, 0, D], ['t', 0, 0.165, 0, 0.27, 0.007, 0, NV], ['b', 0, 0.165, 0, 0.54, 0.008, 0.012, NV], ['b', 0, 0.165, 0, 0.012, 0.008, 0.54, NV]],
+  droneRotor: [['b', 0, 0, 0, 0.5, 0.006, 0.04, 0xb4bec8], ['b', 0, 0, 0, 0.5, 0.006, 0.04, 0xb4bec8, 0, 2.094], ['b', 0, 0, 0, 0.5, 0.006, 0.04, 0xb4bec8, 0, 4.189], ['c', 0, 0, 0, 0.03, 0.03, 0, D]],
+  bossCore: [['s', 0, 0, 0, 0.165, 0, 0, MG, 1.3], ['t', 0, 0, 0, 0.19, 0.02, 0, 0x2a1838], ['t', 0, 0, 0, 0.19, 0.02, 0, 0x2a1838, 0, 0, H], ['t', 0, 0, 0, 0.19, 0.02, 0, 0x2a1838, 0, 0, 0, H], ['s', 0, 0, 0.175, 0.055, 0, 0, WH, 3], ['t', 0, 0, 0.19, 0.07, 0.012, 0, 0x2a1838, 0, 0, H]],
+  bossShellA: [['b', 0.29, 0, 0, 0.05, 0.34, 0.34, PL], ['b', -0.29, 0, 0, 0.05, 0.34, 0.34, PL], ['b', 0.32, 0, 0, 0.012, 0.2, 0.04, MG, 1.4], ['b', -0.32, 0, 0, 0.012, 0.2, 0.04, MG, 1.4], ['b', 0, 0.29, 0, 0.34, 0.05, 0.34, PL], ['b', 0, 0.32, 0, 0.16, 0.012, 0.16, 0x2a1838]],
+  bossShellB: [['b', 0, 0, -0.29, 0.34, 0.34, 0.05, PL], ['b', 0, -0.29, 0, 0.34, 0.05, 0.34, PL], ['b', 0.13, 0, 0.29, 0.1, 0.34, 0.05, PL], ['b', -0.13, 0, 0.29, 0.1, 0.34, 0.05, PL], ['b', 0, 0, -0.32, 0.2, 0.04, 0.012, CY, 1.4], ['n', 0, -0.37, 0, 0.06, 0.12, 0, 0x2a1838, 0, 0, Math.PI]],
+  bossRing: [['t', 0, 0, 0, 0.46, 0.02, 0, ST], ['t', 0, 0, 0, 0.46, 0.008, 0, MG, 1.2], ['s', 0.46, 0, 0, 0.045, 0, 0, MG, 2], ['s', -0.46, 0, 0, 0.045, 0, 0, MG, 2], ['s', 0, 0, 0.46, 0.045, 0, 0, CY, 2], ['s', 0, 0, -0.46, 0.045, 0, 0, CY, 2], ['b', 0.46, 0, 0, 0.07, 0.07, 0.07, D], ['b', -0.46, 0, 0, 0.07, 0.07, 0.07, D]],
+  bossCable: [['c', 0, 0.3, 0, 0.025, 0.6, 0, D], ['c', 0.12, 0.33, -0.1, 0.015, 0.54, 0, D], ['c', -0.12, 0.33, -0.1, 0.015, 0.54, 0, D], ['c', 0, 0.58, 0, 0.14, 0.04, 0, NV]],
+  spiderBody: [['s', 0, 0.03, -0.09, 0.12, 0.75, 1.3, 0x2b3038], ['b', 0, 0.115, -0.09, 0.03, 0.012, 0.2, OR, 1.2], ['b', 0.05, 0.1, -0.09, 0.012, 0.012, 0.14, OR, 1], ['b', -0.05, 0.1, -0.09, 0.012, 0.012, 0.14, OR, 1],
+    ['s', 0, 0.02, 0.09, 0.075, 0.8, 1, 0x3a4250], ['s', 0.028, 0.05, 0.15, 0.017, 0, 0, RED, 2.5], ['s', -0.028, 0.05, 0.15, 0.017, 0, 0, RED, 2.5], ['s', 0.055, 0.035, 0.13, 0.012, 0, 0, RED, 2.5], ['s', -0.055, 0.035, 0.13, 0.012, 0, 0, RED, 2.5], ['s', 0.012, 0.075, 0.13, 0.009, 0, 0, RED, 2.5], ['s', -0.012, 0.075, 0.13, 0.009, 0, 0, RED, 2.5],
+    ['n', 0.025, -0.03, 0.16, 0.012, 0.06, 0, 0xc8d0d8, 0, 0, 2.6], ['n', -0.025, -0.03, 0.16, 0.012, 0.06, 0, 0xc8d0d8, 0, 0, 2.6], ['n', 0, 0.02, -0.25, 0.025, 0.06, 0, D, 0, 0, -H]],
+  spiderLegU: [['b', 0.09, 0, 0, 0.18, 0.024, 0.024, 0x3a4250], ['s', 0.18, 0, 0, 0.02, 0, 0, D]],
+  spiderLegL: [['b', 0.11, 0, 0, 0.22, 0.018, 0.018, D], ['n', 0.235, 0, 0, 0.012, 0.04, 0, 0xc8d0d8, 0, 0, 0, -H]],
+  turretBase: [['b', 0.13, 0.07, 0, 0.26, 0.03, 0.05, NV, 0, 0, 0, -0.35], ['b', 0.13, 0.07, 0, 0.26, 0.03, 0.05, NV, 0, 2.094, 0, -0.35], ['b', 0.13, 0.07, 0, 0.26, 0.03, 0.05, NV, 0, 4.189, 0, -0.35],
+    ['c', 0, 0.2, 0, 0.05, 0.3, 0, D], ['c', 0, 0.13, 0, 0.09, 0.05, 0, NV], ['t', 0, 0.16, 0, 0.09, 0.012, 0, YE, 0.5], ['c', 0, 0.34, 0, 0.08, 0.03, 0, NV]],
+  turretHead: [['b', 0, 0, -0.01, 0.2, 0.13, 0.24, 0x6a7480], ['b', 0, 0.075, -0.03, 0.16, 0.03, 0.18, 0x59626c], ['c', 0.055, -0.01, 0.2, 0.02, 0.22, 0, D, 0, 0, H], ['c', -0.055, -0.01, 0.2, 0.02, 0.22, 0, D, 0, 0, H],
+    ['c', 0.055, -0.01, 0.315, 0.024, 0.02, 0, 0x101214, 0, 0, H], ['c', -0.055, -0.01, 0.315, 0.024, 0.02, 0, 0x101214, 0, 0, H], ['c', 0.135, -0.01, -0.03, 0.06, 0.06, 0, 0x4a5058, 0, 0, 0, H], ['s', 0, 0.045, 0.115, 0.022, 0, 0, RED, 2.4],
+    ['b', -0.11, 0.02, -0.02, 0.02, 0.07, 0.12, YE, 0.3], ['c', -0.07, 0.15, -0.09, 0.004, 0.14, 0, ST]],
+  turretLaser: [['b', 0, 0.045, 1.7, 0.004, 0.004, 3.1, RED, 1.6]],
+  wardenPods: [['b', 0.44, 1.26, -0.02, 0.2, 0.2, 0.3, D], ['b', -0.44, 1.26, -0.02, 0.2, 0.2, 0.3, D], ['b', 0.44, 1.26, 0.135, 0.15, 0.15, 0.01, OR, 1.5], ['b', -0.44, 1.26, 0.135, 0.15, 0.15, 0.01, OR, 1.5], ['b', 0.33, 1.2, -0.02, 0.06, 0.06, 0.1, NV], ['b', -0.33, 1.2, -0.02, 0.06, 0.06, 0.1, NV]],
+  vera: [['c', 0.05, 0.19, 0, 0.04, 0.38, 0, SUIT], ['c', -0.05, 0.19, 0, 0.04, 0.38, 0, SUIT], ['b', 0.05, 0.02, 0.02, 0.07, 0.04, 0.12, GLOVE], ['b', -0.05, 0.02, 0.02, 0.07, 0.04, 0.12, GLOVE],
+    ['b', 0, 0.5, 0, 0.2, 0.26, 0.12, SUIT], ['b', 0, 0.5, -0.09, 0.16, 0.24, 0.08, 0x8a96a2], ['b', 0, 0.54, 0.062, 0.07, 0.05, 0.01, CY, 1.5], ['b', 0, 0.4, 0, 0.21, 0.03, 0.13, OR, 0.3],
+    ['c', 0.135, 0.47, 0, 0.032, 0.28, 0, SUIT, 0, 0, 0, 0.12], ['c', -0.135, 0.47, 0, 0.032, 0.28, 0, SUIT, 0, 0, 0, -0.12], ['s', 0.15, 0.32, 0, 0.035, 0, 0, GLOVE], ['s', -0.15, 0.32, 0, 0.035, 0, 0, GLOVE],
+    ['s', 0, 0.72, 0, 0.095, 0, 0, WH], ['s', 0, 0.72, 0.035, 0.075, 0.85, 0.9, OR, 0.9], ['t', 0, 0.635, 0, 0.07, 0.015, 0, 0x8a96a2]],
   wreckS: [['b', 0.05, 0.03, 0, 0.16, 0.06, 0.1, ST, 0, 0.5], ['b', -0.1, 0.03, 0.08, 0.1, 0.05, 0.12, D, 0, 1.2], ['b', 0.02, 0.025, -0.12, 0.09, 0.04, 0.07, NV, 0, 2], ['b', 0, 0.05, 0, 0.05, 0.03, 0.05, OR, 1.2]],
-  wreckL: [['b', 0.1, 0.05, 0, 0.3, 0.1, 0.22, 0x4a2c66, 0, 0.4], ['b', -0.22, 0.04, 0.15, 0.2, 0.08, 0.2, D, 0, 1.1], ['b', 0.05, 0.04, -0.25, 0.18, 0.07, 0.14, ST, 0, 2.2], ['b', 0.25, 0.03, 0.2, 0.12, 0.05, 0.1, NV, 0, 0.9], ['b', 0, 0.09, 0, 0.08, 0.04, 0.08, MG, 1.6]],
-  medkit: [['b', 0, 0, 0, 0.22, 0.16, 0.15, WH], ['b', 0, 0, 0, 0.226, 0.11, 0.04, RED, 0.5], ['b', 0, 0, 0, 0.226, 0.04, 0.11, RED, 0.5]],
-  ammo: [['c', 0, 0, 0, 0.07, 0.2, 0, D], ['c', 0, 0, 0, 0.074, 0.11, 0, YE, 1.4], ['c', 0, 0.115, 0, 0.03, 0.03, 0, CY, 1.6]],
+  wreckL: [['b', 0.1, 0.05, 0, 0.3, 0.1, 0.22, PL, 0, 0.4], ['b', -0.22, 0.04, 0.15, 0.2, 0.08, 0.2, D, 0, 1.1], ['b', 0.05, 0.04, -0.25, 0.18, 0.07, 0.14, ST, 0, 2.2], ['b', 0.25, 0.03, 0.2, 0.12, 0.05, 0.1, NV, 0, 0.9], ['b', 0, 0.09, 0, 0.08, 0.04, 0.08, MG, 1.6]],
+  medkit: [['b', 0, 0, 0, 0.22, 0.16, 0.15, WH], ['b', 0, 0, 0, 0.226, 0.11, 0.04, RED, 0.5], ['b', 0, 0, 0, 0.226, 0.04, 0.11, RED, 0.5], ['b', 0, 0.085, 0, 0.08, 0.02, 0.03, D]],
+  ammo: [['c', 0, 0, 0, 0.07, 0.2, 0, D], ['c', 0, 0, 0, 0.074, 0.11, 0, YE, 1.4], ['c', 0, 0.115, 0, 0.03, 0.03, 0, CY, 1.6], ['t', 0, 0.09, 0, 0.07, 0.008, 0, ST], ['t', 0, -0.09, 0, 0.07, 0.008, 0, ST]],
   armor: [['b', 0, 0.02, 0, 0.2, 0.22, 0.05, KB, 0.4], ['b', 0, 0.03, 0, 0.12, 0.14, 0.06, CY, 1.3], ['b', 0, -0.12, 0, 0.1, 0.06, 0.05, KB, 0.4]],
   keyR: [['b', 0, 0, 0, 0.2, 0.13, 0.024, RED, 1.5], ['b', -0.04, 0.02, 0, 0.07, 0.04, 0.03, WH, 1.2]],
   keyB: [['b', 0, 0, 0, 0.2, 0.13, 0.024, KB, 1.5], ['b', -0.04, 0.02, 0, 0.07, 0.04, 0.03, WH, 1.2]],
   rifle: [['b', 0, 0, 0, 0.06, 0.07, 0.4, ST], ['b', 0, 0, 0.1, 0.066, 0.04, 0.16, CY, 1.6], ['b', 0, -0.06, -0.12, 0.05, 0.1, 0.06, D]],
-  plasma: [['b', 0, 0, 0, 0.12, 0.12, 0.36, 0x46544a], ['b', 0, 0, 0.05, 0.126, 0.126, 0.12, GR, 1.6], ['c', 0, 0, 0.19, 0.045, 0.04, 0, D]],
+  plasma: [['b', 0, 0, 0, 0.12, 0.12, 0.36, 0x46544a], ['b', 0, 0, 0.05, 0.126, 0.126, 0.12, GR, 1.6], ['c', 0, 0, 0.19, 0.045, 0.04, 0, D, 0, 0, H]],
+  scatter: [['b', 0, 0, -0.04, 0.07, 0.07, 0.2, 0x4a4038], ['c', 0.018, 0.01, 0.14, 0.017, 0.22, 0, GD, 0, 0, H], ['c', -0.018, 0.01, 0.14, 0.017, 0.22, 0, GD, 0, 0, H], ['b', 0, 0.04, -0.04, 0.03, 0.012, 0.1, OR, 1.5], ['b', 0, -0.06, -0.12, 0.045, 0.09, 0.05, D]],
+  grenade: [['s', 0, 0, 0, 0.065, 0, 0, 0x3c5a3a], ['t', 0, 0, 0, 0.065, 0.01, 0, OR, 1.6], ['c', 0, 0.07, 0, 0.022, 0.035, 0, ST], ['b', 0.03, 0.08, 0, 0.05, 0.01, 0.015, ST]],
   chip: [['b', 0, 0, 0, 0.14, 0.14, 0.024, GR, 1.3], ['b', 0, 0, 0, 0.07, 0.07, 0.03, YE, 1.2]],
-  canister: [['c', 0, 0.25, 0, 0.14, 0.5, 0, 0xc22a22], ['c', 0, 0.28, 0, 0.145, 0.1, 0, YE, 0.25], ['c', 0, 0.52, 0, 0.08, 0.04, 0, D]],
-  crate: [['b', 0, 0.26, 0, 0.6, 0.52, 0.6, 0x4d5a66], ['b', 0, 0.26, 0, 0.61, 0.08, 0.61, OR, 0.2], ['b', 0, 0.525, 0, 0.54, 0.02, 0.54, D]],
+  canister: [['c', 0, 0.25, 0, 0.14, 0.5, 0, 0xc22a22], ['c', 0, 0.28, 0, 0.145, 0.1, 0, YE, 0.25], ['c', 0, 0.52, 0, 0.08, 0.04, 0, D], ['t', 0, 0.08, 0, 0.14, 0.012, 0, D], ['t', 0, 0.44, 0, 0.14, 0.012, 0, D]],
+  crate: [['b', 0, 0.26, 0, 0.6, 0.52, 0.6, 0x4d5a66], ['b', 0, 0.26, 0, 0.61, 0.08, 0.61, OR, 0.2], ['b', 0, 0.525, 0, 0.54, 0.02, 0.54, D], ['b', 0.28, 0.26, 0.28, 0.06, 0.53, 0.06, NV], ['b', -0.28, 0.26, 0.28, 0.06, 0.53, 0.06, NV], ['b', 0.28, 0.26, -0.28, 0.06, 0.53, 0.06, NV], ['b', -0.28, 0.26, -0.28, 0.06, 0.53, 0.06, NV]],
   terminal: [['b', 0, 0.3, 0, 0.5, 0.6, 0.34, NV], ['b', 0, 0.7, -0.05, 0.46, 0.3, 0.06, D], ['b', 0, 0.7, -0.015, 0.4, 0.24, 0.01, CY, 1.6], ['b', 0, 0.61, 0.08, 0.36, 0.02, 0.14, ST], ['b', 0.12, 0.625, 0.08, 0.05, 0.012, 0.05, GR, 1.8], ['b', -0.1, 0.625, 0.08, 0.05, 0.012, 0.05, YE, 1.5]],
-  pillar: [['c', 0, 0.5, 0, 0.065, 0.84, 0, CY, 2.2], ['c', 0, 0.04, 0, 0.17, 0.08, 0, D], ['c', 0, 0.96, 0, 0.17, 0.08, 0, D], ['b', 0.11, 0.5, 0.11, 0.03, 0.84, 0.03, D], ['b', -0.11, 0.5, 0.11, 0.03, 0.84, 0.03, D], ['b', 0.11, 0.5, -0.11, 0.03, 0.84, 0.03, D], ['b', -0.11, 0.5, -0.11, 0.03, 0.84, 0.03, D]],
+  console: [['b', 0, 0.22, 0, 0.84, 0.44, 0.4, 0x3a424c], ['b', 0, 0.46, 0.03, 0.84, 0.04, 0.46, D], ['b', 0, 0.6, -0.12, 0.74, 0.3, 0.03, D, 0, 0, -0.35], ['b', 0, 0.605, -0.1, 0.66, 0.24, 0.01, CY, 1.1, 0, -0.35],
+    ['b', -0.24, 0.487, 0.12, 0.2, 0.012, 0.12, ST], ['b', 0.1, 0.487, 0.12, 0.05, 0.012, 0.05, RED, 1.6], ['b', 0.2, 0.487, 0.12, 0.05, 0.012, 0.05, GR, 1.6], ['b', 0.3, 0.487, 0.12, 0.05, 0.012, 0.05, YE, 1.6], ['b', 0, 0.06, 0.205, 0.7, 0.03, 0.01, CY, 0.6]],
+  plant: [['b', 0, 0.16, 0, 0.62, 0.32, 0.62, 0x4a525c], ['b', 0, 0.3, 0, 0.56, 0.04, 0.56, 0x2a1c12], ['b', 0, 0.1, 0.312, 0.5, 0.02, 0.01, GR, 1.2], ['b', 0, 0.1, -0.312, 0.5, 0.02, 0.01, GR, 1.2],
+    ['c', 0, 0.45, 0, 0.018, 0.3, 0, 0x2f6a2a], ['i', 0, 0.66, 0, 0.17, 0, 0, 0x2f8a3a], ['i', 0.14, 0.52, 0.08, 0.12, 0, 0, 0x3fae4a], ['i', -0.13, 0.55, -0.06, 0.13, 0, 0, 0x2a7a36], ['i', 0.02, 0.5, -0.16, 0.1, 0, 0, 0x4abf52], ['i', -0.06, 0.5, 0.16, 0.1, 0, 0, 0x3a9a44], ['s', 0.1, 0.7, 0.1, 0.025, 0, 0, RED, 0.5]],
+  bunk: [['b', 0, 0.1, 0, 0.56, 0.2, 0.92, 0x4a525c], ['b', 0, 0.23, 0, 0.52, 0.07, 0.88, 0xc8ced6], ['b', 0, 0.275, 0.1, 0.53, 0.03, 0.62, 0x35508a], ['b', 0, 0.29, -0.33, 0.36, 0.05, 0.18, WH], ['b', 0, 0.3, -0.455, 0.56, 0.6, 0.03, 0x3a424c], ['b', 0.2, 0.52, -0.435, 0.08, 0.04, 0.012, YE, 1.3]],
+  locker: [['b', 0, 0.47, 0, 0.5, 0.94, 0.36, 0x5b6874], ['b', 0, 0.47, 0.182, 0.012, 0.9, 0.006, D], ['b', -0.125, 0.75, 0.182, 0.16, 0.012, 0.006, D], ['b', -0.125, 0.71, 0.182, 0.16, 0.012, 0.006, D], ['b', 0.125, 0.75, 0.182, 0.16, 0.012, 0.006, D], ['b', 0.125, 0.71, 0.182, 0.16, 0.012, 0.006, D],
+    ['b', -0.04, 0.45, 0.19, 0.016, 0.08, 0.016, ST], ['b', 0.04, 0.45, 0.19, 0.016, 0.08, 0.016, ST], ['b', 0.2, 0.86, 0.182, 0.03, 0.03, 0.006, GR, 1.8], ['b', 0, 0.95, 0, 0.52, 0.02, 0.38, NV]],
+  pillar: [['c', 0, 0.5, 0, 0.065, 0.84, 0, CY, 2.2], ['c', 0, 0.04, 0, 0.17, 0.08, 0, D], ['c', 0, 0.96, 0, 0.17, 0.08, 0, D], ['b', 0.11, 0.5, 0.11, 0.03, 0.84, 0.03, D], ['b', -0.11, 0.5, 0.11, 0.03, 0.84, 0.03, D], ['b', 0.11, 0.5, -0.11, 0.03, 0.84, 0.03, D], ['b', -0.11, 0.5, -0.11, 0.03, 0.84, 0.03, D], ['t', 0, 0.3, 0, 0.16, 0.01, 0, NV], ['t', 0, 0.7, 0, 0.16, 0.01, 0, NV]],
   pipe: [['c', 0, 0, 0, 0.045, 1, 0, 0x5a646e], ['c', 0, 0.3, 0, 0.055, 0.05, 0, 0x8a6a2a], ['c', 0, -0.3, 0, 0.055, 0.05, 0, 0x8a6a2a]],
-  gun0: [['b', 0, -0.03, -0.02, 0.044, 0.044, 0.14, 0x2e343a], ['c', 0, -0.01, 0.11, 0.012, 0.01, 0, 0x59626c], ['b', 0, -0.01, 0.13, 0.024, 0.024, 0.16, 0x59626c], ['b', 0, -0.01, 0.22, 0.04, 0.04, 0.05, CY, 1.4]],
-  gun1: [['b', 0, 0, 0.04, 0.044, 0.06, 0.17, 0x59626c], ['b', 0, -0.055, -0.02, 0.04, 0.08, 0.044, 0x2e343a], ['b', 0, 0.034, 0.07, 0.012, 0.01, 0.07, RED, 1.4], ['b', 0, 0, 0.13, 0.024, 0.032, 0.016, 0x2e343a]],
-  gun2: [['b', 0, -0.01, 0.06, 0.06, 0.08, 0.28, 0x59626c], ['b', 0, -0.07, -0.03, 0.044, 0.08, 0.05, 0x2e343a], ['b', -0.013, 0, 0.23, 0.018, 0.022, 0.1, 0x2e343a], ['b', 0.013, 0, 0.23, 0.018, 0.022, 0.1, 0x2e343a], ['b', 0, 0.034, 0.05, 0.028, 0.012, 0.14, CY, 1.3]],
-  gun3: [['b', 0, -0.02, 0.06, 0.11, 0.12, 0.28, 0x46544a], ['b', 0, -0.1, -0.03, 0.05, 0.08, 0.06, 0x2e343a], ['c', 0, -0.02, 0.22, 0.045, 0.06, 0, 0x2e343a], ['b', 0, 0.044, 0.08, 0.06, 0.012, 0.12, GR, 1.4], ['s', 0, -0.02, 0.255, 0.028, 0, 0, GR, 1.6]],
+  // kézben tartott fegyverek (előre: +Z), kézzel együtt
+  gun0: [['b', 0, -0.03, -0.02, 0.044, 0.05, 0.15, GD], ['c', 0, -0.012, 0.13, 0.012, 0.16, 0, GM, 0, 0, H], ['c', 0, -0.012, 0.2, 0.02, 0.012, 0, GD, 0, 0, H], ['n', 0.018, -0.012, 0.235, 0.006, 0.06, 0, CY, 1.6, 0, H], ['n', -0.018, -0.012, 0.235, 0.006, 0.06, 0, CY, 1.6, 0, H],
+    ['b', 0, 0.002, 0.0, 0.03, 0.012, 0.08, CY, 1.2], ['b', 0, -0.075, -0.05, 0.036, 0.07, 0.04, GD]].concat(hand(-0.075, -0.05)),
+  gun1: [['b', 0, 0, 0.04, 0.042, 0.058, 0.18, GM], ['b', 0, 0.005, 0.045, 0.046, 0.02, 0.12, GD], ['b', 0, -0.058, -0.02, 0.038, 0.085, 0.044, GD, 0, 0, 0.18], ['b', 0, 0.036, 0.075, 0.01, 0.008, 0.08, RED, 1.5], ['c', 0, 0.002, 0.14, 0.013, 0.03, 0, GD, 0, 0, H],
+    ['b', 0, 0.036, -0.035, 0.014, 0.012, 0.014, GD], ['b', 0, -0.026, 0.02, 0.012, 0.03, 0.05, GD], ['c', 0, 0.002, 0.157, 0.008, 0.006, 0, RED, 2, 0, H]].concat(hand(-0.065, -0.025)),
+  gun2: [['b', 0, -0.008, 0.05, 0.056, 0.075, 0.3, GM], ['b', 0, -0.07, -0.04, 0.042, 0.085, 0.048, GD, 0, 0, 0.15], ['c', 0, -0.002, 0.26, 0.014, 0.14, 0, GD, 0, 0, H], ['b', 0, -0.002, 0.2, 0.062, 0.05, 0.06, GD], ['b', 0, 0.034, 0.05, 0.03, 0.01, 0.16, CY, 1.4],
+    ['b', 0, -0.07, 0.09, 0.03, 0.09, 0.04, GD, 0, 0, -0.12], ['b', 0, 0.045, -0.06, 0.02, 0.022, 0.03, GD], ['b', 0, 0.045, 0.15, 0.012, 0.022, 0.012, GD], ['b', 0, -0.01, -0.14, 0.05, 0.06, 0.1, GD], ['b', 0.03, -0.008, 0.02, 0.004, 0.03, 0.1, CY, 1]].concat(hand(-0.075, -0.045)),
+  gun3: [['b', 0, -0.02, 0.05, 0.1, 0.11, 0.26, 0x46544a], ['b', 0, -0.1, -0.04, 0.046, 0.085, 0.055, GD, 0, 0, 0.15], ['c', 0, -0.02, 0.21, 0.045, 0.08, 0, GD, 0, 0, H], ['c', 0, -0.02, 0.252, 0.03, 0.012, 0, GR, 2, 0, H],
+    ['c', 0.058, -0.02, 0.05, 0.022, 0.16, 0, GR, 1.3, 0, H], ['c', -0.058, -0.02, 0.05, 0.022, 0.16, 0, GR, 1.3, 0, H], ['b', 0, 0.04, 0.03, 0.05, 0.014, 0.16, GD], ['t', 0, -0.02, 0.15, 0.052, 0.008, 0, GM, 0, 0, H], ['b', 0, -0.02, -0.11, 0.08, 0.08, 0.06, GD]].concat(hand(-0.105, -0.05)),
+  gun4: [['b', 0, -0.012, 0.01, 0.07, 0.07, 0.2, 0x4a4038], ['c', 0.019, 0, 0.2, 0.017, 0.22, 0, GD, 0, 0, H], ['c', -0.019, 0, 0.2, 0.017, 0.22, 0, GD, 0, 0, H], ['b', 0, -0.045, 0.16, 0.055, 0.03, 0.1, 0x7a5a3a], ['b', 0, -0.075, -0.06, 0.04, 0.085, 0.046, GD, 0, 0, 0.2],
+    ['b', 0, 0.028, 0.0, 0.03, 0.01, 0.12, OR, 1.4], ['b', 0, -0.012, -0.13, 0.05, 0.055, 0.1, 0x7a5a3a], ['c', 0.019, 0, 0.312, 0.012, 0.006, 0, OR, 1.6, 0, H], ['c', -0.019, 0, 0.312, 0.012, 0.006, 0, OR, 1.6, 0, H]].concat(hand(-0.08, -0.065)),
   flash: [['i', 0, 0, 0, 0.035, 0, 0, WH, 3]]
 };
 function mk(name, shadow) { return model(name, MODELS[name], shadow); }
@@ -171,7 +212,7 @@ async function init(canvas, isTouch, onProgress) {
   camera.add(viewGun);
   const fill = new THREE.PointLight(0xdfe8ff, 0.35, 3, 1.2); // halvány derítés a kéz és a közeli tárgyak miatt
   fill.position.set(0, 0.1, 0.1); camera.add(fill);
-  for (let i = 0; i < 4; i++) { const g = mk('gun' + i); g.visible = false; g.rotation.y = Math.PI; viewGun.add(g); gunModels.push(g); }
+  for (let i = 0; i < 5; i++) { const g = mk('gun' + i); g.visible = false; g.rotation.y = Math.PI; viewGun.add(g); gunModels.push(g); }
   const mf = mk('flash'); mf.visible = false; viewGun.add(mf); viewGun.userData.flash = mf;
 
   // szikrák és lövedékek egyetlen példányosított hálóban
@@ -212,7 +253,7 @@ function resize() {
   const cv = renderer.domElement, cap = quality === 'low' ? 1 : (touch ? 1.5 : 2);
   const dpr = Math.min(window.devicePixelRatio || 1, cap);
   const w = Math.max(2, cv.clientWidth), h = Math.max(2, cv.clientHeight);
-  W = w; H = h;
+
   renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
   composer.setPixelRatio(dpr); composer.setSize(w, h);
   fxaa.material.uniforms.resolution.value.set(1 / (w * dpr), 1 / (h * dpr));
@@ -231,29 +272,26 @@ function buildLevel(L, theme) {
   if (!renderer) return;
   if (levelGroup) disposeGroup(levelGroup);
   if (dynGroup) scene.remove(dynGroup);
-  vis.clear(); doors = [];
+  vis.clear(); doors = []; veraObj = null;
   levelGroup = new THREE.Group(); dynGroup = new THREE.Group();
   scene.add(levelGroup); scene.add(dynGroup);
   theme = theme || { amb: [0.18, 0.2, 0.24], lamp: [0.8, 0.9, 1], fog: [0.02, 0.03, 0.045] };
   scene.fog.color.setRGB(theme.fog[0] * 0.6, theme.fog[1] * 0.6, theme.fog[2] * 0.6);
   scene.background = scene.fog.color;
-  hemi.color.setRGB(theme.lamp[0], theme.lamp[1], theme.lamp[2]);
+  hemi.color.setRGB(theme.lamp[0], theme.lamp[1], theme.lamp[2]); baseHemi.copy(hemi.color);
   hemi.groundColor.setRGB(theme.amb[0] * 0.5, theme.amb[1] * 0.5, theme.amb[2] * 0.5);
   hemi.intensity = 0.55;
 
   const w = L.w, h = L.h, map = L.map;
   const solid = (x, y) => { if (x < 0 || y < 0 || x >= w || y >= h) return true; const t = map[y * w + x]; return t >= 1 && t <= T_EXIT; };
-  // a nagy termek belseje magasabb: ahol a csempe körül mind a 8 szomszéd nyitott padló
-  const hgt = (x, y) => {
-    if (solid(x, y) || map[y * w + x] !== 0) return 1;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (solid(x + dx, y + dy) || map[(y + dy) * w + x + dx] !== 0) return 1;
-    return HIGH;
-  };
+  // a nagy termek belseje magasabb (a játék számolja ki: L.hi)
+  const HI = theme.high || HIGH;
+  const hgt = (x, y) => (x > 0 && y > 0 && x < w && y < h && L.hi && L.hi[y * w + x]) ? HI : 1;
 
   const lights = [], lamp = new Uint8Array(w * h), LI = 0.5;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = y * w + x, t = map[i];
-    if (t === 0 && x % 3 === 1 && y % 3 === 1) { lamp[i] = 1; lights.push([x + 0.5, hgt(x, y) - 0.1, y + 0.5, theme.lamp[0] * LI, theme.lamp[1] * LI, theme.lamp[2] * LI, 5]); }
+    if (t === 0 && x % 3 === 1 && y % 3 === 1) { lamp[i] = 1; lights.push([x + 0.5, hgt(x, y) - 0.1, y + 0.5, theme.lamp[0] * LI, theme.lamp[1] * LI, theme.lamp[2] * LI, 5 + (hgt(x, y) - 1) * 2.2]); }
     else if (t === T_DOOR_R) lights.push([x + 0.5, 0.5, y + 0.5, 0.6, 0.08, 0.06, 2.8]);
     else if (t === T_DOOR_B) lights.push([x + 0.5, 0.5, y + 0.5, 0.08, 0.22, 0.7, 2.8]);
     else if (t === T_EXIT) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!solid(x + dx, y + dy)) lights.push([x + 0.5 + dx * 0.8, 0.5, y + 0.5 + dy * 0.8, 0.1, 0.65, 0.22, 3.6]);
@@ -347,13 +385,16 @@ function buildLevel(L, theme) {
 /* ---------- szereplők és tárgyak ---------- */
 const ROBOT = {
   guard: { h: 0.82, wide: 1, tint: 0x3f6ea8, eye: 0xff3030 },
-  mech: { h: 0.98, wide: 1.28, tint: 0xa8452f, eye: 0xff9a2e }
+  mech: { h: 0.98, wide: 1.28, tint: 0xa8452f, eye: 0xff9a2e },
+  warden: { h: 1.5, wide: 1.2, tint: 0x3a3f4a, eye: 0xffd23a }
 };
 function makeRobot(type) {
   const cfg = ROBOT[type], g = new THREE.Group();
   if (!robotSrc) { // tartalék, ha a modellfájl nem érhető el
-    const b = model('fallback_' + type, [['b', 0, cfg.h * 0.45, 0, 0.3 * cfg.wide, cfg.h * 0.9, 0.22, cfg.tint], ['b', 0, cfg.h * 0.82, 0.1, 0.16, 0.04, 0.04, cfg.eye, 2]], true);
-    g.add(b); g.userData = { robot: false }; return g;
+    const W = 0.3 * cfg.wide, Hh = cfg.h;
+    g.add(model('fallback_' + type, [['b', 0, Hh * 0.58, 0, W, Hh * 0.4, 0.2, cfg.tint], ['b', 0, Hh * 0.88, 0, W * 0.6, Hh * 0.2, 0.18, 0x8a96a2], ['b', 0, Hh * 0.9, 0.095, W * 0.4, 0.03, 0.01, cfg.eye, 2],
+      ['b', W * 0.3, Hh * 0.19, 0, W * 0.3, Hh * 0.38, 0.12, 0x39424d], ['b', -W * 0.3, Hh * 0.19, 0, W * 0.3, Hh * 0.38, 0.12, 0x39424d], ['b', W * 0.7, Hh * 0.55, 0, W * 0.25, Hh * 0.4, 0.1, 0x39424d], ['b', -W * 0.7, Hh * 0.55, 0, W * 0.25, Hh * 0.4, 0.1, 0x39424d]], true));
+    g.userData = { robot: false }; return g;
   }
   const r = cloneSkinned(robotSrc), s = cfg.h / robotHeight, own = [];
   r.scale.set(s * cfg.wide, s, s * cfg.wide);
@@ -368,11 +409,11 @@ function makeRobot(type) {
   });
   g.add(r);
   const mixer = new THREE.AnimationMixer(r), acts = {};
-  for (const name of ['Idle', 'Walking', 'Running', 'Punch', 'Death', 'No']) {
+  for (const name of ['Idle', 'Walking', 'Running', 'Punch', 'Jump', 'Death', 'No']) {
     const clip = THREE.AnimationClip.findByName(robotClips, name);
     if (!clip) continue;
     const a = mixer.clipAction(clip);
-    if (name === 'Punch' || name === 'Death' || name === 'No') { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
+    if (name !== 'Idle' && name !== 'Walking' && name !== 'Running') { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
     acts[name] = a;
   }
   g.userData = { robot: true, mixer, acts, cur: null, own };
@@ -390,40 +431,54 @@ function blob(size) { const b = new THREE.Mesh(blobGeo, blobMat); b.scale.set(si
 function makeEnemy(e) {
   const g = new THREE.Group();
   let body;
-  if (e.type === 'guard' || e.type === 'mech') { body = makeRobot(e.type); g.add(body); g.add(blob(e.type === 'mech' ? 0.95 : 0.7)); }
-  else if (e.type === 'drone') { body = new THREE.Group(); body.add(mk('droneBody', true)); const r = mk('droneRotor'); r.position.y = 0.17; body.add(r); body.userData.rotor = r; g.add(body); g.add(blob(0.5)); }
-  else if (e.type === 'boss') {
+  if (ROBOT[e.type]) {
+    body = makeRobot(e.type); g.add(body); g.add(blob(e.type === 'warden' ? 1.5 : e.type === 'mech' ? 0.95 : 0.7));
+    if (e.type === 'warden') body.add(mk('wardenPods', true));
+  } else if (e.type === 'drone') {
+    body = new THREE.Group(); body.add(mk('droneBody', true));
+    const r = mk('droneRotor'); r.position.y = 0.165; body.add(r); body.userData.rotor = r;
+    g.add(body); g.add(blob(0.5));
+  } else if (e.type === 'boss') {
     body = new THREE.Group(); body.add(mk('bossCore', true));
-    const r1 = mk('bossRing'), r2 = mk('bossRing'); r2.rotation.z = 1.1; r2.scale.setScalar(0.82);
-    body.add(r1); body.add(r2); body.userData.rings = [r1, r2];
+    const a = mk('bossShellA', true), b = mk('bossShellB', true), r1 = mk('bossRing'), r2 = mk('bossRing');
+    r2.rotation.z = 1.1; r2.scale.setScalar(0.86);
+    body.add(a); body.add(b); body.add(r1); body.add(r2);
+    body.userData.rings = [r1, r2]; body.userData.shA = a; body.userData.shB = b;
     g.add(body); const cb = mk('bossCable'); cb.position.y = 0.72; g.add(cb); g.userData.cable = cb; g.add(blob(1.1));
   } else if (e.type === 'spider') {
     body = new THREE.Group(); body.add(mk('spiderBody', true));
     const legs = [];
-    for (let k = 0; k < 8; k++) { const side = k < 4 ? 1 : -1, l = mk('spiderLeg'); l.scale.x = side; l.rotation.y = side * (0.75 - (k % 4) * 0.5); l.userData.base = l.rotation.y; body.add(l); legs.push(l); }
+    for (let k = 0; k < 8; k++) { // ízelt lábak: comb + térdtől lefelé külön forog
+      const side = k < 4 ? 1 : -1, leg = new THREE.Group(), knee = new THREE.Group();
+      leg.add(mk('spiderLegU')); knee.position.x = 0.18; knee.add(mk('spiderLegL')); leg.add(knee);
+      leg.position.set(side * 0.05, 0.03, 0.06 - (k % 4) * 0.035);
+      leg.userData = { base: side > 0 ? 0.85 - (k % 4) * 0.55 : Math.PI - 0.85 + (k % 4) * 0.55, knee, ph: (k % 2) * Math.PI + (k % 4) * 0.4 };
+      body.add(leg); legs.push(leg);
+    }
     body.userData.legs = legs; g.add(body); g.add(blob(0.6));
   } else { // torony
-    body = mk('turretHead', true); body.position.y = 0.4;
+    body = mk('turretHead', true); body.position.y = 0.42;
+    const laser = mk('turretLaser'); body.add(laser); body.userData.laser = laser;
     g.add(mk('turretBase', true)); g.add(body); g.add(blob(0.6));
   }
   g.userData.body = body; g.userData.dead = false;
   dynGroup.add(g);
   return g;
 }
-function syncEnemy(e, g, t, dt, px, pz) {
+function syncEnemy(e, g, t, dt) {
   const u = g.userData, body = u.body, ry = Math.PI / 2 - e.face;
   g.position.set(e.x, 0, e.y);
   const dead = e.state === 'dead';
   if (body.userData.robot) {
-    const b = body.userData;
+    const b = body.userData, heavy = e.type !== 'guard';
     g.rotation.y = ry;
-    if (dead) play(b, 'Death', 0.1, 1.3);
-    else if (e.state === 'atk') play(b, 'Punch', 0.08, 1 / Math.max(0.2, ENEMIES[e.type].atk) * 0.6);
+    if (dead) play(b, 'Death', 0.1, e.type === 'warden' ? 0.8 : 1.3);
+    else if (e.state === 'atk') play(b, e.type === 'warden' && e.stomp ? 'Jump' : 'Punch', 0.08, 1 / Math.max(0.2, ENEMIES[e.type].atk) * 0.6);
     else if (e.state === 'pain') play(b, 'No', 0.05, 3);
-    else if (e.moving) play(b, e.type === 'mech' ? 'Walking' : 'Running', 0.2, e.type === 'mech' ? 0.9 : 0.75);
+    else if (e.moving) play(b, heavy ? 'Walking' : 'Running', 0.2, heavy ? 0.9 : 0.75);
     else play(b, 'Idle', 0.25, 1);
     b.mixer.update(dt);
-    const hot = e.hitT > 0 ? 2 : e.type === 'mech' && e.state === 'atk' ? 1 : 0;
+    const hot = e.hitT > 0 ? 2 : heavy && e.state === 'atk' ? 1 : 0;
     if (b.hot !== hot) { b.hot = hot; for (const m of b.own) if (m.name !== 'Black') { if (hot === 1) m.emissive.setRGB(0.45, 0.14, 0.02); else m.emissive.setScalar(hot ? 0.55 : 0); } }
     return;
   }
@@ -435,30 +490,46 @@ function syncEnemy(e, g, t, dt, px, pz) {
   if (e.type !== 'boss') body.scale.setScalar(pulse);
   if (e.type === 'drone') {
     body.position.y = 0.52 + Math.sin(t * 3 + e.seed) * 0.04;
-    body.rotation.set(e.moving ? 0.25 : 0, ry, 0);
-    body.userData.rotor.rotation.y = t * 30;
+    body.rotation.set(e.moving ? 0.28 : 0, ry, Math.sin(t * 2 + e.seed) * 0.08 + (e.state === 'atk' ? 0.3 : 0));
+    body.userData.rotor.rotation.y = t * 34;
   } else if (e.type === 'boss') {
     body.position.y = 0.52 + Math.sin(t * 2) * 0.03;
     body.rotation.y = ry;
-    const r = body.userData.rings;
-    r[0].rotation.y = t * 1.6; r[1].rotation.y = -t * 2.2; r[1].rotation.x = Math.sin(t) * 0.6;
-    body.scale.setScalar((e.state === 'atk' ? 1.12 : 1) * pulse * (e.phase === 3 ? 0.85 : 1));
-    r[0].visible = e.phase < 3; r[1].visible = e.phase < 2;
+    const r = body.userData.rings, sp = e.phase;
+    r[0].rotation.y = t * 1.6 * sp; r[1].rotation.y = -t * 2.2 * sp; r[1].rotation.x = Math.sin(t) * 0.6;
+    body.userData.shA.visible = e.phase < 3; body.userData.shB.visible = e.phase < 2;
+    body.userData.shA.rotation.y = Math.sin(t * 0.7) * 0.08;
+    body.scale.setScalar((e.state === 'atk' ? 1.12 : 1) * pulse);
   } else if (e.type === 'spider') {
-    const hang = e.hang || 0; // 1: a mennyezeten lóg, 0: a földön
-    body.position.y = 0.12 + hang * 0.78;
-    body.rotation.set(0, ry, hang * Math.PI);
-    const sp = e.moving ? 14 : 2;
-    body.userData.legs.forEach((l, k) => { l.rotation.y = l.userData.base + Math.sin(t * sp + k * 1.7) * (e.moving ? 0.35 : 0.06); });
-  } else { body.rotation.y = ry; body.rotation.x = G.L.turretsOff ? 0.5 : 0; }
+    const hang = e.hang || 0, run = e.moving ? 1 : 0, sp = e.moving ? 16 : 2; // hang 1: a mennyezeten lóg, 0: a földön
+    body.position.y = 0.13 + hang * 0.74 + Math.sin(t * sp) * 0.006 * run;
+    body.rotation.set(e.state === 'atk' ? -0.5 : 0, ry, hang * Math.PI);
+    for (const l of body.userData.legs) {
+      const d = l.userData, w = Math.sin(t * sp + d.ph);
+      l.rotation.set(0, d.base + w * (run ? 0.3 : 0.04), 0.45 + Math.max(0, Math.cos(t * sp + d.ph)) * 0.35 * run);
+      d.knee.rotation.z = -1.75 - Math.max(0, Math.cos(t * sp + d.ph)) * 0.3 * run;
+    }
+  } else {
+    const off = G.L.turretsOff;
+    body.rotation.set(off ? 0.5 : 0, ry + (e.alert || off ? 0 : Math.sin(t * 0.8 + e.seed) * 0.9), 0);
+    body.position.z = 0; body.userData.laser.visible = !off && e.alert;
+  }
 }
-const SPIN = { medkit: 1, ammo: 1, armor: 1, keyR: 1, keyB: 1, rifle: 1, plasma: 1, chip: 1 };
+const SPIN = { medkit: 1, ammo: 1, armor: 1, keyR: 1, keyB: 1, rifle: 1, plasma: 1, scatter: 1, grenade: 1, chip: 1 };
+const FACING = { console: 0.26, locker: 0.3, bunk: 0, terminal: 0.2 };
 function makeItem(it) {
   const g = new THREE.Group(), m = mk(it.type, !SPIN[it.type]);
   if (it.small) m.scale.setScalar(0.65);
   g.add(m); g.userData.m = m;
-  if (SPIN[it.type]) g.add(blob(0.35)); else g.add(blob(it.type === 'crate' ? 0.95 : 0.55));
+  g.add(blob(SPIN[it.type] ? 0.35 : it.type === 'crate' || it.type === 'console' || it.type === 'bunk' ? 0.95 : 0.6));
   g.position.set(it.x, 0, it.y);
+  if (it.type in FACING) { // a bútor háttal áll a legközelebbi falnak, és hozzá is húzódik
+    const L = G.L, x = it.x | 0, y = it.y | 0, wl = (dx, dy) => { const v = L.map[(y + dy) * L.w + x + dx]; return v >= 1 && v <= T_EXIT; }, o = FACING[it.type];
+    if (wl(0, -1)) g.position.z -= o;
+    else if (wl(0, 1)) { g.rotation.y = Math.PI; g.position.z += o; }
+    else if (wl(-1, 0)) { g.rotation.y = Math.PI / 2; g.position.x -= o; }
+    else if (wl(1, 0)) { g.rotation.y = -Math.PI / 2; g.position.x += o; }
+  } else if (it.type === 'plant' || it.type === 'crate') g.rotation.y = ((it.x * 7 + it.y * 13) | 0) % 4 * Math.PI / 2;
   dynGroup.add(g);
   return g;
 }
@@ -477,19 +548,26 @@ function sync(dt) {
     const op = L.door[d.i] * 0.97;
     d.m.position.set(d.x + 0.5 + (d.alongX ? op : 0), 0.5, d.y + 0.5 + (d.alongX ? 0 : op));
   }
+  stamp++;
   for (const e of L.enemies) {
     let g = vis.get(e);
     if (!g) { g = makeEnemy(e); vis.set(e, g); }
-    syncEnemy(e, g, t, dt, p.x, p.y);
+    g.userData.stamp = stamp;
+    syncEnemy(e, g, t, dt);
   }
   for (const it of L.items) {
     let g = vis.get(it);
     if (it.gone) { if (g) { dynGroup.remove(g); vis.delete(it); } continue; }
     if (!g) { g = makeItem(it); vis.set(it, g); }
+    g.userData.stamp = stamp;
     if (SPIN[it.type]) { g.userData.m.position.y = 0.22 + Math.sin(t * 2.4 + it.x + it.y) * 0.03; g.userData.m.rotation.y = t * 1.8 + it.x * 3; }
     else if (it.type === 'canister') g.userData.m.scale.setScalar(it.fuse >= 0 ? 1.08 : 1);
   }
 
+  // ami kikerült a játék listáiból (túlélő mód hullámai), annak a modelljét is eltávolítjuk
+  if (stamp % 40 === 0) for (const [k, g] of vis) if (g.userData.stamp !== stamp) { dynGroup.remove(g); vis.delete(k); }
+  if (L.vera && !veraObj) { veraObj = mk('vera', true); veraObj.add(blob(0.5)); veraObj.position.set(L.vera.x, 0, L.vera.y); dynGroup.add(veraObj); }
+  if (veraObj) veraObj.rotation.y = Math.atan2(p.x - veraObj.position.x, p.y - veraObj.position.z);
   // szikrák és lövedékek
   let n = 0;
   const put = (x, y, z, s, rot, col, k) => {
@@ -500,7 +578,10 @@ function sync(dt) {
     n++;
   };
   for (const q of L.parts) put(q.x, q.y, q.z, q.size * 2 * Math.min(1, q.life / q.max * 1.6), q.rot + t * 3, q.col, 1 + q.em);
-  for (const pr of L.proj) { const c = FX_COL[pr.kind]; put(pr.x, 0.5, pr.y, 0.13, t * 7, c, 3.5); put(pr.x, 0.5, pr.y, 0.08, -t * 9, [1, 1, 1], 3.5); }
+  for (const pr of L.proj) {
+    const c = FX_COL[pr.kind], py = pr.gren ? 0.2 + Math.sin(Math.PI * (1 - pr.life / pr.max)) * 0.42 : 0.5, sz = pr.gren ? 0.07 : pr.big ? 0.24 : 0.13;
+    put(pr.x, py, pr.y, sz, t * 7, c, pr.gren ? 1.2 : 3.5); put(pr.x, py, pr.y, sz * 0.6, -t * 9, WHITE, pr.gren ? 0.6 : 3.5);
+  }
   parts.count = n;
   parts.instanceMatrix.needsUpdate = true;
   if (parts.instanceColor) parts.instanceColor.needsUpdate = true;
@@ -516,20 +597,20 @@ function sync(dt) {
 
   // fegyver a kézben: lengés, visszarúgás, váltás
   const w = WEAPONS[p.cur], firing = p.fireT > 0;
-  for (let i = 0; i < 4; i++) gunModels[i].visible = i === p.cur && !dead;
+  for (let i = 0; i < 5; i++) gunModels[i].visible = i === p.cur && !dead && G.state !== 'menu';
   const sw = Math.min(1, (G.swapT || 0) * 5), swing = w.kind === 'melee' && p.cool > w.rate - 0.16 ? 1 : 0;
-  viewGun.position.set(0.085 + Math.sin(p.bob) * 0.004 - swing * 0.04, -0.072 - Math.abs(Math.cos(p.bob)) * 0.003 - sw * 0.1, -0.17 + (firing && !swing ? 0.015 : 0) + (G.kick || 0) * 0.012 - swing * 0.06);
-  viewGun.rotation.set((firing && !swing ? 0.06 : 0) - sw * 0.6, swing * 0.5, 0);
+  viewGun.position.set(0.085 + Math.sin(p.bob) * 0.004 - swing * 0.04, -0.058 - Math.abs(Math.cos(p.bob)) * 0.003 - sw * 0.1, -0.17 + (firing && !swing ? 0.015 : 0) + (G.kick || 0) * 0.012 - swing * 0.06);
+  viewGun.rotation.set((firing && !swing ? 0.06 : 0) + (G.kick || 0) * 0.03 - sw * 0.6, 0.07 + swing * 0.5, 0);
   const mf = viewGun.userData.flash;
   mf.visible = firing && w.kind !== 'melee' && !dead;
-  if (mf.visible) { mf.position.set(0, w.kind === 'proj' ? -0.02 : 0, -0.34); mf.rotation.z = t * 40; mf.scale.setScalar(0.7 + Math.random() * 0.6); }
+  if (mf.visible) { mf.position.set(0, w.kind === 'proj' ? -0.02 : 0, p.cur === 2 || p.cur === 4 ? -0.36 : -0.28); mf.rotation.z = t * 40; mf.scale.setScalar(0.7 + Math.random() * 0.6); }
 
   // dinamikus fények: a legközelebbi hat kap lámpát
   cand.length = 0;
   if (firing) addLight(p.x + Math.cos(p.a) * 0.5, 0.5, p.y + Math.sin(p.a) * 0.5, FX_COL['w' + p.cur], w.kind === 'melee' ? 3 : 7, 6);
   for (const pr of L.proj) addLight(pr.x, 0.5, pr.y, FX_COL[pr.kind], 5, 4);
   for (const f of L.fx) addLight(f.x, 0.5, f.y, f.col, Math.max(0, 1 - f.t / f.dur) * (f.small ? 5 : 12), f.small ? 3 : 7);
-  for (const e of L.enemies) if (e.state === 'atk' && (e.type === 'mech' || e.type === 'turret')) addLight(e.x, 0.6, e.y, FX_COL.E, e.type === 'mech' ? 4 : 2, 4);
+  for (const e of L.enemies) if (e.state === 'atk' && (e.type === 'mech' || e.type === 'turret' || e.type === 'warden')) addLight(e.x, 0.6, e.y, FX_COL.E, e.type === 'turret' ? 2 : 4, 4);
   const b = L.boss;
   if (b && b.state !== 'dead') addLight(b.x, 0.55, b.y, FX_COL.B, 3.5, 5);
   for (const l of cand) l[7] = (l[0] - p.x) * (l[0] - p.x) + (l[2] - p.y) * (l[2] - p.y);
@@ -539,7 +620,10 @@ function sync(dt) {
     if (!l) { pl.intensity = 0; continue; }
     pl.position.set(l[0], l[1], l[2]); pl.color.setRGB(l[3], l[4], l[5]); pl.intensity = 1; pl.distance = l[6];
   }
-  flashlight.intensity = dead ? 0 : 3.2;
+  flashlight.intensity = dead || G.state === 'menu' ? 0 : 3.2;
+  // vészvilágítás: a főellenség utolsó fázisában vörösen lüktet a terem
+  hemi.color.copy(baseHemi);
+  if (b && b.phase === 3 && b.state !== 'dead') hemi.color.lerp(ALARM, 0.45 + 0.4 * Math.sin(t * 5));
 }
 function draw() {
   if (!renderer || !levelGroup || !G.L) return;

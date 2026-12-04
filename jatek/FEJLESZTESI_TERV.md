@@ -148,3 +148,12 @@ Minden szakasz végén játszható, élesíthető változat van.
 | 4. Világ | Eltérő belmagasság, mennyezeti csövek, pók, torony + terminál mind a 6 pályán és a szerkesztőben | Bútorok, ablakon túli látvány, növényház |
 | 5. Hang, történet | Generált zene harcra erősödő réteggel, térbeli hang, ellenfelenként észlelési hang, Vera rádióüzenetei feliratként, nyitó- és zárószöveg | Felolvasott hang, képi átvezető jelenet |
 | 6. Csiszolás | Ellenőrzőpont pálya közben, 10 teljesítmény, legjobb idők, rázás kikapcsolása, nagy feliratok, zenehangerő | Új játék+, újrakiosztható gombok, mérés valódi telefonon, külső tesztelők |
+
+## 8. Második nagy csomag (látvány, fegyverek, tartalom, módok)
+
+| Blokk | Elkészült | Nyitva maradt |
+|---|---|---|
+| Látvány és dizájn | Új sávos, ikonos HUD (élet, pajzs, fegyverhelyek, másodlagos tüzelés töltése, gránátok, sérülés-vignetta); főmenü élő 3D háttérrel; kéz + részletesebb fegyverek; részletesebb drón, ízelt lábú pók, lézeres torony, páncélját fázisonként elvesztő MAG; konzol, növény, priccs, szekrény; szikrázó vezetékek; vészvilágítás a főellenség utolsó fázisában | Füst/gőz, mozgó (villogó) lámpák; a kéz az alsó képszélen csak részben látszik |
+| Fegyverek és fejlődés | Szórólövő; másodlagos tüzelés mind az 5 fegyveren; gránát; 6 fejlesztés adatchipekből a pályák közti boltban; mellékcélok pályánként (+chip) | Nehézség és árak emberi tesztelés alapján nincsenek hangolva |
+| Új tartalom | 3 új pálya (Kertészet, Szellőzők, Hangár), átvezető a MAG után, második főellenség (az Őr, animált modell, 3 fázis), Vera megjelenik a végén, Új játék+ | Vera csak kódból épített szkafanderes alak, animáció nélkül |
+| Módok és technika | Túlélő mód hullámokkal és helyi ranglistával, kontroller (játék + menü), újrakiosztható billentyűk, telepíthető/offline változat (PWA) | Kontrollerrel és valódi telefonon nincs kipróbálva; a ranglista csak az adott eszközön él |
