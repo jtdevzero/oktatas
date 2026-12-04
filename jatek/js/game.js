@@ -351,22 +351,44 @@ function explode(x, y, rad, dmg, playerMul) {
   const pd = Math.hypot(p.x - x, p.y - y);
   if (pd < rad && los(x, y, p.x, p.y)) damagePlayer(dmg * (1 - pd / rad * 0.7) * playerMul, x, y);
 }
-function hitscan(ang, range, rad) {
+// függőleges célzás: a lövés a szemmagasságból (EYE) indul és a nézés dőlését követi
+const EYE = 0.56, VTOL = 0.12;
+const SPAN = { drone: [0.25, 0.85], guard: [0, 1.0], mech: [0, 1.3], spider: [0, 0.35], turret: [0, 0.7], warden: [0, 1.7], boss: [0.1, 1.7] };
+function enemySpan(e) { return e.type === 'spider' && e.hang > 0.5 ? [0.6, 1.02] : SPAN[e.type] || [0, 1]; }
+// egér, érintés és kontroller mellett számít a magasság; csak billentyűzettel a lövés magától igazodik
+function aimSlope() {
+  if (!(document.pointerLockElement || IN.touch || IN.pad)) return null;
+  return Math.tan(G.p.pitch || 0);
+}
+function inSpan(span, t, slope) {
+  if (slope === null) return true;
+  const hy = EYE + slope * t;
+  return hy > span[0] - VTOL && hy < span[1] + VTOL;
+}
+function planeDist(slope) {
+  if (slope === null || slope === undefined || Math.abs(slope) < 0.01) return 1e9;
+  const p = G.p, L = G.L, top = L.hi && L.hi[(p.y | 0) * L.w + (p.x | 0)] ? ((G.def && G.def.theme && G.def.theme.high) || 1.7) : 1;
+  return slope < 0 ? EYE / -slope : (top - EYE) / slope;
+}
+function hitscan(ang, range, rad, slope) {
   const p = G.p, L = G.L, c = Math.cos(ang), s = Math.sin(ang);
-  let bt = rayWall(p.x, p.y, c, s, range), enemy = null, can = null;
+  if (slope === undefined) slope = null;
+  let bt = rayWall(p.x, p.y, c, s, range), enemy = null, can = null, plane = false;
+  const tp = planeDist(slope); // padló vagy mennyezet állja meg
+  if (tp < bt) { bt = tp; plane = true; }
   for (const e of L.enemies) {
     if (e.state === 'dead') continue;
     const dx = e.x - p.x, dy = e.y - p.y, t = dx * c + dy * s;
-    if (t <= 0 || t >= bt) continue;
-    if (Math.abs(dx * s - dy * c) < ENEMIES[e.type].r + rad) { enemy = e; can = null; bt = t; }
+    if (t <= 0 || t >= bt + (plane ? 0.6 : 0)) continue;
+    if (Math.abs(dx * s - dy * c) < ENEMIES[e.type].r + rad && inSpan(enemySpan(e), t, slope)) { enemy = e; can = null; bt = t; plane = false; }
   }
   for (const it of L.items) {
     if (it.gone || it.type !== 'canister') continue;
     const dx = it.x - p.x, dy = it.y - p.y, t = dx * c + dy * s;
     if (t <= 0 || t >= bt) continue;
-    if (Math.abs(dx * s - dy * c) < 0.3 + rad) { can = it; enemy = null; bt = t; }
+    if (Math.abs(dx * s - dy * c) < 0.3 + rad && inSpan([0, 0.8], t, slope)) { can = it; enemy = null; bt = t; plane = false; }
   }
-  return { enemy, can, dist: bt };
+  return { enemy, can, dist: bt, plane, y: slope === null ? 0.5 : Math.max(0.03, Math.min(1.6, EYE + slope * bt)) };
 }
 function spawnProj(x, y, a, speed, dmg, fp, kind) {
   const c = Math.cos(a), s = Math.sin(a);
@@ -398,22 +420,22 @@ function wallMark(c, s, dist, big) {
   if (L.decals.length > 80) L.decals.shift();
 }
 function shootRay(ang, dmg, pierce) {
-  const p = G.p, c = Math.cos(ang), s = Math.sin(ang);
+  const p = G.p, c = Math.cos(ang), s = Math.sin(ang), slope = aimSlope();
   if (pierce) {
-    const wd = rayWall(p.x, p.y, c, s, 40);
+    const wall = rayWall(p.x, p.y, c, s, 40), tp = planeDist(slope), wd = Math.min(wall, tp);
     for (const e of G.L.enemies) {
       if (e.state === 'dead') continue;
       const dx = e.x - p.x, dy = e.y - p.y, t = dx * c + dy * s;
-      if (t > 0 && t < wd && Math.abs(dx * s - dy * c) < ENEMIES[e.type].r + 0.1) damageEnemy(e, dmg);
+      if (t > 0 && t < wd && Math.abs(dx * s - dy * c) < ENEMIES[e.type].r + 0.1 && inSpan(enemySpan(e), t, slope)) damageEnemy(e, dmg);
     }
-    burst(p.x + c * (wd - 0.08), 0.5, p.y + s * (wd - 0.08), 6, 2, FX_COL.w1, 0.02, 2.5, 0.3);
-    wallMark(c, s, wd, true);
+    burst(p.x + c * (wd - 0.08), slope === null ? 0.5 : Math.max(0.03, Math.min(1.6, EYE + slope * wd)), p.y + s * (wd - 0.08), 6, 2, FX_COL.w1, 0.02, 2.5, 0.3);
+    if (tp >= wall) wallMark(c, s, wd, true);
     return wd;
   }
-  const h = hitscan(ang, 40, 0.05);
+  const h = hitscan(ang, 40, 0.05, slope);
   if (h.enemy) damageEnemy(h.enemy, dmg);
   else if (h.can) h.can.fuse = 0.05;
-  else { burst(p.x + c * (h.dist - 0.08), 0.5, p.y + s * (h.dist - 0.08), 2, 1.6, FX_COL.spark, 0.015, 2.5, 0.25); wallMark(c, s, h.dist, false); }
+  else { burst(p.x + c * (h.dist - 0.08), h.y, p.y + s * (h.dist - 0.08), 2, 1.6, FX_COL.spark, 0.015, 2.5, 0.25); if (!h.plane) wallMark(c, s, h.dist, false); }
   return h.dist;
 }
 // a lövés zaja felriasztja a közeli ellenfeleket
@@ -471,13 +493,21 @@ function fire(alt) {
   } else { const pr = spawnProj(p.x, p.y, p.a, alt ? 8 : 11, roll() * (alt ? 2.2 : 1), true, 'P'); pr.big = !!alt; }
   noiseAlert(11);
 }
+function grenRange() { return 7.2 * Math.max(0.35, Math.min(1.5, 1 + (G.p.pitch || 0) * 1.1)); }
 function throwGrenade() {
   const p = G.p;
+  G.grenAim = false;
   if (p.grenT > 0) return;
   if (p.gren <= 0) { msg('Nincs gránát!'); p.grenT = 0.5; return; }
   p.gren--; p.grenT = 0.6; SFX.play('throw');
   const pr = spawnProj(p.x, p.y, p.a, 8.5, 120, true, 'G');
-  pr.life = pr.max = 0.85; pr.big = true; pr.gren = true;
+  pr.life = pr.max = grenRange() / 8.5; pr.big = true; pr.gren = true;
+}
+// a megjelenítő ebből rajzolja a dobás ívét, amíg a gránátgomb le van nyomva
+function grenPath() {
+  if (!G.grenAim || G.state !== 'play' || G.p.gren <= 0) return null;
+  const p = G.p, c = Math.cos(p.a), s = Math.sin(p.a);
+  return { x: p.x, y: p.y, c, s, dist: Math.min(grenRange() + 0.4, rayWall(p.x, p.y, c, s, 12)) };
 }
 
 /* ---------- ellenfelek ---------- */
@@ -704,12 +734,12 @@ function autoTarget() {
   if (p.ammo < (w.ammo || 0)) return false;
   const range = p.cur === 0 ? 1.6 : 14;
   for (const e of G.L.enemies) {
-    if (e.state === 'dead' || e.hang > 0.5) continue;
+    if (e.state === 'dead' || (e.hang > 0.5 && !e.alert)) continue;
     const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
     if (d > range) continue;
     let da = Math.atan2(dy, dx) - p.a;
     da = Math.atan2(Math.sin(da), Math.cos(da));
-    if (Math.abs(da) < Math.atan2(0.32, d) && los(p.x, p.y, e.x, e.y)) return true;
+    if (Math.abs(da) < Math.atan2(0.32, d) && inSpan(enemySpan(e), d, aimSlope()) && los(p.x, p.y, e.x, e.y)) return true;
   }
   return false;
 }
@@ -717,16 +747,17 @@ function autoTarget() {
 function aimAssist(dt) {
   if (!(IN.touch || IN.pad) || Save.data.settings.assist === false) return;
   const p = G.p;
-  let best = 0.2, turn = 0;
+  let best = 0.2, turn = 0, tgt = null, td = 1;
   for (const e of G.L.enemies) {
     if (e.state === 'dead' || e.hang > 0.5) continue;
     const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
     if (d > 12 || d < 0.3) continue;
     let da = Math.atan2(dy, dx) - p.a;
     da = Math.atan2(Math.sin(da), Math.cos(da));
-    if (Math.abs(da) < best && los(p.x, p.y, e.x, e.y)) { best = Math.abs(da); turn = da; }
+    if (Math.abs(da) < best && los(p.x, p.y, e.x, e.y)) { best = Math.abs(da); turn = da; tgt = e; td = d; }
   }
   p.a += turn * Math.min(1, 4 * dt);
+  if (tgt) { const sp = enemySpan(tgt), want = Math.atan2((sp[0] + sp[1]) / 2 - EYE, td); p.pitch = (p.pitch || 0) + (want - (p.pitch || 0)) * Math.min(1, 7 * dt); p.pitchT = 0.4; }
 }
 // kitérés: gyors oldallépés a mozgás irányába (álló helyzetből hátra)
 function dodge() {
@@ -1300,7 +1331,7 @@ function setupInput() {
         if (comboCheat(c)) { /* csalókód futott le */ }
         else if (c === 'Space' || c === 'Enter' || c === bind('use')) useAction();
         else if (c === bind('next')) nextWeapon(1);
-        else if (c === bind('gren')) throwGrenade();
+        else if (c === bind('gren')) G.grenAim = true;
         else if (c === bind('map')) toggleMap();
         else if (c === 'Escape' || c === 'KeyP') pause();
         else if (/^Digit[1-5]$/.test(c)) selectWeapon(WORDER[+c[5] - 1]);
@@ -1308,7 +1339,7 @@ function setupInput() {
       if (e.code.startsWith('Arrow') || e.code === 'Space' || e.code === 'Tab') e.preventDefault();
     } else if (G.state === 'pause' && (e.code === 'Escape' || e.code === 'KeyP') && performance.now() - G.pausedAt > 400) resume();
   });
-  addEventListener('keyup', e => { delete IN.keys[e.code]; });
+  addEventListener('keyup', e => { delete IN.keys[e.code]; if (e.code === bind('gren') && G.grenAim && G.state === 'play') throwGrenade(); });
   addEventListener('blur', () => { for (const k in IN.keys) delete IN.keys[k]; IN.mfire = IN.malt = false; });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 
@@ -1379,7 +1410,10 @@ function setupInput() {
 
   const tap = (id, fn) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SFX.init(); if (G.state === 'play') fn(); });
   tap('t-use', useAction);
-  tap('t-gren', throwGrenade);
+  const gb = $('t-gren');
+  gb.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SFX.init(); if (G.state === 'play') { G.grenAim = true; gb.classList.add('on'); try { gb.setPointerCapture(e.pointerId); } catch (err) { /* nem baj */ } } });
+  gb.addEventListener('pointerup', () => { gb.classList.remove('on'); if (G.grenAim && G.state === 'play') throwGrenade(); G.grenAim = false; });
+  gb.addEventListener('pointercancel', () => { gb.classList.remove('on'); G.grenAim = false; });
   const ab = $('t-alt');
   ab.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); IN.talt = true; ab.classList.add('on'); try { ab.setPointerCapture(e.pointerId); } catch (err) { /* nem baj */ } });
   const altEnd = () => { IN.talt = false; ab.classList.remove('on'); };
