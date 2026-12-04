@@ -225,7 +225,7 @@ function radio(key) {
 }
 function award(id) {
   const a = Save.data.ach;
-  if (a[id]) return;
+  if (a[id] || G.cheated) return;
   const def = ACHS.find(x => x[0] === id);
   if (!def) return;
   a[id] = 1; Save.store();
@@ -298,7 +298,7 @@ function damageEnemy(e, d) {
 }
 function damagePlayer(d, sx, sy) {
   const p = G.p;
-  if (G.state !== 'play') return;
+  if (G.state !== 'play' || G.god) return;
   d *= G.diff.dmg * (G.ngp ? 1.25 : 1);
   G.noDmg = false; shake(Math.min(0.9, 0.25 + d * 0.03));
   if (sx !== undefined) { G.dmgT = 0.9; G.dmgAng = Math.atan2(sy - p.y, sx - p.x) - p.a; }
@@ -312,7 +312,7 @@ function damagePlayer(d, sx, sy) {
     let txt = 'Az állomás téged is elnyelt.';
     if (G.survival) {
       const sv = Save.data.surv;
-      sv.push({ w: G.survival.wave, s: p.score });
+      if (!G.cheated) sv.push({ w: G.survival.wave, s: p.score });
       sv.sort((a, b) => b.w - a.w || b.s - a.s); sv.length = Math.min(sv.length, 5); Save.store();
       txt = 'Elestél a(z) ' + G.survival.wave + '. hullámban. Legjobbak: ' + sv.map((r, i) => (i + 1) + '. ' + r.w + '. hullám (' + r.s + ' pont)').join(' · ');
     }
@@ -764,6 +764,7 @@ function freeTile(minFlow) {
   return null;
 }
 function startSurvival() {
+  G.cheated = G.god = false;
   G.custom = ARENA; G.survival = { wave: 0, t: 3 }; G.diffIdx = 1; G.diff = DIFFS[1]; G.ngp = false; G.cp = null;
   G.snap = { hp: 100, armor: 0, ammo: 80, weapons: [true, true, false, false, true], cur: 4, score: 0, chips: 0, up: {}, gren: 2 };
   startLevel();
@@ -985,7 +986,7 @@ function startLevel(useCp) {
   beginLevel(def);
   if (cp && !restoreCheckpoint(cp)) { cp = null; beginLevel(def); }
   G.cp = cp || null; G.resumeCp = false;
-  if (!G.custom) { Save.data.run = { level: G.levelIdx, diff: G.diffIdx, snap: G.snap, cp: G.cp, ngp: G.ngp }; Save.store(); }
+  if (!G.custom) { Save.data.run = { level: G.levelIdx, diff: G.diffIdx, snap: G.snap, cp: G.cp, ngp: G.ngp, cheat: G.cheated }; Save.store(); }
   SFX.music([55, 49, 58.27, 46.25, 51.91, 43.65, 61.74, 41.2, 48.99][G.custom ? 3 : G.levelIdx % 9]); SFX.intensity(0);
   if (!cp) radio('start');
   G.state = 'play'; G.hudSig = null;
@@ -996,6 +997,7 @@ function startLevel(useCp) {
 }
 function newCampaign(idx, diffIdx) {
   G.diffIdx = diffIdx; G.diff = DIFFS[diffIdx];
+  G.cheated = G.god = false;
   G.snap = freshInv(idx); G.cp = null; G.resumeCp = false; G.survival = null;
   G.ngp = !!G.pendingNgp && !!Save.data.ngp;
   if (G.ngp) { const n = Save.data.ngp; G.snap.weapons = [0, 1, 2, 3, 4].map(k => !!n.weapons[k]); G.snap.up = Object.assign({}, n.up); G.snap.chips = n.chips || 0; G.snap.gren = 3; G.snap.ammo = 120; }
@@ -1004,6 +1006,7 @@ function newCampaign(idx, diffIdx) {
   else gotoBrief(idx);
 }
 function playCustom(def) {
+  G.cheated = G.god = false;
   G.custom = def; G.diffIdx = 1; G.diff = DIFFS[1]; G.survival = null; G.ngp = false;
   G.snap = { hp: 100, armor: 0, ammo: 60, weapons: [true, true, false, false, false], cur: 1, score: 0, chips: 0, up: {}, gren: 2 };
   G.cp = null;
@@ -1024,6 +1027,60 @@ function resume() {
   if (G.state !== 'pause') return;
   G.state = 'play';
   showScreen(null); lockPointer();
+}
+/* ---------- csalókódok: a műfaj klasszikusai. Használatuk után az adott menetben nincs rekord és teljesítmény ---------- */
+const CHEATS = {
+  MLI: 'mli', ISTEN: 'god', GOD: 'god', CUCC: 'items', ITEMS: 'items', KULCS: 'keys', KEYS: 'keys',
+  TERKEP: 'map', MAP: 'map', VEGE: 'end', END: 'end', UGRAS: 'warp', WARP: 'warp', CHIP: 'chips'
+};
+function cheat(id, arg) {
+  const p = G.p, L = G.L;
+  if (!p || !L || (G.state !== 'play' && G.state !== 'pause')) return 'Csak játék közben használható.';
+  let text;
+  switch (id) {
+    case 'mli': // teljes feltöltés, cserébe a pontszám nullázódik
+      p.hp = maxHp(); p.armor = 100; p.ammo = 999; p.gren = maxGren(); p.keyR = p.keyB = true; p.score = 0;
+      text = 'Élet, pajzs, energia, kulcsok feltöltve. A pontszámod lenullázva!'; break;
+    case 'god': G.god = !G.god; text = 'Sérthetetlenség: ' + (G.god ? 'BE' : 'KI'); break;
+    case 'items': // minden hívásra a következő fegyver is megjön
+      p.ammo = 999; p.gren = maxGren(); p.armor = 100;
+      { const k = WORDER.find(w => !p.weapons[w]); if (k !== undefined) p.weapons[k] = true; }
+      text = 'Energia, gránát, pajzs és egy újabb fegyver.'; break;
+    case 'keys': p.keyR = p.keyB = true; text = 'Mindkét kulcskártya megvan.'; break;
+    case 'map': L.seen.fill(1); text = 'A teljes térkép felfedve.'; break;
+    case 'chips': p.chips += 10; text = '+10 adatchip.'; break;
+    case 'end':
+      if (G.survival) return 'Túlélő módban nincs kijárat.';
+      G.cheated = true; G.state = 'play'; showScreen(null); levelDone(); return 'Pálya lezárva.';
+    case 'warp': {
+      if (G.custom) return 'Csak a kampányban lehet szintet ugrani.';
+      let n = parseInt(arg, 10);
+      n = n >= 1 && n <= LEVELS.length ? n - 1 : (G.levelIdx + 1) % LEVELS.length;
+      G.cheated = true;
+      G.snap = { hp: Math.ceil(p.hp), armor: Math.ceil(p.armor), ammo: p.ammo, weapons: p.weapons.slice(), cur: p.cur, score: p.score, chips: p.chips, up: Object.assign({}, p.up), gren: p.gren };
+      G.levelIdx = n; G.cp = null; startLevel();
+      return 'Ugrás: ' + (n + 1) + '. szint.';
+    }
+    default: return 'Ismeretlen kód.';
+  }
+  G.cheated = true; G.hudSig = null; SFX.play('secret'); msg('CSALÁS: ' + text); hud();
+  return text;
+}
+// billentyűkombinációk: M+L+I együtt, illetve Tab + betű
+function comboCheat(c) {
+  const K = IN.keys;
+  if (K.KeyM && K.KeyL && K.KeyI) { cheat('mli'); return true; }
+  if (!K.Tab) return false;
+  const id = { KeyG: 'god', KeyI: 'items', KeyK: 'keys', KeyM: 'map', KeyE: 'end', KeyW: 'warp', KeyC: 'chips' }[c];
+  if (!id) return false;
+  cheat(id); return true;
+}
+function submitCheat() {
+  const raw = $('cheat-in').value.trim().toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/\s+/);
+  const id = CHEATS[raw[0]];
+  const res = id ? cheat(id, raw[1]) : 'Ismeretlen kód.';
+  $('cheat-out').textContent = res;
+  $('cheat-in').value = '';
 }
 function levelDone() {
   const L = G.L, p = G.p;
@@ -1049,8 +1106,7 @@ function levelDone() {
   hud();
   if (!G.custom) {
     const d = Save.data, idx = G.levelIdx;
-    d.best[idx] = Math.max(d.best[idx] || 0, p.score);
-    d.times[idx] = Math.min(d.times[idx] || 1e9, Math.round(G.time));
+    if (!G.cheated) { d.best[idx] = Math.max(d.best[idx] || 0, p.score); d.times[idx] = Math.min(d.times[idx] || 1e9, Math.round(G.time)); }
     if (idx === 0) award('first');
     if (L.kills >= L.enemies.length) award('clean');
     if (L.totalSecrets > 0 && L.secrets >= L.totalSecrets) award('secrets');
@@ -1058,8 +1114,8 @@ function levelDone() {
     if (G.noDmg) award('nodmg');
     if (idx + 1 >= LEVELS.length && G.diffIdx === 2) award('veteran');
     G.snap = { hp: Math.ceil(p.hp), armor: Math.ceil(p.armor), ammo: p.ammo, weapons: p.weapons.slice(), cur: p.cur, score: p.score, chips: p.chips, up: Object.assign({}, p.up), gren: p.gren };
-    if (idx + 1 >= LEVELS.length) { d.ngp = { weapons: p.weapons.slice(), up: Object.assign({}, p.up), chips: p.chips }; if (G.ngp) award('ngp'); }
-    if (idx + 1 < LEVELS.length) { d.unlocked = Math.max(d.unlocked, idx + 1); d.run = { level: idx + 1, diff: G.diffIdx, snap: G.snap, ngp: G.ngp }; }
+    if (idx + 1 >= LEVELS.length && !G.cheated) { d.ngp = { weapons: p.weapons.slice(), up: Object.assign({}, p.up), chips: p.chips }; if (G.ngp) award('ngp'); }
+    if (idx + 1 < LEVELS.length) { d.unlocked = Math.max(d.unlocked, idx + 1); d.run = { level: idx + 1, diff: G.diffIdx, snap: G.snap, ngp: G.ngp, cheat: G.cheated }; }
     else d.run = null;
     Save.store();
   }
@@ -1125,7 +1181,8 @@ function setupInput() {
     if (G.state === 'play') {
       if (!e.repeat) {
         const c = e.code;
-        if (c === 'Space' || c === 'Enter' || c === bind('use')) useAction();
+        if (comboCheat(c)) { /* csalókód futott le */ }
+        else if (c === 'Space' || c === 'Enter' || c === bind('use')) useAction();
         else if (c === bind('next')) nextWeapon(1);
         else if (c === bind('gren')) throwGrenade();
         else if (c === bind('map')) toggleMap();
@@ -1219,7 +1276,7 @@ function setupMenus() {
     const r = Save.data.run;
     if (!r || !LEVELS[r.level]) return mainMenu();
     G.diffIdx = r.diff in DIFFS ? r.diff : 1; G.diff = DIFFS[G.diffIdx];
-    G.snap = r.snap; G.cp = null; G.ngp = !!r.ngp; G.survival = null; gotoBrief(r.level);
+    G.snap = r.snap; G.cp = null; G.ngp = !!r.ngp; G.survival = null; G.cheated = !!r.cheat; G.god = false; gotoBrief(r.level);
     G.resumeCp = !!r.cp;
     if (r.cp) $('brief-text').textContent = LEVELS[r.level].brief + ' (Folytatás a mentett ellenőrzőponttól.)';
   });
@@ -1270,6 +1327,10 @@ function setupMenus() {
   on('b-pause-set', () => { G.setBack = 's-pause'; showSettings(true); });
   on('b-pause-help', () => { G.helpBack = 's-pause'; showScreen('s-help', true); });
   on('b-quit', quitLevel);
+  on('b-cheat', () => { $('cheat-in').value = ''; $('cheat-out').textContent = ''; showScreen('s-cheat', true); $('cheat-in').focus(); });
+  on('b-cheat-go', submitCheat);
+  on('b-cheat-back', () => showScreen('s-pause', true));
+  $('cheat-in').addEventListener('keydown', e => { if (e.key === 'Enter') submitCheat(); });
   on('b-next', afterStats);
   on('b-retry', () => { G.cp = null; if (G.survival) startSurvival(); else startLevel(); });
   on('b-dead-quit', quitLevel);
