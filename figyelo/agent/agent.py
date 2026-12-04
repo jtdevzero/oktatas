@@ -48,7 +48,8 @@ HSZH = "https://pannonris.hu/hszh"
 PAKS_INFO = "https://pannonris.hu/paks_info"
 BUD_PAGE = "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok"
 BUD_AJAX = "https://www.bud.hu/ajax/flight-search"
-OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter",
+            "https://overpass.kumi.systems/api/interpreter"]
 
 
 def iso(dt: datetime | None = None) -> str:
@@ -560,10 +561,16 @@ def geometry() -> dict:
     if g and pub_dt(g["fetched_at"]) > NOW - timedelta(days=30):
         return g
     q = '[out:json][timeout:40];way["highway"]["name"="Hungária körút"](47.47,19.05,47.55,19.15);out geom;'
-    last = "nincs válasz"
+    last = []
     for url in OVERPASS:
+        host = urllib.parse.urlsplit(url).netloc
         try:
-            j = json.loads(http(url, data=urllib.parse.urlencode({"data": q}).encode(), timeout=60))
+            raw = http(url, data=urllib.parse.urlencode({"data": q}).encode(), timeout=60,
+                       headers={"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"})
+            try:
+                j = json.loads(raw)
+            except ValueError:
+                raise RuntimeError("nem JSON válasz: " + text_of(raw.decode("utf-8", "replace"))[:120]) from None
             lines = [[[round(p["lat"], 6), round(p["lon"], 6)] for p in w["geometry"]] for w in j.get("elements", []) if w.get("geometry")]
             km = sum(dist_m(a, b) for ln in lines for a, b in zip(ln, ln[1:])) / 1000
             if len(lines) < 2 or not 2 <= km <= 30:
@@ -572,10 +579,11 @@ def geometry() -> dict:
             save(GEOM, g)
             return g
         except (RuntimeError, ValueError) as e:
-            last = str(e)
+            last.append(f"{host}: {e}")
+            print(f"  overpass {host}: {e}")
     if g:
         return g
-    raise RuntimeError(f"a Hungária körút útgeometriája (OpenStreetMap/Overpass) még nem tölthető le: {last}")
+    raise RuntimeError("a Hungária körút útgeometriája (OpenStreetMap/Overpass) még nem tölthető le – " + "; ".join(last)[:220])
 
 
 def dist_m(a, b) -> float:
