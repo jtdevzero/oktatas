@@ -16,7 +16,7 @@
     <div class="brand" aria-hidden="true">◈ BUDAPESTI <span>FIGYELŐ</span></div>
     <nav class="nav" aria-label="Szekciók">
       <a href="#attekintes">Áttekintés</a><a href="#idojaras">Időjárás</a><a href="#hungaria">Hungária krt.</a><a href="#kamerak">Kamerák</a>
-      <a href="#lezarasok">Lezárások</a><a href="#vasut">Vasút</a><a href="#legi">Légi</a><a href="#atrepules">Átrepülés</a>
+      <a href="#lezarasok">Lezárások</a><a href="#vasut">Vasút</a><a href="#atrepules">Átrepülés</a><a href="#legi">Légi</a>
       <a href="#hajozas">Hajózás</a><a href="#hirek">Hírek</a><a href="#vasarok">Vásárok</a><a href="#allapot">Állapot</a>
     </nav>
     <div class="agent-pill"><span id="agent-state" aria-live="polite"><span class="badge b-na">Adatok betöltése…</span></span> <span id="agent-time"></span></div>
@@ -28,35 +28,39 @@
   <section class="hero" id="attekintes" aria-labelledby="h-att">
     <h1 id="h-att">Budapesti közlekedési figyelő</h1>
     <p class="lead">Ellenőrzött forrásokból, kb. 10 percenként frissítve. A kártyák külön jelzik, mi <strong>aktuális</strong>, mi <strong>előrejelzés</strong>, mi <strong>tervezett</strong> és mi <strong>korábbi pillanatkép</strong>. A frissítés nem garantált és késhet; az adathiány nem jelenti, hogy nincs baleset, késés vagy korlátozás.</p>
+    <div id="changes" class="changes" role="region" aria-labelledby="h-chg"></div>
     <div id="tiles" class="overview"></div></section>
 
   <section class="block" id="idojaras" aria-labelledby="h-ido">
     <div class="section-head"><div><div class="kicker">Időjárás · Budapest</div><h2 id="h-ido">Időjárás</h2></div><span class="badges"><span data-badge="weather"></span></span></div>
     <article class="card"><div id="weather"></div><div data-meta="weather" class="meta"></div></article></section>
 
+  <div class="pair">
   <section class="block" id="hungaria" aria-labelledby="h-hun">
     <div class="section-head"><div><div class="kicker">Közúti forgalom</div><h2 id="h-hun">Hungária körút</h2></div><span class="badges"><span data-badge="hungaria"></span></span></div>
     <article class="card"><div id="hungaria-body"></div><div data-meta="hungaria" class="meta"></div></article></section>
-
   <section class="block" id="kamerak" aria-labelledby="h-kam">
     <div class="section-head"><div><div class="kicker">Közúti forgalom</div><h2 id="h-kam">Kamerák</h2></div><span class="badges"><span data-badge="cameras"></span></span></div>
     <article class="card"><div id="cameras-body"></div><div data-meta="cameras" class="meta"></div></article></section>
+  </div>
 
   <section class="block" id="lezarasok" aria-labelledby="h-lez">
     <div class="section-head"><div><div class="kicker">Rendezvények · közösségi közlekedés</div><h2 id="h-lez">Rendezvények miatti lezárások és BKK-változások</h2></div><span class="badges"><span data-badge="closures"></span></span></div>
     <article class="card"><div id="closures-body"></div><div data-meta="closures" class="meta"></div></article></section>
 
+  <div class="pair">
   <section class="block" id="vasut" aria-labelledby="h-vas">
     <div class="section-head"><div><div class="kicker">Vasút</div><h2 id="h-vas">Vasút (MÁV, GYSEV)</h2></div><span class="badges"><span class="badge b-na">Nem érhető el</span></span></div>
     <article class="card"><div id="rail-body"></div></article></section>
+  <section class="block" id="atrepules" aria-labelledby="h-atr">
+    <div class="section-head"><div><div class="kicker">Légi közlekedés · ADS-B</div><h2 id="h-atr">Átrepülés a Hungária körút felett</h2></div><span class="badges"><span data-badge="overflights"></span></span></div>
+    <article class="card"><div id="overflights-body"></div><div data-meta="overflights" class="meta"></div></article></section>
+  </div>
 
   <section class="block" id="legi" aria-labelledby="h-leg">
     <div class="section-head"><div><div class="kicker">Légi közlekedés</div><h2 id="h-leg">Légi késések – Wizz Air és Ryanair</h2></div><span class="badges"><span data-badge="flights"></span></span></div>
     <article class="card"><div id="flights-body"></div><div data-meta="flights" class="meta"></div></article></section>
 
-  <section class="block" id="atrepules" aria-labelledby="h-atr">
-    <div class="section-head"><div><div class="kicker">Légi közlekedés · ADS-B</div><h2 id="h-atr">Átrepülés a Hungária körút felett</h2></div><span class="badges"><span data-badge="overflights"></span></span></div>
-    <article class="card"><div id="overflights-body"></div><div data-meta="overflights" class="meta"></div></article></section>
 
   <section class="block" id="hajozas" aria-labelledby="h-haj">
     <div class="section-head"><div><div class="kicker">Hajózás · Duna</div><h2 id="h-haj">Hajózás a Dunán</h2></div><span class="badges"><span data-badge="danube"></span></span></div>
@@ -64,7 +68,7 @@
 
   <section class="block" id="hirek" aria-labelledby="h-hir">
     <div class="section-head"><div><div class="kicker">Hírek</div><h2 id="h-hir">Hírek</h2></div><span class="badges"><span data-badge="news"></span></span></div>
-    <article class="card"><div id="featured"></div><div id="news-body"></div><div data-meta="news" class="meta"></div></article></section>
+    <article class="card"><div class="split"><div id="featured"></div><div id="news-body"></div></div><div data-meta="news" class="meta"></div></article></section>
 
   <section class="block" id="vasarok" aria-labelledby="h-vsr">
     <div class="section-head"><div><div class="kicker">Advent</div><h2 id="h-vsr">Karácsonyi vásárok</h2></div><span class="badges"></span></div>

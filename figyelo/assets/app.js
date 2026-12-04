@@ -215,8 +215,28 @@ function danubeView() {
 function newsView() {
   const f = ED.featured, g = D.groups.news, d = g.data;
   $('#featured').innerHTML = `<h3>Kiemelt hír ${badge('b-info', 'Szerkesztői választás')}</h3>` + (f && f.approved ? `<div class="note"><div class="it-title">${link(f.url, f.title)}</div><p>${esc(f.summary)}</p><div class="sub">${esc(f.source)} · megjelent: ${esc(dt(f.published))} · kiválasztva: ${esc(day(f.selected_at))}. Ez szerkesztői döntés, nem objektív rangsor.${daysSince(f.selected_at) > 3 ? ' <strong>A választás 3 napnál régebbi; azóta lehetnek újabb fejlemények.</strong>' : ''}</div></div>`
-    : `<div class="note">Jelenleg nincs jóváhagyott kiemelt hír. A kiemelt hírt az oldal gazdája hagyja jóvá; automatikusan nem kerül ki.</div>`) + `<h3>Friss címek ${badge('b-na', 'Automatikus lista, nem válogatás')}</h3>`;
-  $('#news-body').innerHTML = d ? `<ul class="items">${d.items.map((i) => `<li>${link(i.url, i.title)} <span class="sub">· ${esc(i.category)} · ${esc(dt(i.published))}</span></li>`).join('')}</ul>` : none(g, '');
+    : `<div class="note">Jelenleg nincs jóváhagyott kiemelt hír. A kiemelt hírt az oldal gazdája hagyja jóvá; automatikusan nem kerül ki.</div>`);
+  $('#news-body').innerHTML = `<h3>Friss címek ${badge('b-na', 'Automatikus lista, nem válogatás')}</h3>` + (d ? `<ul class="items">${d.items.map((i) => `<li>${link(i.url, i.title)} <span class="sub">· ${esc(i.category)} · ${esc(dt(i.published))}</span></li>`).join('')}</ul>` : none(g, ''));
+}
+
+/* ── „Mi változott” sáv: az elmúlt órákban közzétett tételek és az ügynök eseményei ── */
+const CHG_H = 6;
+function changesView() {
+  const cut = Date.now() - CHG_H * 3600e3, rows = [], seen = new Set();
+  const add = (time, type, text, url, href) => { const k = url || text; if (!time || new Date(time) < cut || seen.has(k)) return; seen.add(k); rows.push({ time, type, text, url, href }); };
+  const G = D.groups, d = (k) => (G[k] && G[k].data) || {};
+  (d('hungaria').items || []).forEach((i) => add(i.published, 'Hungária körút', i.title, i.url, '#hungaria'));
+  (d('closures').items || []).forEach((i) => add(i.published, i.source === 'BKK' ? 'BKK-változás' : 'Lezárás', i.title, i.url, '#lezarasok'));
+  (d('danube').budapest || []).forEach((n) => add(n.published, 'Hajózás – Budapest', `${n.id} – ${n.title}`, n.pdf, '#hajozas'));
+  (d('danube').paks || []).forEach((n) => add(n.published, 'Hajózás – Paks', `${n.id} – ${n.title}`, n.pdf, '#hajozas'));
+  (d('danube').revocations || []).forEach((v) => add(v.published, 'Visszavonás', `${v.id} visszavonja: ${v.revokes.join(', ')}`, v.pdf, '#hajozas'));
+  (EV.events || []).forEach((e) => add(e.time, e.type, e.text, e.url, /légi|törölt/.test(e.type) ? '#legi' : /hajózás/.test(e.type) ? '#hajozas' : /Hungária/.test(e.type) ? '#hungaria' : '#allapot'));
+  rows.sort((a, b) => new Date(b.time) - new Date(a.time));
+  const bad = Object.values(G).filter((g) => g.status === 'error' || g.data == null).map((g) => g.label);
+  const scope = `Vizsgált kör: a Hungária körúti, lezárási, BKK- és hajózási közlemények közzétételi ideje, valamint az ügynök eseménynaplója (új késés ≥60 perc, törlés, forráshiba).${bad.length ? ` Most nem vagy csak elavultan elérhető: ${bad.join(', ')}.` : ''}`;
+  $('#changes').innerHTML = `<h2 id="h-chg">Mi változott az elmúlt ${CHG_H} órában <span class="badge b-na">${rows.length} tétel</span></h2>` +
+    (rows.length ? `<ol class="chg">${rows.slice(0, 8).map((r) => `<li><time datetime="${esc(r.time)}">${esc(fmtT.format(new Date(r.time)))}</time><a class="chg-type" href="${r.href}">${esc(r.type)}</a><span>${r.url ? link(r.url, r.text) : esc(r.text)}</span></li>`).join('')}</ol>${rows.length > 8 ? `<p class="sub">és még ${rows.length - 8} tétel a szekciókban.</p>` : ''}`
+      : `<p class="sub">A vizsgált forrásokban az elmúlt ${CHG_H} órában nem jelent meg új tétel. <strong>Ez nem jelenti, hogy nincs esemény.</strong></p>`) + `<p class="sub">${esc(scope)}</p>`;
 }
 
 function marketsView() {
@@ -250,7 +270,7 @@ function render() {
     const b = document.querySelector(`[data-badge=${k}]`), m = document.querySelector(`[data-meta=${k}]`), s = state(D.groups[k]);
     if (b) b.innerHTML = badge(s.cls, s.text); if (m) m.innerHTML = meta(D.groups[k]); }
   const t = { weather: weatherView(), hungaria: hungariaView(), closures: closuresView(), flights: flightsView(), danube: danubeView(), overflights: overflightsView() };
-  camerasView(); railView(); newsView(); marketsView(); statusView();
+  camerasView(); railView(); newsView(); marketsView(); statusView(); changesView();
   const T = [['weather', 'Időjárás', '#idojaras'], ['hungaria', 'Hungária körút', '#hungaria'], ['closures', 'Lezárások, BKK', '#lezarasok'], ['flights', 'Légi késések', '#legi'], ['danube', 'Hajózás', '#hajozas'], ['overflights', 'Átrepülés', '#atrepules']];
   document.querySelectorAll('.scroll').forEach((e) => { e.tabIndex = 0; e.setAttribute('role', 'region'); e.setAttribute('aria-label', 'Vízszintesen görgethető táblázat'); });
   $('#tiles').innerHTML = T.map(([k, n, h]) => { const s = t[k].s || state(D.groups[k]); return `<a class="tile" href="${h}"><span class="k">${n}</span><span class="v">${esc(t[k].tile)}</span><span class="d">${esc(t[k].sub)}</span><span class="badges">${badge(s.cls, s.text)}</span></a>`; }).join('');
