@@ -643,7 +643,7 @@ function sync(dt) {
   // kamera: rázkódás és visszarúgás
   const sh = G.shake || 0;
   camera.position.set(p.x + (Math.random() - 0.5) * sh * 0.05, (dead ? 0.18 : 0.56 + Math.sin(p.bob * 2) * 0.012) + (Math.random() - 0.5) * sh * 0.05, p.y);
-  camera.rotation.set((G.kick || 0) * 0.05 + (Math.random() - 0.5) * sh * 0.03, -p.a - Math.PI / 2, dead ? 0.5 : (Math.random() - 0.5) * sh * 0.03);
+  camera.rotation.set((p.pitch || 0) + (G.kick || 0) * 0.05 + (Math.random() - 0.5) * sh * 0.03, -p.a - Math.PI / 2, dead ? 0.5 : (Math.random() - 0.5) * sh * 0.03);
 
   for (const d of doors) {
     const op = L.door[d.i] * 0.97;
@@ -691,8 +691,8 @@ function sync(dt) {
   if (G.tracerT > 0) {
     const len = Math.max(0.2, G.tracerDist - 0.8), c = Math.cos(G.tracerAng), s = Math.sin(G.tracerAng), col = FX_COL['w' + p.cur];
     tracer.visible = true;
-    tracer.position.set(p.x + c * (0.8 + len / 2) - s * 0.06, 0.49, p.y + s * (0.8 + len / 2) + c * 0.06);
-    tracer.rotation.y = -G.tracerAng; tracer.scale.set(len, 0.008, 0.008);
+    tracer.position.set(p.x + c * (0.8 + len / 2) - s * 0.06, 0.49 + Math.tan(p.pitch || 0) * (0.8 + len / 2), p.y + s * (0.8 + len / 2) + c * 0.06);
+    tracer.rotation.set(0, -G.tracerAng, p.pitch || 0); tracer.scale.set(len, 0.008, 0.008);
     tracer.material.color.setRGB(col[0] * 4, col[1] * 4, col[2] * 4);
   } else tracer.visible = false;
 

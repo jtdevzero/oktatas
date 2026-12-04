@@ -165,3 +165,10 @@ Minden szakasz végén játszható, élesíthető változat van.
 - Telefon: célzássegítés, rezgés sérüléskor, állítható gombméret.
 - Nem készült el: új, animált modellek a drónhoz, pókhoz, toronyhoz (nem volt stílusban illő szabad forrás); áthúzható gombelrendezés.
 - Csak szoftveres megjelenítővel volt tesztelve; valódi telefonon a sebességet ellenőrizni kell (a letöltés kb. 4 MB).
+
+## 10. v7 – irányítás (kész)
+
+- Érintés: magától működő ajtó/terminál/lift, környezetfüggő NYIT gomb, két tűzgomb, dupla koppintásos tűz és kitérés, futás teljesen kitolt karral, gyorsuló forgás külön érzékenységgel, fel-le nézés, koppintható/húzható fegyversáv, nagyítható minitérkép, áthúzható gombok, első indításkor oktató.
+- Sebzésszámok, kísérleti giroszkópos célzás (valódi eszközön nem volt tesztelve), kontrolleren X: kitérés, jobb kar: fel-le nézés.
+- A fel-le nézés csak látvány: a találatok továbbra is vízszintes síkban számolódnak.
+- Nem készült el: balkezes tükrözés (a gombok áthúzhatók, a mozgás/nézés oldala nem cserélhető).
