@@ -1,0 +1,36 @@
+{
+ "featured": null,
+ "rail": {
+  "checked_at": "2026-12-04",
+  "summary": "A MÁV-nak és a GYSEV-nek nincs nyilvános, dokumentált valós idejű késésadat-szolgáltatása. A vonatinfo és a MÁV+ belső végpontjait engedély nélkül nem használjuk, ezért itt nem jelenik meg vasúti késésadat.",
+  "request_status": "az adatigénylés még nincs elküldve."
+ },
+ "cameras": {
+  "checked_at": "2026-12-04",
+  "summary": "Kameraképet engedély nélkül nem gyűjtünk weboldalakról.",
+  "findings": [
+   "Budapest Közút és BKK: nem tesznek közzé nyilvános, gépileg elérhető Hungária körúti kameraképet.",
+   "Windy Webcams API: ingyenes kulccsal használható lenne; a kulcs nincs beállítva, ezért nem vizsgáltuk, van-e a körút közelében kamera."
+  ]
+ },
+ "markets": {
+  "checked_at": "2026-12-04",
+  "items": [
+   {"name": "Advent Bazilika", "place": "V. kerület, Szent István tér", "lat": 47.5009, "lon": 19.0539, "start": "2026-11-13", "end": "2027-01-01",
+    "hours": "hétfő–csütörtök 11–22, péntek–szombat 11–23, vasárnap 11–22; dec. 24.: 11–15, dec. 25–26.: 11–20, dec. 31.: 11–03, jan. 1.: 11–18",
+    "source": "adventbazilika.hu", "url": "https://adventbazilika.hu/"},
+   {"name": "Vörösmarty Classic Xmas", "place": "V. kerület, Vörösmarty tér", "lat": 47.4969, "lon": 19.0507, "start": "2026-11-13", "end": null,
+    "hours": "vasárnap–csütörtök 11–21, péntek–szombat 11–22",
+    "note": "A szervező oldala nem közöl záró napot. A budapest.hu szerint a kézműves kiállítók és a kisvasút december 28-ig várják a látogatókat.",
+    "source": "vorosmartyclassicxmas.hu", "url": "https://vorosmartyclassicxmas.hu/"},
+   {"name": "Budapest Karácsony – Városháza Park", "place": "V. kerület, Városháza Park", "lat": 47.4964, "lon": 19.0548, "start": "2026-11-17", "end": "2027-01-10",
+    "hours": "minden nap nyitva; a napi nyitvatartást a forrás nem közli",
+    "note": "A jégpálya 2026. november 20. és 2027. január 31. között üzemel.",
+    "source": "budapest.hu/karacsony2026", "url": "https://budapest.hu/karacsony2026"},
+   {"name": "Advent Óbudán", "place": "III. kerület, Fő tér", "lat": 47.5418, "lon": 19.0455, "start": "2026-11-27", "end": "2026-12-23",
+    "hours": "hétfő–csütörtök 14–21, péntek 14–22, szombat 10–22, vasárnap 10–21",
+    "note": "Az ünnepi nyitvatartást a forrás nem közli.",
+    "source": "adventobudan.hu", "url": "https://www.adventobudan.hu/adventi-vasar-obuda-fo-teren/"}
+  ]
+ }
+}
