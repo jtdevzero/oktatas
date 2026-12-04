@@ -7,6 +7,12 @@ on:
     # 10 percenként, nem egész órakor (a GitHub ütemezője best effort: késhet, kimaradhat)
     - cron: "7-59/10 * * * *"
   workflow_dispatch: {}
+  # Az ügynök kódjának vagy a workflow-nak a változása azonnal lefuttatja (az adat-commitok nem indítják).
+  push:
+    branches: [main]
+    paths:
+      - "figyelo/agent/**"
+      - ".github/workflows/figyelo-agent.yml"
 
 permissions:
   contents: write

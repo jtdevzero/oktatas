@@ -32,6 +32,7 @@ Magyar nyelvű dashboard és egy ütemezett ügynök, amely kb. 10 percenként f
 * **Leállítás (ajánlott):** GitHub → *Actions* → **figyelo-ugynok** → „…” → **Disable workflow**. Újraindítás: **Enable workflow**.
 * **Szüneteltetés fájllal:** hozz létre egy `figyelo/agent/PAUSED` fájlt a `main` ágon; törlésével újraindul.
 * **Kézi futtatás:** *Actions* → **figyelo-ugynok** → **Run workflow** (ág: `main`).
+* **Automatikus indítás:** a `figyelo/agent/` vagy a workflow-fájl változása a `main` ágon azonnal futtatja az ügynököt (az adat-commitok nem).
 * **Helyben:** `python figyelo/agent/agent.py --force` (csak egyes csoportok: `AGENT_ONLY=flights,danube`).
 * Nyilvános repóban 60 nap aktivitás nélkül a GitHub letiltja az ütemezett workflow-kat; az *Enable workflow* gombbal kapcsolható vissza.
 
