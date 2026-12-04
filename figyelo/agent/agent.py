@@ -570,7 +570,7 @@ def geometry() -> dict:
             try:
                 j = json.loads(raw)
             except ValueError:
-                raise RuntimeError("nem JSON válasz: " + text_of(raw.decode("utf-8", "replace"))[:120]) from None
+                raise RuntimeError("nem JSON válasz: " + text_of(raw.decode("utf-8", "replace")).replace("The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.", "")[:260]) from None
             lines = [[[round(p["lat"], 6), round(p["lon"], 6)] for p in w["geometry"]] for w in j.get("elements", []) if w.get("geometry")]
             km = sum(dist_m(a, b) for ln in lines for a, b in zip(ln, ln[1:])) / 1000
             if len(lines) < 2 or not 2 <= km <= 30:
@@ -583,7 +583,7 @@ def geometry() -> dict:
             print(f"  overpass {host}: {e}")
     if g:
         return g
-    raise RuntimeError("a Hungária körút útgeometriája (OpenStreetMap/Overpass) még nem tölthető le – " + "; ".join(last)[:220])
+    raise RuntimeError("a Hungária körút útgeometriája (OpenStreetMap/Overpass) még nem tölthető le – " + "; ".join(last)[:280])
 
 
 def dist_m(a, b) -> float:
@@ -739,9 +739,10 @@ def main() -> int:
     news_of("hungaria", "hungaria", gd("hungaria").get("items", []),
             lambda i: ("Hungária körút" + (" – SÚLYOS" if i["severity"] != "nem ismert" else ""), f"{i['title']} ({i['source']}; súlyosság a szöveg alapján: {i['severity']})"),
             lambda i: i["severity"] != "nem ismert")
-    news_of("danube", "danube_bp", gd("danube").get("budapest", []),
+    fresh = iso(NOW - timedelta(hours=48))                   # régi tétel PDF alapján történő átsorolása nem „új hirdetmény”
+    news_of("danube", "danube_bp", [n for n in gd("danube").get("budapest", []) if n["published"] >= fresh],
             lambda i: ("hajózás – Budapest", f"Új budapesti hajózási hirdetmény: {i['id']} – {i['title']}"), lambda i: True)
-    news_of("danube", "danube_paks", gd("danube").get("paks", []),
+    news_of("danube", "danube_paks", [n for n in gd("danube").get("paks", []) if n["published"] >= fresh],
             lambda i: ("hajózás – Paks", f"Új paksi hajózási hirdetmény: {i['id']} – {i['title']}"), lambda i: False)
     news_of("flights", "flights60", [f for f in gd("flights").get("delayed", []) if f["delay_min"] >= 60],
             lambda f: ("légi késés ≥60 perc", f"{f['flight']} ({f['airline']}, {f['direction']}, {f['city']}): {f['delay_min']} perc {f['basis']} késés"),
