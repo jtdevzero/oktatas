@@ -1,6 +1,6 @@
 // Istenek Ostroma – ellenséges várúr: kész várral indul, gazdálkodik, hullámokban ostromol
 import { MW, UNITS, BLDS, AGES, PANTH, POWERS } from './data.js';
-import { addBld, addUnit, place, train, ageUp, afford, cmdMove, cmdAttack, cmdGather, castPower, nearestRes, nearestFree, entDist } from './sim.js';
+import { addBld, addUnit, place, train, ageUp, research, afford, cmdMove, cmdAttack, cmdGather, castPower, nearestRes, nearestFree, entDist } from './sim.js';
 
 const W = MW;
 
@@ -10,7 +10,7 @@ export function setupAI(g) {
   const R = (f, gg, w, h) => [bx - f - (w - 1), by + gg];
   const B = (type, f, gg) => { const d = BLDS[type]; const [x, y] = R(f, gg, d.w, d.h); return addBld(g, type, 1, x, y, true); };
   const keep = addBld(g, 'keep', 1, bx - 1, by - 1, true); p.keep = keep.id;
-  B('barracks', 3, -6); B('temple', -6, -6); B('house', -6, -1); B('house', -6, 5);
+  B('barracks', 3, -6); B('temple', -6, -6); B('smith', -6, 2); B('house', -6, -1); B('house', -6, 5);
   B('tower', 6, -2); B('tower', 6, 3); B('tower', -2, 6); B('tower', 3, 6);
   B('store', 10, 2); B('store', 2, 10);
   for (let k = -8; k <= 8; k++) for (const [f, gg] of [[8, k], [-8, k], [k, 8], [k, -8]]) {
@@ -25,6 +25,7 @@ export function setupAI(g) {
 }
 
 const isMil = u => u.type !== 'villager';
+const saving0 = (g, p, D) => !p.aging && p.age < 3 && g.time >= D.ageAt[p.age + 1];
 
 export function tickAI(g) {
   const p = g.players[1], A = g.ai, D = g.diff, keep = g.byId.get(p.keep);
@@ -49,6 +50,7 @@ export function tickAI(g) {
       place(g, 1, 'workshop', A.workshopAt[0], A.workshopAt[1], true);
     }
   }
+  if (!saving0(g, p, D) && (g.time | 0) % 20 === 0) { const k = ['atk', 'arm', 'wall'][A.wave % 3]; if (p.res.gold > 350 && p.res.food > 350 && p.res.stone > 250) research(g, 1, k); }
   // sereg
   const cap = Math.min(p.cap - vil.length, Math.round((7 + A.wave * 4 + p.age * 5) * D.army));
   const armyPop = army.reduce((s, u) => s + UNITS[u.type].pop, 0);

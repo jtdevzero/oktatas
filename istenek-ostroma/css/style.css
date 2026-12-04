@@ -26,6 +26,8 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 @keyframes pop { from { opacity: 0; transform: translateY(-8px); } }
 #paused { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); font-size: 54px; letter-spacing: .3em; color: #f0c63c; text-shadow: 0 3px 12px #000; pointer-events: none; }
 
+#banner { position: absolute; top: 30%; left: 0; right: 0; text-align: center; font-size: clamp(40px, 11vw, 96px); font-variant: small-caps; letter-spacing: .08em; color: #ffe08a; text-shadow: 0 0 30px #f0c63c, 0 4px 0 #5e4a1f, 0 8px 24px #000; pointer-events: none !important; animation: banner 3.6s ease-out both; }
+@keyframes banner { 0% { opacity: 0; transform: scale(.6); } 12% { opacity: 1; transform: scale(1.08); } 20% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(1.05) translateY(-20px); } }
 #bottom { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; gap: 8px; padding: 8px; pointer-events: none; }
 #panel { flex: 1; min-height: 132px; max-width: 980px; display: flex; gap: 10px; padding: 10px; background: linear-gradient(#2a2118f5, #1c160ff5); border: 2px solid #8a6a2f; border-radius: 8px; pointer-events: auto; }
 .info { width: 240px; flex: none; }
@@ -125,4 +127,6 @@ html, body { overscroll-behavior: none; }
   body.touch .btn { min-height: 40px; } .grid { grid-template-columns: repeat(6, 1fr); gap: 4px; } .btn b { font-size: 12px; } .btn span { font-size: 11px; }
   .tk { min-height: 36px; } #toasts { bottom: calc(100% - 52vh); }
 }
+.grid > * { min-width: 0; }
+@media (max-width: 900px) { .btn b { white-space: normal; line-height: 1.1; } }
 .tb.off { opacity: .45; text-decoration: line-through; }

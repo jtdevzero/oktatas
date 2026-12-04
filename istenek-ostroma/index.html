@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Istenek Ostroma</title>
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -15,6 +15,7 @@
   <div id="top"></div>
   <div id="toasts"></div>
   <div id="paused" hidden>SZÜNET</div>
+  <div id="banner" hidden></div>
   <div id="bottom">
     <div id="panel"></div>
     <div id="side">
@@ -64,6 +65,7 @@
       <li>A falat <b>húzással</b> rakod. Hagyj rajta <b>kaput</b>, különben a sajátjaid sem jutnak ki.</li>
       <li>Az íjászok és tornyok <b>a fal fölött is átlőnek</b> – állítsd őket a fal mögé.</li>
       <li>A <b>faltörő kost</b> a nyilak alig sebzik: közelharcossal állítsd meg.</li>
+      <li>A <b>kovácsműhelyben</b> fegyvert, páncélt és falat fejleszthetsz; minden korszak új szintet nyit.</li>
       <li>A <b>szentély</b> kegyet termel: ebből lesznek a mitikus lények és az isteni erők.</li>
       <li>Minden korszaklépés új egységeket ad, és erősebbé teszi a tornyaidat.</li>
     </ul>
@@ -79,6 +81,7 @@
   </div>
 </div>
 
-<script type="module" src="js/main.js?v=3"></script>
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js", "three/addons/": "./lib/addons/" } }</script>
+<script type="module" src="js/main.js?v=4"></script>
 </body>
 </html>

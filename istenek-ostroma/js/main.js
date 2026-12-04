@@ -1,7 +1,8 @@
 // Istenek Ostroma – kezelőfelület, bevitel, hang, fő ciklus
-import { TS, MW, MH, RES, RES_NAME, RES_TILE_NAME, AGES, PANTH, POWERS, UNITS, BLDS, BUILD_MENU, DIFF } from './data.js';
-import { newGame, step, cmdMove, cmdAttack, cmdGather, cmdFarm, cmdStop, canPlace, place, demolish, train, cancelTrain, trainList, ageUp, castPower, afford } from './sim.js';
+import { TS, MW, MH, RES, RES_NAME, RES_TILE_NAME, AGES, PANTH, POWERS, UNITS, BLDS, BUILD_MENU, DIFF, UPS } from './data.js';
+import { newGame, step, cmdMove, cmdAttack, cmdGather, cmdFarm, cmdStop, canPlace, place, demolish, train, cancelTrain, trainList, ageUp, castPower, afford, research } from './sim.js';
 import { init3d, render, buildTerrain, drawMinimap, buildMiniBase, setCam, groundAt, project, pickUnit, pickBld } from './render3d.js';
+import { loadModels } from './models.js';
 
 const $ = id => document.getElementById(id);
 const cv = $('cv'), mini = $('mini'), miniBase = document.createElement('canvas');
@@ -62,7 +63,9 @@ function buildStart() {
 }
 $('panths').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { prefs.pantheon = b.dataset.p; buildStart(); } });
 $('diffs').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { prefs.diff = b.dataset.d; buildStart(); } });
-$('go').addEventListener('click', () => { savePrefs(); startGame(); });
+let modelsP = null;
+function preload() { if (!modelsP) modelsP = loadModels(k => { $('go').textContent = k < 1 ? `Betöltés… ${Math.round(k * 100)}%` : 'Csata indítása'; }).catch(() => {}); return modelsP; }
+$('go').addEventListener('click', async () => { if ($('go').disabled) return; $('go').disabled = true; savePrefs(); await preload(); $('go').disabled = false; $('go').textContent = 'Csata indítása'; startGame(); });
 $('again').addEventListener('click', () => { $('end').hidden = true; $('hud').hidden = true; g = null; $('start').hidden = false; });
 document.querySelectorAll('[data-help]').forEach(b => b.addEventListener('click', () => { $('help').hidden = !$('help').hidden; }));
 
@@ -156,6 +159,7 @@ function doAct(act) {
   else if (a === 'train') { const b = selEnts().find(e => e.kind === 'b' && e.owner === 0); if (b) fail(train(g, b, arg)); }
   else if (a === 'cancel') { const b = selEnts().find(e => e.kind === 'b' && e.owner === 0); if (b) cancelTrain(g, b, +arg); }
   else if (a === 'age') fail(ageUp(g, 0));
+  else if (a === 'research') fail(research(g, 0, arg));
   else if (a === 'stop') cmdStop(g, ownUnits().map(u => u.id));
   else if (a === 'amove') setMode({ t: 'amove' });
   else if (a === 'demolish') { for (const e of selEnts()) if (e.owner === 0 && e.kind === 'b') demolish(g, e.id); ui.sel.clear(); }
@@ -318,6 +322,7 @@ function panelHTML() {
     if (e.queue.length) h += `<div class="queue">${e.queue.map((q, i) => `<button class="q" data-act="cancel:${i}" data-tip="Kattints a visszavonáshoz (az ár visszajár).">${UNITS[q].name}${i === 0 ? ` ${Math.round(e.qt / UNITS[q].time * 100)}%` : ''}</button>`).join('')}</div>`;
     h += '</div><div class="grid">'; let key = 1;
     if (e.built) for (const t of trainList(g, e)) { const u = UNITS[t], locked = p.age < u.age; h += btn('train:' + t, u.name, locked ? AGES[u.age].name : costHTML(u.cost), `${u.name} – ${u.desc} Életerő ${u.hp}, sebzés ${u.atk}${u.rng ? ', lőtáv ' + u.rng : ''}. Ár: ${costTip(u.cost)}.`, locked || !afford(p, u.cost), key++); }
+    if (e.built && e.type === 'smith') for (const k of Object.keys(UPS)) { const u = UPS[k], l = p.up[k] + 1, mx = l > 3, lock = l > p.age + 1; h += btn('research:' + k, `${u.name} ${'I'.repeat(Math.min(3, l))}`, mx ? 'kész' : lock ? AGES[Math.min(3, l - 1)].name : costHTML(u.cost(l)), `${u.name} – ${u.desc}${mx ? '' : ' Ár: ' + costTip(u.cost(l)) + '.'}`, mx || lock || !afford(p, u.cost(l)), key++); }
     if (e.type === 'keep') {
       if (p.aging) h += btn('none', 'Korszaklépés…', `${Math.round(p.aging.t / p.aging.time * 100)}%`, 'Folyamatban.', true, null);
       else if (p.age < 3) { const a = AGES[p.age + 1]; h += btn('age', '→ ' + a.name, costHTML(a.cost), `Lépj a következő korba: új egységek, épületek, erősebb tornyok. Ár: ${costTip(a.cost)}.`, !afford(p, a.cost), key++, 'gold'); }
@@ -369,7 +374,7 @@ $('hud').addEventListener('pointerdown', e => {
   const b = e.target.closest('[data-act]'); if (!b || !g) return; e.preventDefault(); e.stopPropagation();
   if (b.dataset.act === 'helpx') { $('help').hidden = false; return; }
   if (b.id === 'tbX' && b.classList.contains('dis')) return;
-  if (b.classList.contains('dis') && !b.dataset.act.startsWith('power') && !b.dataset.act.startsWith('build')) { sfx('err'); const m = b.dataset.act.startsWith('train') ? 'Nincs elég nyersanyag, vagy korszakot kell lépned.' : null; if (m) toast(m); return; }
+  if (b.classList.contains('dis') && !b.dataset.act.startsWith('power') && !b.dataset.act.startsWith('build')) { sfx('err'); const m = b.dataset.act.startsWith('train') || b.dataset.act.startsWith('research') ? 'Nincs elég nyersanyag, vagy korszakot kell lépned.' : null; if (m) toast(m); return; }
   doAct(b.dataset.act);
 });
 $('hud').addEventListener('pointerup', e => { if (e.pointerType === 'touch') { clearTimeout(ui && ui.tipT); if (ui) ui.tipT = setTimeout(() => { $('tip').hidden = true; }, 2200); } });
@@ -400,13 +405,14 @@ function frame(now) {
   for (const ev of g.events) {
     const vis = ev.big || ev.x == null || onScreen(ev.x, ev.y);
     if (ev.msg) toast(ev.msg, ev.big ? 5000 : 3500);
+    if (ev.s === 'age' && ev.msg && ev.msg.startsWith('Új')) { const bn = $('banner'); bn.textContent = AGES[g.players[0].age].name; bn.hidden = false; bn.style.animation = 'none'; void bn.offsetWidth; bn.style.animation = ''; clearTimeout(ui.bnT); ui.bnT = setTimeout(() => { bn.hidden = true; }, 3600); }
     if (ev.alert) { ui.pings.push({ x: ev.alert[0], y: ev.alert[1], t: g.time }); sfx('horn'); }
     if (ev.s && vis) { sfx(ev.s); if (ev.s === 'lightning' || ev.s === 'quake') ui.shake = 0.6; else if (ev.s === 'crash' || ev.s === 'ball') ui.shake = Math.max(ui.shake, 0.2); }
   }
   g.events.length = 0;
   if (ui.shake > 0) ui.shake -= el;
   for (const id of [...ui.sel]) if (!g.byId.has(id)) { ui.sel.delete(id); ui.lastPanel = ''; }
-  const v = { cam: c, hudA: ui.hudA, hudB: ui.hudB, sel: ui.sel, alpha: ui.paused ? 1 : acc / DT, time: now / 1000, shake: ui.shake, place: null, power: null, box: null };
+  const v = { cam: c, hudA: ui.hudA, hudB: ui.hudB, dt: ui.paused || g.over || !$('help').hidden ? 0 : el * ui.speed, sel: ui.sel, alpha: ui.paused ? 1 : acc / DT, time: now / 1000, shake: ui.shake, place: null, power: null, box: null };
   if (ui.mode && ui.mode.t === 'place' && ui.inside) v.place = { type: ui.mode.type, tiles: ghostTiles() };
   if (ui.mode && ui.mode.t === 'power' && ui.inside) { const [wx, wy] = toW(ui.mx, ui.my); v.power = { key: ui.mode.key, x: wx, y: wy }; }
   if (ui.drag && ui.drag.t === 'box') v.box = { x0: ui.drag.x0, y0: ui.drag.y0, x1: ui.mx, y1: ui.my };
@@ -420,5 +426,5 @@ function frame(now) {
     if (win) sfx('age'); else sfx('quake');
   }
 }
-buildStart();
+buildStart(); preload();
 requestAnimationFrame(frame);
