@@ -1,5 +1,5 @@
 // Istenek Ostroma – szimuláció: pálya, útkeresés, egységek, harc, építés
-import { MW, MH, UNITS, BLDS, AGES, PANTH, POWERS, RES_OF, DIFF } from './data.js';
+import { MW, MH, UNITS, BLDS, AGES, PANTH, POWERS, RES_OF, DIFF, UPS } from './data.js';
 import { setupAI, tickAI } from './ai.js';
 
 const W = MW, H = MH, N = W * H;
@@ -40,7 +40,7 @@ export function newGame(opts) {
 function mkPlayer(id, pantheon, ai) {
   return {
     id, pantheon, ai, age: 0, aging: null, pop: 0, cap: 10, keep: 0, heroT: 0, hero: 0,
-    res: { food: 300, wood: 300, stone: 150, gold: 100, favor: 0 }, pcd: {},
+    res: { food: 300, wood: 300, stone: 150, gold: 100, favor: 0 }, pcd: {}, up: { atk: 0, arm: 0, wall: 0 },
   };
 }
 
@@ -308,6 +308,14 @@ export function trainList(g, b) {
   const d = BLDS[b.type]; if (!d.train) return [];
   return b.type === 'temple' ? PANTH[g.players[b.owner].pantheon].myth : d.train;
 }
+export function research(g, owner, key) {
+  const p = g.players[owner], d = UPS[key], l = p.up[key] + 1;
+  if (!g.blds.some(b => b.owner === owner && b.type === 'smith' && b.built)) return 'Ehhez kész kovácsműhely kell.';
+  if (l > 3) return 'Ez a fejlesztés már a legmagasabb szinten van.';
+  if (l > p.age + 1) return 'A következő szinthez előbb korszakot kell lépned.';
+  if (!afford(p, d.cost(l))) return 'Nincs elég nyersanyag a fejlesztéshez.';
+  pay(p, d.cost(l)); p.up[key] = l; if (!p.ai) g.events.push({ s: 'done', big: true, msg: `Kész: ${d.name} ${l}. szint` }); return null;
+}
 export function ageUp(g, owner) {
   const p = g.players[owner]; if (p.aging || p.age >= 3) return 'Most nem lehet korszakot lépni.';
   const a = AGES[p.age + 1]; if (!afford(p, a.cost)) return 'Nincs elég nyersanyag a korszaklépéshez.';
@@ -348,6 +356,8 @@ function mult(ad, t) {
 }
 export function hurt(g, t, amt, src) {
   if (t.dead || amt <= 0) return;
+  if (src && src.kind === 'u') amt *= 1 + 0.12 * g.players[src.owner].up.atk;
+  amt *= 1 - (t.kind === 'u' ? 0.10 * g.players[t.owner].up.arm : 0.12 * g.players[t.owner].up.wall);
   t.hp -= amt; t.hitT = 0.15;
   if (src) {
     if (t.owner === 0 && g.time - g.alertT > 12 && !(t.kind === 'b' && BLDS[t.type].trap)) { g.alertT = g.time; g.lastAlert = [t.x, t.y]; g.events.push({ alert: [t.x, t.y], msg: 'Megtámadtak!' }); }

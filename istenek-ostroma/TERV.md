@@ -28,12 +28,18 @@ A Lőpor korában mindenki megkapja a Földrengést, ami falat és épületet d�
 - Fal: a Paliszád vagy Kőfal gomb után húzással. **Mégse**: kilép az építésből, törli a kijelölést.
 - Álló és fekvő telefonra külön elrendezés van; a kamera a felső és alsó sáv közti látható részre igazít.
 
-## Képi irány: valódi 3D
+## Képi irány: valódi 3D, kész modellekkel
 
-- three.js (r170, a `lib/` mappában, MIT), döntött perspektivikus kamera, napfény vetett árnyékkal, köd a távolban.
-- Minden modell kódból, alapformákból épül (`js/render3d.js`): épületenként és egységtípusonként egy összevont háló, csúcsszínekkel.
-- A pantheon palettája adja az épületek kő- és tetőszínét, a csapatszín a zászlón, pajzson, talpkorongon látszik.
-- Következő lépés a kinézetben: kész, animált 3D modellek (glTF) a kódból rakott figurák helyére, korszakonként változó épületek.
+- three.js (r170, a `lib/` mappában), döntött perspektivikus kamera, napfény vetett árnyékkal.
+- Animált karakterek és csapatszínes épületek a KayKit szabad (CC0) készleteiből (`assets/`, részletek: `assets/FORRASOK.md`); betöltő: `js/models.js`.
+- Az egységek futnak, támadnak, dolgoznak és elesnek; az épület állványzattal épül, lerombolva rom marad utána.
+- A ház és az őrtorony a Lovagkortól nagyobb modellre vált, a citadella koronként nő.
+- Kódból készül: fal, kapu, paliszád, ostromgépek, szfinx, ló, terep, effektek (`js/render3d.js`).
+- Ha a készülék lassú, a játék magától visszavesz a felbontásból és az árnyékokból.
+
+## Fejlesztések
+
+- **Kovácsműhely**: élesebb fegyverek (+12% sebzés), erősebb páncél (−10% kapott sebzés), kőművesség (épületek −12% kapott sebzés). Mindhárom három szintű, koronként nyílik a következő; az ellenfél is használja.
 
 ## Technika
 
@@ -50,6 +56,8 @@ A Lőpor korában mindenki megkapja a Földrengést, ami falat és épületet d�
 - `js/sim.js` – pálya, útkeresés, harc, gyűjtés, építés
 - `js/ai.js` – az ellenséges várúr
 - `js/render3d.js` – 3D megjelenítés, kijelölés vetítése, minimap
+- `js/models.js` – kész modellek betöltése, animáció
+- `assets/` – modellek
 - `lib/` – three.js
 - `js/main.js` – bevitel, HUD, hang, fő ciklus
 

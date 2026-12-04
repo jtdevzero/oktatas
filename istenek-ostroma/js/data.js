@@ -75,10 +75,16 @@ export const BLDS = {
   pal: { name: 'Paliszád', w: 1, h: 1, hp: 220, cost: { wood: 6 }, time: 2, age: 0, wall: true, desc: 'Olcsó fafal. Húzd az egeret a vonalhoz.' },
   swall: { name: 'Kőfal', w: 1, h: 1, hp: 680, cost: { stone: 10 }, time: 3, age: 1, wall: true, desc: 'Erős kőfal. (Vaskor)' },
   gate: { name: 'Kapu', w: 1, h: 1, hp: 520, cost: { wood: 30, stone: 20 }, time: 4, age: 0, wall: true, gate: true, desc: 'A sajátjaid átjárnak rajta, az ellenség nem.' },
+  smith: { name: 'Kovácsműhely', w: 2, h: 2, hp: 600, cost: { wood: 120, stone: 40 }, time: 16, age: 0, research: true, max: 1, desc: 'Fejlesztések: élesebb fegyver, erősebb páncél, kőművesség. Koronként egy-egy újabb szint.' },
   trap: { name: 'Karócsapda', w: 1, h: 1, hp: 1, cost: { wood: 25 }, time: 0.1, age: 0, trap: true, dmg: 70, desc: 'Rejtett csapda: 70 sebzés az első ellenségnek, aki rálép.' },
 };
 
-export const BUILD_MENU = ['house', 'farm', 'store', 'barracks', 'temple', 'workshop', 'tower', 'pal', 'swall', 'gate', 'trap'];
+export const UPS = {
+  atk: { name: 'Élesebb fegyverek', desc: 'Minden egységed 12%-kal többet sebez szintenként.', cost: l => ({ food: 80 * l, gold: 60 * l }) },
+  arm: { name: 'Erősebb páncél', desc: 'Egységeid 10%-kal kevesebb sebzést kapnak szintenként.', cost: l => ({ food: 60 * l, gold: 80 * l }) },
+  wall: { name: 'Kőművesség', desc: 'Épületeid és falaid 12%-kal kevesebb sebzést kapnak szintenként.', cost: l => ({ wood: 80 * l, stone: 80 * l }) },
+};
+export const BUILD_MENU = ['house', 'farm', 'store', 'barracks', 'smith', 'temple', 'workshop', 'tower', 'pal', 'swall', 'gate', 'trap'];
 
 export const DIFF = {
   easy: { name: 'Könnyű', trickle: 0.6, army: 0.6, first: 420, every: 180, ageAt: [0, 320, 640, 1000] },

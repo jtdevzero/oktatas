@@ -1,10 +1,11 @@
 // Istenek Ostroma – 3D megjelenítés (three.js). Minden modell kódból, alapformákból épül.
-import * as THREE from '../lib/three.module.min.js';
+import * as THREE from 'three';
+import { M, makeChar, play, attach, stMesh, stHeight } from './models.js';
 import { TS, MW, MH, UNITS, BLDS, PANTH, POWERS } from './data.js';
 
 export const TEAM = ['#3f83f0', '#e0453a'];
 const TEAM_D = ['#2a5cb0', '#a52d25'];
-const FOV = 34, PITCH = 52 * Math.PI / 180;
+const FOV = 34, PITCH = 43 * Math.PI / 180;
 const COARSE = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 
 let R = null; // { renderer, scene, camera, ... }
@@ -165,11 +166,19 @@ function man(G, o) {
   return G;
 }
 // visszaad: { body, arm, armAt:[x,y,z], h } – az arm a váll körül leng
-function unitGeo(type, tc, td) {
+function unitGeo(type, tc, td, bare) {
   const d = UNITS[type], B = new Geo(), A = new Geo(), r = d.r || 0.28;
   let at = [0.04, 0.55, 0.21], h = 0.95, hasArm = true;
   B.cyl(d.cls === 'hero' ? '#f0c63c' : td, 0, 0.005, 0, r * 1.02, r * 1.02, 0.02, 14).cyl(tc, 0, 0.015, 0, r * 0.85, r * 0.85, 0.02, 14);
   const metal = '#d5d9dd', wood = '#5a4126';
+  if (bare) {
+    if (type === 'knight') {
+      B.box('#6b4a2e', 0, 0.34, 0, 0.74, 0.3, 0.28).box('#7a5636', 0.02, 0.6, 0, 0.5, 0.06, 0.3);
+      for (const [x, z] of [[-0.26, -0.1], [-0.26, 0.1], [0.26, -0.1], [0.26, 0.1]]) B.box('#5a3c24', x, 0, z, 0.08, 0.36, 0.08);
+      B.box('#6b4a2e', 0.4, 0.5, 0, 0.14, 0.36, 0.16).box('#5a3c24', 0.52, 0.76, 0, 0.26, 0.14, 0.14).box('#2a2018', 0.42, 0.86, 0, 0.1, 0.1, 0.03).box('#2a2018', -0.4, 0.28, 0, 0.05, 0.32, 0.06).box(tc, 0, 0.4, 0, 0.44, 0.26, 0.31);
+    }
+    return { body: B.build(), arm: null, at, h: type === 'knight' ? 1.5 : 1.0 };
+  }
   switch (type) {
     case 'villager': man(B, { tunic: '#b89263', belt: tc, helm: '#d9c27a' }); B.cyl('#d9c27a', 0, 0.8, 0, 0.2, 0.2, 0.02, 10);
       A.cyl(wood, 0.18, -0.02, 0, 0.018, 0.018, 0.42, 5, 0, -1.1).box('#9aa0a6', 0.36, 0.06, 0, 0.05, 0.14, 0.03); break;
@@ -235,6 +244,45 @@ function unitGeo(type, tc, td) {
   return { body: B.build(), arm: hasArm ? A.build() : null, at, h };
 }
 
+// ---------- kész modellek hozzárendelése ----------
+const BLUE = t => (t ? 'red' : 'blue');
+function bldModel(b, age) {
+  switch (b.type) {
+    case 'keep': return ['castle', 3.0 + age * 0.12];
+    case 'house': return [age >= 2 ? 'home_B' : 'home_A', age >= 2 ? 1.75 : 1.6];
+    case 'store': return ['market', 1.95];
+    case 'barracks': return ['barracks', 2.7];
+    case 'workshop': return ['lumbermill', 2.5];
+    case 'smith': return ['blacksmith', 1.9];
+    case 'temple': return ['church', 2.3];
+    case 'tower': return [age >= 2 ? 'tower_B' : 'tower_A', age >= 2 ? 1.7 : 1.45];
+  }
+  return null;
+}
+const UDEF = {
+  villager: { m: 'rogue', s: 0.37, atk: 'Interact' },
+  spear: { m: 'knight', s: 0.39, show: ['Knight_Helmet', 'Round_Shield'], team: ['Round_Shield'], atk: '1H_Melee_Attack_Stab', spear: 1 },
+  archer: { m: 'rogue_hooded', s: 0.38, show: ['2H_Crossbow', 'Rogue_Cape'], team: ['Rogue_Cape'], atk: '2H_Ranged_Shoot' },
+  sword: { m: 'knight', s: 0.41, show: ['Knight_Helmet', '1H_Sword', 'Rectangle_Shield', 'Knight_Cape'], team: ['Knight_Cape', 'Rectangle_Shield'], atk: '1H_Melee_Attack_Chop' },
+  musket: { m: 'rogue', s: 0.4, show: ['2H_Crossbow', 'Rogue_Cape'], team: ['Rogue_Cape'], tint: '#8f8f9c', atk: '2H_Ranged_Shoot' },
+  knight: { m: 'knight', s: 0.37, show: ['Knight_Helmet', '2H_Sword', 'Knight_Cape'], team: ['Knight_Cape'], atk: '2H_Melee_Attack_Chop', y: 0.42, ride: 1 },
+  herakles: { m: 'barbarian', s: 0.56, show: ['2H_Axe', 'Barbarian_Cape'], team: ['Barbarian_Cape'], atk: '2H_Melee_Attack_Chop' },
+  sigurd: { m: 'knight', s: 0.56, show: ['Knight_Helmet', '2H_Sword', 'Knight_Cape'], team: ['Knight_Cape'], tint: '#fff2c4', atk: '2H_Melee_Attack_Chop' },
+  pharaoh: { m: 'mage', s: 0.55, show: ['2H_Staff', 'Mage_Hat', 'Mage_Cape'], team: ['Mage_Cape'], tint: '#ffe9a8', atk: 'Spellcast_Shoot' },
+  minotaur: { m: 'barbarian', s: 0.64, show: ['1H_Axe', 'Barbarian_Hat'], tint: '#b0764a', atk: '1H_Melee_Attack_Chop' },
+  cyclops: { m: 'barbarian', s: 0.88, show: ['2H_Axe'], tint: '#e8c79a', atk: '2H_Melee_Attack_Chop' },
+  troll: { m: 'barbarian', s: 0.64, show: [], tint: '#7fbf5a', atk: 'Throw' },
+  jotun: { m: 'barbarian', s: 0.88, show: ['2H_Axe', 'Barbarian_Hat'], tint: '#9fd4ff', atk: '2H_Melee_Attack_Chop' },
+  anubite: { m: 'skeleton', s: 0.56, show: ['Skeleton_Warrior_Helmet', 'Skeleton_Warrior_Cloak'], team: ['Skeleton_Warrior_Cloak'], tint: '#d9b860', atk: '1H_Melee_Attack_Stab', spear: 1 },
+};
+function spearMesh(ch) {
+  const h = new THREE.Group(), g = new Geo().cyl('#5a4126', 0, -0.5, 0, 0.035, 0.035, 2.7, 5).cyl('#d5d9dd', 0, 2.2, 0, 0, 0.09, 0.36, 5).build();
+  const m = new THREE.Mesh(g, R.mat); m.castShadow = true;
+  if (ch.sword) { ch.sword.geometry.computeBoundingBox(); const b = ch.sword.geometry.boundingBox, sz = [b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z], i = sz.indexOf(Math.max(...sz)), k = 'xyz'[i], sg = Math.abs(b.max[k]) >= Math.abs(b.min[k]) ? 1 : -1;
+    if (i === 0) m.rotation.z = -Math.PI / 2 * sg; else if (i === 2) m.rotation.x = Math.PI / 2 * sg; else if (sg < 0) m.rotation.x = Math.PI; }
+  h.add(m); return h;
+}
+
 // ---------- terep ----------
 function terrainTexture(g) {
   const P = 16, cv = document.createElement('canvas'); cv.width = MW * P; cv.height = MH * P;
@@ -243,7 +291,7 @@ function terrainTexture(g) {
   // kis felbontásban festve, simítva felnagyítva: nincs sakktábla
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const i = y * MW + x, t = g.tvar[i], n = Math.sin(x * 0.31) * Math.cos(y * 0.27) + Math.sin((x + y) * 0.13);
-    sc.fillStyle = g.water[i] ? `hsl(${199 + t % 6},58%,${41 + t % 4}%)` : `hsl(${86 + n * 7 + t % 5},${42 + t % 6}%,${36 + n * 2.5 + t % 3}%)`; sc.fillRect(x * 2, y * 2, 2, 2);
+    sc.fillStyle = g.water[i] ? `hsl(${199 + t % 6},58%,${41 + t % 4}%)` : `hsl(${80 + n * 6 + t % 5},${46 + t % 6}%,${41 + n * 2.5 + t % 3}%)`; sc.fillRect(x * 2, y * 2, 2, 2);
   }
   c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(sm, 0, 0, cv.width, cv.height);
   // foltok, hogy ne látsszon a rács
@@ -274,15 +322,15 @@ function resGeos() {
 // ---------- indulás ----------
 export function init3d(canvas, overlay) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !COARSE, powerPreference: 'high-performance' });
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#a9c4cf'); scene.fog = new THREE.Fog('#a9c4cf', 60, 140);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 400);
-  const hemi = new THREE.HemisphereLight('#fff6e0', '#55683f', 1.25), sun = new THREE.DirectionalLight('#fff0d2', 2.3);
+  const hemi = new THREE.HemisphereLight('#fffaf0', '#8a9a70', 1.9), sun = new THREE.DirectionalLight('#fff2d8', 2.1);
   sun.castShadow = true; sun.shadow.mapSize.set(COARSE ? 1024 : 2048, COARSE ? 1024 : 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
   scene.add(hemi, sun, sun.target);
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), froz = new THREE.MeshLambertMaterial({ color: '#bfe6ff' }), ghostM = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.55 });
   R = { renderer, scene, camera, hemi, sun, mat, froz, ghostM, canvas, ov: overlay, octx: overlay.getContext('2d'), w: 1, h: 1, dpr: 1, dist: 30,
-    ents: new Map(), geo: {}, ugeo: {}, rings: [], ringN: 0, fx: new Map(), proj: new Map(), ghosts: [], ray: new THREE.Raycaster(), world: new THREE.Group(), resGeo: resGeos(), resMesh: [], resCopy: null, frame: 0, hudA: 0, hudB: 0 };
+    ents: new Map(), geo: {}, ugeo: {}, rings: [], ringN: 0, fx: new Map(), proj: new Map(), ghosts: [], ray: new THREE.Raycaster(), world: new THREE.Group(), resGeo: resGeos(), resMesh: [], resCopy: null, frame: 0, hudA: 0, hudB: 0, gone: [], rubble: [], decor: null, unitShadows: true, maxDpr: 2, ft: 16, ftN: 0, q: 0, last: 0 };
   scene.add(R.world);
   R.ringG = new THREE.RingGeometry(0.86, 1, 28).rotateX(-Math.PI / 2); R.sqG = new THREE.RingGeometry(0.66, 0.7071, 4, 1, Math.PI / 4).rotateX(-Math.PI / 2); R.discG = new THREE.CircleGeometry(1, 36).rotateX(-Math.PI / 2);
   R.flagG = new THREE.PlaneGeometry(0.5, 0.3).translate(0.25, 0, 0);
@@ -291,7 +339,7 @@ export function init3d(canvas, overlay) {
   return R;
 }
 export function resize3d() {
-  const w = R.canvas.clientWidth, h = R.canvas.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = R.canvas.clientWidth, h = R.canvas.clientHeight, dpr = Math.min(R.maxDpr, window.devicePixelRatio || 1);
   if (w === R.w && h === R.h && dpr === R.dpr) return;
   R.w = w; R.h = h; R.dpr = dpr; R.renderer.setPixelRatio(dpr); R.renderer.setSize(w, h, false);
   R.ov.width = w * dpr; R.ov.height = h * dpr;
@@ -302,8 +350,19 @@ export function buildTerrain(g) {
   if (R.ground) { R.scene.remove(R.ground, R.rim); R.ground.material.map.dispose(); R.ground.material.dispose(); }
   const gm = new THREE.Mesh(new THREE.PlaneGeometry(MW, MH).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: terrainTexture(g) }));
   gm.position.set(MW / 2, 0, MH / 2); gm.receiveShadow = true; R.ground = gm;
-  R.rim = new THREE.Mesh(new THREE.PlaneGeometry(MW * 6, MH * 6).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#4f7a3a' })); R.rim.position.set(MW / 2, -0.05, MH / 2);
+  R.rim = new THREE.Mesh(new THREE.PlaneGeometry(MW * 6, MH * 6).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#6f9a45' })); R.rim.position.set(MW / 2, -0.05, MH / 2);
   R.scene.add(gm, R.rim); R.resCopy = null;
+  for (const o of R.gone) R.world.remove(o.obj); R.gone.length = 0; for (const m of R.rubble) R.scene.remove(m); R.rubble.length = 0;
+  if (R.decor) R.scene.remove(R.decor); R.decor = new THREE.Group(); R.scene.add(R.decor);
+  if (M.ready) {
+    let s = 777; const rnd = () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+    const kinds = ['trees_A_medium', 'trees_B_medium', 'tree_single_A', 'tree_single_B', 'trees_A_medium', 'rock_single_B', 'rock_single_D'];
+    for (let k = 0; k < 260; k++) {
+      const side = k % 4, t = rnd() * (MW + 24) - 12, off = 1.2 + rnd() * rnd() * 16, n = kinds[(rnd() * kinds.length) | 0], m = stMesh(n, 0, false); if (!m) continue;
+      m.scale.setScalar(n.startsWith('rock') ? 3 + rnd() * 4 : n.startsWith('trees') ? 1.5 + rnd() * 0.8 : 1.3 + rnd() * 0.7); m.rotation.y = rnd() * 6.28;
+      m.position.set(side === 0 ? -off : side === 1 ? MW + off : t, 0, side === 2 ? -off : side === 3 ? MH + off : t); m.receiveShadow = false; R.decor.add(m);
+    }
+  }
 }
 function syncRes(g) {
   if (R.resCopy) { let same = true; const a = g.resT, b = R.resCopy; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) { same = false; break; } if (same) return; }
@@ -313,9 +372,10 @@ function syncRes(g) {
   const o = new THREE.Object3D();
   for (let t = 1; t <= 4; t++) {
     if (!cnt[t]) continue;
-    const im = new THREE.InstancedMesh(R.resGeo[t], R.mat, cnt[t]); let k = 0;
+    const tm = t === 1 && M.ready && M.st.tree_single_A ? M.st.tree_single_A : null;
+    const im = new THREE.InstancedMesh(tm ? tm.geo : R.resGeo[t], tm ? M.hexMat : R.mat, cnt[t]); let k = 0;
     for (let i = 0; i < g.resT.length; i++) if (g.resT[i] === t) {
-      const v = g.tvar[i], x = i % MW, y = i / MW | 0, sc = t === 1 ? 0.95 + (v % 7) * 0.07 : 0.9 + (v % 5) * 0.06;
+      const v = g.tvar[i], x = i % MW, y = i / MW | 0, sc = (t === 1 ? 0.95 + (v % 7) * 0.07 : 0.9 + (v % 5) * 0.06) * (tm ? 1.35 : 1);
       o.position.set(x + 0.5 + ((v % 5) - 2) * 0.05, 0, y + 0.5 + ((v * 3 % 5) - 2) * 0.05); o.rotation.y = v * 1.7; o.scale.set(sc, sc * (t === 1 ? 0.9 + (v % 4) * 0.1 : 1), sc); o.updateMatrix(); im.setMatrixAt(k++, o.matrix);
     }
     im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; R.scene.add(im); R.resMesh.push(im);
@@ -348,25 +408,40 @@ function ring() {
   if (!m) { m = new THREE.Mesh(R.ringG, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false })); m.renderOrder = 2; R.scene.add(m); R.rings.push(m); }
   R.ringN++; m.visible = true; m.geometry = R.ringG; m.material.opacity = 1; m.rotation.y = 0; return m;
 }
+const bldKey = (g, b) => { const p = g.players[b.owner]; return `${b.type}|${b.owner}|${p.pantheon}|${b.built ? 1 : 0}|${b.type === 'keep' || b.type === 'house' || b.type === 'tower' ? p.age : 0}`; };
 function bldObj(g, b) {
-  const pn = g.players[b.owner].pantheon, key = `${b.type}|${b.owner}|${pn}|${b.built ? 1 : 0}`;
-  const geo = R.geo[key] || (R.geo[key] = bldGeo(b.type, b.w, b.h, PANTH[pn].pal, TEAM[b.owner], pn, b.built));
-  const obj = new THREE.Group(), mesh = new THREE.Mesh(geo, R.mat); mesh.castShadow = b.type !== 'farm' && b.type !== 'trap'; mesh.receiveShadow = true; obj.add(mesh);
-  let flag = null;
-  if (FLAG_AT[b.type]) {
-    const fy = FLAG_AT[b.type]; flag = new THREE.Mesh(R.flagG, new THREE.MeshLambertMaterial({ color: TEAM[b.owner], side: THREE.DoubleSide }));
-    const pole = new THREE.Mesh(cylG(0.025, 0.025, 6), new THREE.MeshLambertMaterial({ color: '#3a2c1c' })); pole.scale.y = 0.9; pole.position.set(b.type === 'temple' ? b.w / 2 - 0.3 : 0, fy - 0.3, b.type === 'temple' ? b.h / 2 - 0.3 : 0);
-    flag.position.set(pole.position.x, fy, pole.position.z); obj.add(pole, flag);
+  const p = g.players[b.owner], pn = p.pantheon, key = bldKey(g, b), obj = new THREE.Group();
+  let mesh = null, proc = false, top = 1.6, flag = null, scaf = null;
+  const bm = M.ready && bldModel(b, p.age);
+  if (bm) { const n = `building_${bm[0]}_${BLUE(b.owner)}`; mesh = stMesh(n, bm[1]); if (mesh) top = stHeight(n, bm[1]); }
+  if (!mesh && b.type === 'farm' && M.ready) { mesh = stMesh(b.built ? 'building_grain' : 'building_dirt', b.w * 0.98, false); top = 0.5; }
+  if (!mesh) {
+    const gk = `${b.type}|${b.owner}|${pn}|${b.built ? 1 : 0}`, geo = R.geo[gk] || (R.geo[gk] = bldGeo(b.type, b.w, b.h, PANTH[pn].pal, TEAM[b.owner], pn, b.built));
+    mesh = new THREE.Mesh(geo, R.mat); mesh.castShadow = b.type !== 'farm' && b.type !== 'trap'; mesh.receiveShadow = true; proc = true;
+    top = b.type === 'keep' ? 4.2 : b.type === 'tower' ? 2.7 : b.type === 'temple' ? 2.4 : 1.5;
+    if (FLAG_AT[b.type]) {
+      const fy = FLAG_AT[b.type]; flag = new THREE.Mesh(R.flagG, new THREE.MeshLambertMaterial({ color: TEAM[b.owner], side: THREE.DoubleSide }));
+      const pole = new THREE.Mesh(cylG(0.025, 0.025, 6), new THREE.MeshLambertMaterial({ color: '#3a2c1c' })); pole.scale.y = 0.9; pole.position.set(b.type === 'temple' ? b.w / 2 - 0.3 : 0, fy - 0.3, b.type === 'temple' ? b.h / 2 - 0.3 : 0);
+      flag.position.set(pole.position.x, fy, pole.position.z); obj.add(pole, flag);
+    }
   }
+  obj.add(mesh);
+  if (!b.built && b.w > 1 && b.type !== 'farm' && M.ready) { scaf = stMesh('building_scaffolding', b.w * 0.98, false); if (scaf) obj.add(scaf); }
   obj.position.set(b.x, 0, b.y); R.world.add(obj);
-  return { obj, mesh, flag, key, kind: 'b' };
+  return { obj, mesh, flag, key, kind: 'b', proc, top, sy: mesh.scale.y, w: b.w, x: b.x, y: b.y, rub: !!bm };
 }
 function unitObj(u) {
-  const key = `${u.type}|${u.owner}`, G = R.ugeo[key] || (R.ugeo[key] = unitGeo(u.type, TEAM[u.owner], TEAM_D[u.owner]));
-  const obj = new THREE.Group(), mesh = new THREE.Mesh(G.body, R.mat); mesh.castShadow = true; obj.add(mesh);
-  let arm = null; if (G.arm) { arm = new THREE.Mesh(G.arm, R.mat); arm.castShadow = true; arm.position.set(G.at[0], G.at[1], G.at[2]); obj.add(arm); }
+  const def = M.ready && UDEF[u.type] && M.chars[UDEF[u.type].m] ? UDEF[u.type] : null;
+  const key = `${u.type}|${u.owner}|${def ? 1 : 0}`, G = R.ugeo[key] || (R.ugeo[key] = unitGeo(u.type, TEAM[u.owner], TEAM_D[u.owner], !!def));
+  const obj = new THREE.Group(), mesh = new THREE.Mesh(G.body, R.mat); mesh.castShadow = !!(def && def.ride) || !def; obj.add(mesh);
+  let arm = null, ch = null;
+  if (def) {
+    ch = makeChar(def, TEAM[u.owner], R.unitShadows); ch.obj.rotation.y = Math.PI / 2; ch.obj.position.y = def.y || 0; obj.add(ch.obj);
+    if (def.spear) attach(ch, spearMesh(ch));
+    play(ch, 'Idle', { fade: 0 }); ch.mixer.update(Math.random());
+  } else if (G.arm) { arm = new THREE.Mesh(G.arm, R.mat); arm.castShadow = true; arm.position.set(G.at[0], G.at[1], G.at[2]); obj.add(arm); }
   R.world.add(obj);
-  return { obj, mesh, arm, G, kind: 'u', hd: u.owner ? Math.PI : 0, lx: u.x, ly: u.y };
+  return { obj, mesh, arm, ch, def, G, kind: 'u', hd: u.owner ? Math.PI : 0, lx: u.x, ly: u.y, atkT: 0, hgt: def ? 2.4 * def.s + (def.y || 0) : G.h };
 }
 const ARM = { spear: [0.1, -0.9], archer: [0, 0.25], sword: [0.5, -1.7], musket: [0, 0.12], knight: [0, -0.3], ram: [0, 0], catapult: [-0.5, 1.6], cannon: [0, 0], villager: [0.3, -1.3], pharaoh: [0, -0.25], troll: [0.4, -1.8], anubite: [0.15, -0.9] };
 
@@ -385,11 +460,11 @@ export function render(g, v) {
   // épületek
   for (const b of g.blds) {
     seen.add(b.id);
-    let o = R.ents.get(b.id); const pn = g.players[b.owner].pantheon, key = `${b.type}|${b.owner}|${pn}|${b.built ? 1 : 0}`;
+    let o = R.ents.get(b.id); const key = bldKey(g, b);
     if (o && o.key !== key) { R.world.remove(o.obj); o = null; }
     if (!o) { o = bldObj(g, b); R.ents.set(b.id, o); }
     o.obj.visible = !(b.type === 'trap' && b.owner !== 0);
-    o.mesh.scale.y = b.built ? 1 : 0.12 + 0.88 * b.prog; o.mesh.material = b.built ? R.mat : R.ghostM;
+    o.mesh.scale.y = o.sy * (b.built ? 1 : 0.12 + 0.88 * b.prog); if (o.proc) o.mesh.material = b.built ? R.mat : R.ghostM;
     if (o.flag) { o.flag.visible = b.built; o.flag.rotation.y = Math.sin(time * 3 + b.id) * 0.35 - 0.3; }
     if (v.sel.has(b.id)) { const m = ring(); m.geometry = R.sqG; m.material.color.set(b.owner === 0 ? '#7dff8a' : '#ff7d6e'); m.position.set(b.x, 0.04, b.y); m.scale.set(b.w + 0.25, 1, b.h + 0.25); }
   }
@@ -403,6 +478,26 @@ export function render(g, v) {
     let df = want - o.hd; while (df > Math.PI) df -= 6.2832; while (df < -Math.PI) df += 6.2832; o.hd += df * 0.25;
     o.lx = x; o.ly = y;
     const walking = mv > 0.004, bob = walking ? Math.abs(Math.sin(u.anim * 5)) * 0.05 : 0, sw = u.atkAnim > 0 ? u.atkAnim / 0.25 : 0;
+    if (o.ch) {
+      o.obj.position.set(x, 0, y); o.obj.rotation.y = -o.hd;
+      const vis = project(x, y, 0.5), on = vis[2] && vis[0] > -60 && vis[0] < R.w + 60 && vis[1] > -80 && vis[1] < R.h + 60, ch = o.ch;
+      if (u.atkAnim > 0.2 && o.atkT <= 0) { const a = play(ch, o.def.atk, { once: true, restart: true, fade: 0.08 }); if (a) { const dur = a.getClip().duration; a.timeScale = dur / 0.55; o.atkT = 0.55; } }
+      if (o.atkT > 0) o.atkT -= v.dt;
+      else if (u.froz > 0) { if (ch.cur) ch.cur.paused = true; }
+      else {
+        if (ch.cur) ch.cur.paused = false;
+        if (walking && !o.def.ride) play(ch, 'Running_A', { scale: 0.55 * d.spd / 2.3 + 0.35 });
+        else if ((u.order.t === 'gather' || u.order.t === 'farm' || u.order.t === 'build' || u.order.t === 'repair') && !walking && u.type === 'villager') play(ch, '1H_Melee_Attack_Chop', { scale: 1.1 });
+        else play(ch, 'Idle');
+      }
+      if (o.def.ride) o.mesh.position.y = walking ? Math.abs(Math.sin(u.anim * 5)) * 0.05 : 0, ch.obj.position.y = o.def.y + o.mesh.position.y;
+      if (on && v.dt > 0) ch.mixer.update(v.dt);
+      const r = d.r || 0.28;
+      if (v.sel.has(u.id)) { const q = ring(); q.material.color.set(u.owner === 0 ? '#7dff8a' : '#ff7d6e'); q.position.set(x, 0.05, y); q.scale.setScalar(r * 1.45); }
+      if (u.buff > 0) { const q = ring(); q.material.color.set('#ffdc5a'); q.material.opacity = 0.6 + 0.4 * Math.sin(time * 8); q.position.set(x, 0.06, y); q.scale.setScalar(r * 1.9); }
+      if (u.froz > 0) { const q = ring(); q.geometry = R.discG; q.material.color.set('#bfe6ff'); q.material.opacity = 0.55; q.position.set(x, 0.055, y); q.scale.setScalar(r * 1.6); }
+      continue;
+    }
     o.obj.position.set(x, bob, y); o.obj.rotation.y = -o.hd; o.mesh.rotation.x = walking && d.cls !== 'siege' ? Math.sin(u.anim * 5) * 0.07 : 0; o.mesh.rotation.z = sw > 0 && !d.rng && d.cls !== 'siege' ? -sw * 0.18 : 0;
     if (o.arm) {
       const A = ARM[u.type] || [0.4, -1.6]; let rz = A[0] + A[1] * sw, px = o.G.at[0];
@@ -415,7 +510,14 @@ export function render(g, v) {
     if (v.sel.has(u.id)) { const q = ring(); q.material.color.set(u.owner === 0 ? '#7dff8a' : '#ff7d6e'); q.position.set(x, 0.05, y); q.scale.setScalar(r * 1.45); }
     if (u.buff > 0) { const q = ring(); q.material.color.set('#ffdc5a'); q.material.opacity = 0.6 + 0.4 * Math.sin(time * 8); q.position.set(x, 0.06, y); q.scale.setScalar(r * 1.9); }
   }
-  for (const [id, o] of R.ents) if (!seen.has(id)) { R.world.remove(o.obj); if (o.flag) o.flag.material.dispose(); R.ents.delete(id); }
+  for (const [id, o] of R.ents) if (!seen.has(id)) {
+    R.ents.delete(id); if (o.flag) o.flag.material.dispose();
+    if (o.ch && R.gone.length < 40) { o.obj.remove(o.mesh); play(o.ch, 'Death_A', { once: true, restart: true, fade: 0.1 }); o.t = 0; R.gone.push(o); continue; }
+    R.world.remove(o.obj);
+    if (o.kind === 'b' && o.rub && M.ready) { const m = stMesh('building_destroyed', o.w * 0.9, false); if (m) { m.position.set(o.x, 0, o.y); m.userData.t = 0; R.scene.add(m); R.rubble.push(m); } }
+  }
+  for (let i = R.gone.length - 1; i >= 0; i--) { const o = R.gone[i]; o.t += v.dt; o.ch.mixer.update(v.dt); if (o.t > 2.6) o.obj.position.y = -(o.t - 2.6) * 0.3; if (o.t > 4.2) { R.world.remove(o.obj); R.gone.splice(i, 1); } }
+  for (let i = R.rubble.length - 1; i >= 0; i--) { const m = R.rubble[i]; m.userData.t += v.dt; if (m.userData.t > 25) m.position.y = -(m.userData.t - 25) * 0.15; if (m.userData.t > 32) { R.scene.remove(m); R.rubble.splice(i, 1); } }
   // lövedékek
   for (const p of g.proj) {
     let m = R.proj.get(p);
@@ -450,7 +552,7 @@ export function render(g, v) {
     else { U.a0.scale.setScalar(0.18 + k * 0.25); U.a0.position.y = 0.5 + k * 0.7; U.mm.opacity = 0.7 * (1 - k); }
   }
   for (const [f, m] of R.fx) if (!g.fx.includes(f)) { R.scene.remove(m); m.userData.mm.dispose(); if (m.userData.bm) m.userData.bm.dispose(); R.fx.delete(f); }
-  R.hemi.intensity = 1.25 + flash * 2.5;
+  R.hemi.intensity = 1.9 + flash * 2.5;
   // építési szellemkép, erő célzása
   let gi = 0; R.range.visible = false;
   if (v.place) {
@@ -466,6 +568,14 @@ export function render(g, v) {
   for (let i = R.ringN; i < R.rings.length; i++) R.rings[i].visible = false;
   R.renderer.render(R.scene, R.camera);
   overlay(g, v);
+  // ha lassú a készülék, lépcsőzetesen visszavesz a minőségből
+  const now = performance.now(); if (R.last) { R.ft += (Math.min(200, now - R.last) - R.ft) * 0.05; R.ftN++; } R.last = now;
+  if (R.ftN > 150 && R.ft > 42 && R.q < 3) {
+    R.q++; R.ftN = 0; R.ft = 16;
+    if (R.q === 1) R.maxDpr = 1.25;
+    else if (R.q === 2) { R.unitShadows = false; for (const o of R.ents.values()) if (o.ch) o.ch.obj.traverse(m => { if (m.isMesh) m.castShadow = false; }); }
+    else { R.maxDpr = 1; R.renderer.shadowMap.enabled = false; R.sun.castShadow = false; }
+  }
 }
 
 // ---------- 2D réteg: életerő, gyülekezőpont, kijelölő keret ----------
@@ -478,13 +588,13 @@ function overlay(g, v) {
   const tp = tilePx();
   for (const b of g.blds) {
     if ((b.hp >= b.maxHp && !v.sel.has(b.id)) || BLDS[b.type].trap) continue;
-    const [x, y, ok] = project(b.x, b.y, b.type === 'keep' ? 4.2 : b.type === 'tower' ? 2.7 : b.w > 1 ? 1.9 : 1.6); if (!ok || x < -50 || x > R.w + 50 || y < -20 || y > R.h + 20) continue;
+    const eo = R.ents.get(b.id), [x, y, ok] = project(b.x, b.y, (eo ? eo.top : 1.6) + 0.25); if (!ok || x < -50 || x > R.w + 50 || y < -20 || y > R.h + 20) continue;
     hpBar(c, x, y, Math.max(18, b.w * tp * 0.6), b.hp / b.maxHp, b.owner === 0);
   }
   for (const u of g.units) {
     if (u.hp >= u.maxHp && !v.sel.has(u.id)) continue;
     const o = R.ents.get(u.id); if (!o) continue;
-    const [x, y, ok] = project(o.lx, o.ly, o.G.h + 0.15); if (!ok || x < -30 || x > R.w + 30 || y < -20 || y > R.h + 20) continue;
+    const [x, y, ok] = project(o.lx, o.ly, o.hgt + 0.15); if (!ok || x < -30 || x > R.w + 30 || y < -20 || y > R.h + 20) continue;
     hpBar(c, x, y, Math.max(16, (UNITS[u.type].r || 0.28) * tp * 1.6), u.hp / u.maxHp, u.owner === 0);
   }
   for (const id of v.sel) {
@@ -499,7 +609,7 @@ function overlay(g, v) {
 // ---------- kijelölés segédek ----------
 export function pickUnit(g, sx, sy) {
   let best = null, bd = Math.max(20, tilePx() * 0.55);
-  for (const u of g.units) { const o = R.ents.get(u.id); if (!o) continue; const [x, y, ok] = project(o.lx, o.ly, o.G.h * 0.45); if (!ok) continue; const d = Math.hypot(x - sx, (y - sy) * 0.7); if (d < bd) { bd = d; best = u; } }
+  for (const u of g.units) { const o = R.ents.get(u.id); if (!o) continue; const [x, y, ok] = project(o.lx, o.ly, o.hgt * 0.45); if (!ok) continue; const d = Math.hypot(x - sx, (y - sy) * 0.7); if (d < bd) { bd = d; best = u; } }
   return best;
 }
 export function pickBld(g, sx, sy) {
