@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const Save = {
   data: null,
   defaults() {
-    return { v: SAVE_VERSION, unlocked: 0, run: null, best: {}, custom: [], times: {}, ach: {}, surv: [], ngp: null, settings: { keys: {}, vol: 0.6, mus: 0.5, sens: 1, map: true, gfx: 'high', shake: true, bigsub: false } };
+    return { v: SAVE_VERSION, unlocked: 0, run: null, best: {}, custom: [], times: {}, ach: {}, surv: [], ngp: null, settings: { keys: {}, vol: 0.6, mus: 0.5, sens: 1, map: true, gfx: 'high', shake: true, bigsub: false, auto: true } };
   },
   load() {
     let d = null;
@@ -672,6 +672,22 @@ function scanSeen() {
 }
 
 /* ---------- játékos ---------- */
+// érintőképernyős segítség: magától lő, ha ellenfél van a célkeresztben (kontrollerrel kikapcsol)
+function autoTarget() {
+  if (!IN.touch || IN.pad || Save.data.settings.auto === false) return false;
+  const p = G.p, w = WEAPONS[p.cur];
+  if (p.ammo < (w.ammo || 0)) return false;
+  const range = p.cur === 0 ? 1.6 : 14;
+  for (const e of G.L.enemies) {
+    if (e.state === 'dead' || e.hang > 0.5) continue;
+    const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
+    if (d > range) continue;
+    let da = Math.atan2(dy, dx) - p.a;
+    da = Math.atan2(Math.sin(da), Math.cos(da));
+    if (Math.abs(da) < Math.atan2(0.32, d) && los(p.x, p.y, e.x, e.y)) return true;
+  }
+  return false;
+}
 function updatePlayer(dt) {
   const p = G.p, K = IN.keys, sens = Save.data.settings.sens;
   let f = 0, s = 0;
@@ -707,7 +723,7 @@ function updatePlayer(dt) {
   if (p.pickT > 0) p.pickT -= dt;
   if (p.altCool > 0) p.altCool -= dt;
   if (p.grenT > 0) p.grenT -= dt;
-  if ((IN.mfire || IN.tfire || IN.padFire || held('fire') || K.KeyF) && p.cool <= 0) fire(false);
+  if ((IN.mfire || IN.tfire || IN.padFire || held('fire') || K.KeyF || autoTarget()) && p.cool <= 0) fire(false);
   if ((IN.malt || IN.talt || IN.padAlt || held('alt')) && p.cool <= 0 && G.state === 'play') fire(true);
 }
 function update(dt) {
@@ -1341,6 +1357,7 @@ function setupMenus() {
   $('set-map').addEventListener('change', e => { Save.data.settings.map = e.target.checked; Save.store(); });
   $('set-gfx').addEventListener('change', e => setGfx(e.target.value));
   $('set-mus').addEventListener('input', e => { Save.data.settings.mus = e.target.value / 100; SFX.setMusicVolume(Save.data.settings.mus); Save.store(); });
+  $('set-auto').addEventListener('change', e => { Save.data.settings.auto = e.target.checked; Save.store(); });
   $('set-shake').addEventListener('change', e => { Save.data.settings.shake = e.target.checked; Save.store(); });
   $('set-sub').addEventListener('change', e => { Save.data.settings.bigsub = e.target.checked; $('app').classList.toggle('bigsub', e.target.checked); Save.store(); });
 }
@@ -1376,6 +1393,7 @@ function pollPad(dt) {
   IN.padX = IN.padY = IN.padTurn = 0; IN.padFire = IN.padAlt = false;
   let gp = null;
   try { gp = navigator.getGamepads ? Array.from(navigator.getGamepads()).find(g => g && g.connected) : null; } catch (e) { gp = null; }
+  if (!!gp !== !!IN.pad) { IN.pad = !!gp; $('app').classList.toggle('padon', IN.pad); if (G.state === 'play') msg(gp ? 'Kontroller csatlakoztatva' : 'Kontroller leválasztva'); }
   if (!gp) return;
   const dz = v => Math.abs(v) < 0.18 ? 0 : v, b = i => !!(gp.buttons[i] && gp.buttons[i].pressed), hit = i => b(i) && !PAD.prev[i];
   if (G.state === 'play') {
@@ -1397,7 +1415,7 @@ function pollPad(dt) {
       if (list.length) list[(list.indexOf(document.activeElement) + dir + list.length) % list.length].focus();
     }
     if (hit(0) && document.activeElement && document.activeElement.tagName === 'BUTTON') { SFX.init(); document.activeElement.click(); }
-    else if (hit(9) && G.state === 'pause') resume();
+    else if ((hit(9) || hit(1)) && G.state === 'pause' && !$('s-pause').classList.contains('hidden')) resume();
   }
   for (let i = 0; i < gp.buttons.length; i++) PAD.prev[i] = b(i);
 }
@@ -1408,6 +1426,7 @@ function showSettings(over) {
   $('set-map').checked = !!s.map;
   $('set-mus').value = Math.round(s.mus * 100);
   $('set-shake').checked = !!s.shake;
+  $('set-auto').checked = s.auto !== false;
   $('set-sub').checked = !!s.bigsub;
   $('set-gfx').value = Render.quality;
   r.dataset.sure = ''; r.textContent = 'Mentés törlése';

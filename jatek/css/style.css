@@ -168,3 +168,6 @@ kbd { border: 1px solid #35e0ff88; border-radius: 3px; padding: 0 5px; margin: 0
 #cheat-in { font: inherit; font-size: 22px; letter-spacing: 4px; text-align: center; text-transform: uppercase; width: min(80vw, 320px); padding: 10px 12px; margin: 6px 0; color: #ffe27a; background: rgba(0, 0, 0, .55); border: 2px solid #6a7a90; border-radius: 6px; outline: none; }
 #cheat-in:focus { border-color: #ffe27a; }
 #cheat-out { min-height: 1.4em; color: #ffe27a; }
+
+/* csatlakoztatott kontroller mellett nem kellenek az érintőgombok */
+.padon #touch { display: none; }
