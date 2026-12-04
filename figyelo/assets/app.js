@@ -29,10 +29,10 @@ function meta(g, extra = '') {
   if (!g) return '';
   const src = (g.sources || []).map(([n, u]) => link(u, n)).join(', ');
   return `<span>Forrás: ${src}</span><span>Adat időpontja: ${esc(dt(g.data_time))}</span><span>Utolsó sikeres ellenőrzés: ${g.last_success ? `${esc(dt(g.last_success))} (${ago(g.last_success)})` : 'még nem volt'}</span>${extra}` +
-    (g.status === 'error' ? `<div class="note warn" role="status">A legutóbbi ellenőrzés (${esc(dt(g.last_attempt))}) sikertelen volt: ${esc(g.error)}. ${g.data != null ? 'Alább a legutóbbi megbízható adat látható.' : ''} Ez nem jelenti, hogy nincs esemény.</div>` : '');
+    (g.status === 'error' ? `<div class="note warn" role="status">A legutóbbi ellenőrzés (${esc(dt(g.last_attempt))}) sikertelen volt: ${esc(g.error)}. ${g.data != null ? 'Alább a legutóbbi megbízható adat látható.' : ''} Az adathiány nem jelenti, hogy nincs esemény.</div>` : '');
 }
 const partial = (d) => (d && d.partial_errors && d.partial_errors.length ? `<div class="note warn">Részleges ellenőrzés – nem minden forrás volt elérhető: ${d.partial_errors.map(esc).join('; ')}.</div>` : '');
-const none = (g, what) => `<div class="note">${g && g.data == null ? `Ehhez a részhez még nincs sikeresen ellenőrzött adat${g.error ? ` (${esc(g.error)})` : ''}. ` : ''}${what}</div>`;
+const none = (g, what) => `<div class="note">${g && g.data == null ? 'Ehhez a részhez még nincs sikeresen ellenőrzött adat. ' : ''}${what}</div>`;
 
 /* ── fázis a mai nappal (megegyezik az ügynök hu_dates.classify_timing szabályával) ── */
 function phase(it) {
@@ -53,7 +53,7 @@ const PH = { 'aktuális': ['b-bad', 'Aktuális'], 'tervezett': ['b-info', 'Terve
 /* ── grafikonok (SVG, egy tengely, hover-réteg, táblázatos alternatíva mellettük) ── */
 function tipLayer(box) { const t = document.createElement('div'); t.className = 'tip'; t.hidden = true; box.appendChild(t); return t; }
 function lineChart(box, pts, label) {
-  const W = 720, H = 220, L = 44, R = 16, T = 22, B = 30;
+  const W = box.clientWidth < 520 ? 400 : 720, H = 220, L = 44, R = 16, T = 22, B = 30;
   const ys = pts.map((p) => p.temp), lo = Math.floor(Math.min(...ys) - 1), hi = Math.ceil(Math.max(...ys) + 1);
   const x = (i) => L + (i * (W - L - R)) / Math.max(1, pts.length - 1), y = (v) => T + ((hi - v) * (H - T - B)) / (hi - lo);
   const step = Math.max(1, Math.ceil((hi - lo) / 4));
@@ -75,7 +75,7 @@ function lineChart(box, pts, label) {
   svg.addEventListener('pointerleave', () => { tip.hidden = true; xh.setAttribute('visibility', 'hidden'); });
 }
 function barChart(box, rows, label) {
-  const W = 720, rowH = 26, L = 150, R = 64, T = 6, H = T + rows.length * rowH + 22;
+  const W = box.clientWidth < 520 ? 400 : 720, rowH = 26, L = 150, R = 64, T = 6, H = T + rows.length * rowH + 22;
   const max = Math.max(60, ...rows.map((r) => r.delay_min)), x = (v) => L + (v * (W - L - R)) / max;
   const tick = max > 240 ? 120 : max > 120 ? 60 : 30;
   let g = '';
