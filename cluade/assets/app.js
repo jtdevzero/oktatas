@@ -74,19 +74,21 @@
     return r.json();
   }
 
-  let DASH = null, EDIT = null, EVENTS = null, GEOM = null;
+  let DASH = null, EDIT = null, EVENTS = null, GEOM = null, NOTIFY = null;
 
   async function init() {
-    const res = await Promise.allSettled([loadJSON('data/dashboard.json'), loadJSON('data/editorial.json'), loadJSON('data/events.json'), loadJSON('data/hungaria.json')]);
+    const res = await Promise.allSettled([loadJSON('data/dashboard.json'), loadJSON('data/editorial.json'), loadJSON('data/events.json'), loadJSON('data/hungaria.json'), loadJSON('data/cache/notify_state.json')]);
     DASH = res[0].status === 'fulfilled' ? res[0].value : null;
     EDIT = res[1].status === 'fulfilled' ? res[1].value : {};
     EVENTS = res[2].status === 'fulfilled' ? res[2].value : { events: [] };
     GEOM = res[3].status === 'fulfilled' ? res[3].value : null;
+    NOTIFY = res[4].status === 'fulfilled' ? res[4].value : null;
     const G = (DASH && DASH.groups) || {};
     renderAgent(DASH);
     safe(() => renderWeatherFromAgent(G.weather));
     safe(() => renderHungaria(G.hungaria));
-    safe(() => renderCameras(EDIT.cameras));
+    safe(() => renderCameras(EDIT.cameras, G.cameras));
+    safe(() => renderNotify(NOTIFY));
     safe(() => renderClosures(G.closures));
     safe(() => renderRail(EDIT.rail));
     safe(() => renderFlights(G.flights));
@@ -221,10 +223,35 @@
   }
   function setOv(k, v, d, b) { $(`ov-${k}`).textContent = v; $(`ov-${k}-d`).textContent = d; $(`ov-${k}-b`).innerHTML = b || ''; }
 
-  function renderCameras(c) {
-    if (!c) { $('cam-body').innerHTML = '<p class="muted">Nincs adat.</p>'; return; }
-    $('cam-badges').innerHTML = badge('b-err', 'Nem érhető el');
-    $('cam-body').innerHTML = `<p><strong>${esc(c.summary)}</strong></p><ul>${(c.details || []).map((x) => `<li class="muted">${esc(x)}</li>`).join('')}</ul><div class="meta"><span><b>Vizsgálat időpontja:</b> ${esc(c.checked_at)}</span></div>`;
+  function renderCameras(c, g) {
+    const d = g && g.data;
+    if (!d) {
+      $('cam-badges').innerHTML = badge('b-err', 'Nem érhető el');
+      $('cam-body').innerHTML = c ? `<p><strong>${esc(c.summary)}</strong></p><ul>${(c.details || []).map((x) => `<li class="muted">${esc(x)}</li>`).join('')}</ul><div class="meta"><span><b>Kézi vizsgálat:</b> ${esc(c.checked_at)}</span></div>` : '<p class="muted">Nincs adat.</p>';
+      return;
+    }
+    const w = d.windy || {}, cams = w.cameras || [];
+    $('cam-badges').innerHTML = cams.length ? stateBadge(g) : badge('b-err', 'Nincs elérhető kamerakép');
+    let h = staleNote(g);
+    if (cams.length) {
+      h += `<ul class="items">${cams.map((k) => `<li class="item"><div class="badges">${badge('b-snap', 'Kamerakép – pillanatkép')}</div><h4><a href="${esc(k.detail_url)}">${esc(k.title || 'Windy kamera ' + k.id)}</a></h4>
+        ${k.preview ? `<img src="${esc(k.preview)}" alt="Kamerakép: ${esc(k.title || '')}. A kép tartalmát nem értelmezzük." loading="lazy" style="max-width:100%;border-radius:10px" onerror="this.replaceWith(Object.assign(document.createElement('p'),{className:'small muted',textContent:'A képlink lejárt – nyisd meg a kamera Windy-oldalát.'}))">` : ''}
+        <div class="src">A körúttól ${k.distance_m} m · kép frissítése: ${fmt(k.last_updated)} · forrás: Windy Webcams</div></li>`).join('')}</ul>`;
+    } else {
+      h += `<p><strong>A Hungária körúttól ${d.band_m} m-en belül jelenleg nincs gépileg elérhető, engedélyezett kamerakép.</strong></p>`;
+    }
+    h += '<ul>';
+    h += `<li class="muted small">Windy Webcams API: ${w.configured ? (w.error ? 'hiba – ' + esc(w.error) : `${w.total_nearby ?? 0} kamera a környéken, ebből ${cams.length} a körút mentén`) : 'nincs beállítva (WINDY_API_KEY titok hiányzik)'}.</li>`;
+    (d.probes || []).forEach((p) => { h += `<li class="muted small">${esc(p.name)}: ${esc(p.result)} (${esc(p.via || '')}).</li>`; });
+    h += '</ul>' + `<p class="small muted">${esc(d.note)}</p>`;
+    $('cam-body').innerHTML = h + `<div class="meta">${metaLine(g)}</div>`;
+  }
+
+  function renderNotify(st) {
+    const log = (st && st.log) || [];
+    const el = $('notify-status');
+    if (!log.length) { el.innerHTML = `${badge('b-snap', 'Még nem küldött értesítést')} Az értesítő minden futásban fut; kiemelt eseménynél GitHub-issue-t nyit (és ha be van állítva, ntfy push-t küld).`; return; }
+    el.innerHTML = '<ul class="small">' + log.slice(0, 5).map((r) => `<li>${fmt(r.time)} – ${esc(r.title)}: ${Object.entries(r.channels).map(([k, v]) => `${esc(k)}: ${/^https?:/.test(v) ? `<a href="${esc(v)}">${esc(v.replace(/^https:\/\/github.com\//, ''))}</a>` : esc(v)}`).join(' · ')}</li>`).join('') + '</ul><p class="small muted">A küldés sikere itt látszik; a kézbesítést (e-mail, telefon) csak a címzett tudja megerősíteni.</p>';
   }
 
   /* ---- lezárások ---- */
@@ -442,11 +469,10 @@
 
   /* ---- források állapota, eseménynapló ---- */
   function renderSources(G) {
-    const order = ['weather', 'hungaria', 'closures', 'danube', 'flights', 'overflights', 'news', 'featured'];
+    const order = ['weather', 'hungaria', 'closures', 'danube', 'flights', 'overflights', 'cameras', 'news', 'featured'];
     const rows = order.map((k) => G[k] ? `<tr><td>${esc(G[k].title)}</td><td>${stateBadge(G[k])}</td><td>${(G[k].sources || []).filter((s) => s.url).map((s) => `<a href="${esc(s.url)}">${esc(s.name)}</a>`).join(', ')}</td><td>${fmt(G[k].data_time)}</td><td>${fmt(G[k].last_success)}</td><td class="small">${G[k].status === 'error' ? esc(G[k].error) : ''}</td></tr>` : '').join('');
     const extra = `<tr><td>MÁV/GYSEV késések</td><td>${badge('b-err', 'Nincs forrás')}</td><td colspan="4" class="small">Nincs nyilvánosan dokumentált, engedélyezett adatforrás – lásd a Vasút szekciót.</td></tr>
-      <tr><td>Forgalmi kamerák</td><td>${badge('b-err', 'Nem érhető el')}</td><td colspan="4" class="small">Nincs gépileg elérhető, Hungária körúti nyilvános kamerakép.</td></tr>
-      <tr><td>Értesítések (push/e-mail)</td><td>${badge('b-snap', 'Nincs beállítva')}</td><td colspan="4" class="small">Az események az Eseménynaplóban láthatók.</td></tr>`;
+      <tr><td>Értesítések</td><td>${badge('b-snap', NOTIFY && NOTIFY.log && NOTIFY.log.length ? 'Küldés naplózva' : 'Még nem küldött')}</td><td colspan="4" class="small">GitHub-issue kiemelt eseménynél; ntfy push, ha a NTFY_TOPIC titok be van állítva. Lásd az Eseménynapló alatt.</td></tr>`;
     $('src-table').innerHTML = `<table><thead><tr><th>Adatcsoport</th><th>Állapot</th><th>Forrás</th><th>Adat időpontja</th><th>Utolsó sikeres ellenőrzés</th><th>Hiba</th></tr></thead><tbody>${rows}${extra}</tbody></table>`;
   }
   function renderEvents(e) {

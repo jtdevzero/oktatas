@@ -47,6 +47,18 @@ Miért szétválasztva? Az ügynök így csak JSON-adatot cserél: nem tudja elr
 
 Megjegyzés: nyilvános repóban a GitHub 60 nap repó-aktivitás nélkül automatikusan letiltja az ütemezett workflow-kat; ilyenkor az *Enable workflow* gombbal kapcsolható vissza.
 
+## Értesítések
+
+* **GitHub-issue (be van kötve):** kiemelt eseménynél (súlyos Hungária körúti esemény, új budapesti hajózási hirdetmény) az ügynök egy `cluade-ertesites` címkéjű issue-t nyit. A GitHub erről a beállításaid szerint értesít (e-mail és/vagy GitHub mobilalkalmazás; *Settings → Notifications*, illetve a repó *Watch* gombja).
+* **ntfy push (opcionális):** telepítsd az ntfy alkalmazást (https://ntfy.sh), iratkozz fel egy hosszú, kitalálhatatlan témanévre, és add meg titokként: *Settings → Secrets and variables → Actions → New repository secret*, név: `NTFY_TOPIC`.
+* **Próbaértesítés:** írj új tartalmat a `cluade/agent/notify-test.txt` fájlba (pl. `proba-2`). A következő futás próbaüzenetet küld minden beállított csatornán.
+* A küldések eredményét a `data/cache/notify_state.json` rögzíti, és az oldal Eseménynapló része mutatja. A kézbesítést csak te tudod megerősíteni.
+* Kikapcsolás: töröld a workflow „Értesítések” lépését, vagy a `NTFY_TOPIC` titkot.
+
+## Kamerák – Windy-kulcs
+
+Ingyenes kulcs: https://api.windy.com/keys (Webcams API). Titokként add meg: `WINDY_API_KEY`. Kulcs nélkül a kamera-szekció azt jelzi, hogy nincs elérhető kamerakép.
+
 ## Források és korlátok
 
 | Adatcsoport | Forrás | Megjegyzés |
@@ -60,5 +72,5 @@ Megjegyzés: nyilvános repóban a GitHub 60 nap repó-aktivitás nélkül autom
 | Friss címek | Telex RSS | Automatikus, nem válogatott. |
 | Kiemelt hír | `data/editorial.json` | Szerkesztői döntés; az ügynök csak a link elérhetőségét ellenőrzi. Új hírhez ezt a fájlt kell szerkeszteni. |
 | MÁV/GYSEV | – | Nincs nyilvánosan dokumentált, engedélyezett késésadat-forrás; hivatalos API-hozzáférés kellene. |
-| Forgalmi kamerák | – | Nem találtunk gépileg elérhető, Hungária körúti nyilvános kameraképet (utinform.hu: HTTP 403). |
-| Értesítések | – | Push/e-mail nincs beállítva. Az események az oldal Eseménynaplójában láthatók. (A GitHub a sikertelen workflow-futásokról a saját értesítési beállításaid szerint küldhet e-mailt – ezt nem ellenőriztük.) |
+| Forgalmi kamerák | Windy Webcams API (`WINDY_API_KEY` titokkal), utinform.hu elérhetőségi próba | Csak a körúttól ≤400 m-re lévő kamerák képe + időbélyege; a képből nem vonunk le következtetést. Kulcs nélkül: „Nincs elérhető kamerakép”. |
+| MÁV/GYSEV | – | Igénylőlevelek: `docs/vasuti-adatigenyles.md`. |

@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: cluade-figyelo
@@ -47,7 +48,19 @@ jobs:
 
       - name: Források ellenőrzése
         if: steps.pause.outputs.paused == 'false'
+        env:
+          NOTIFY_OUT: ${{ runner.temp }}/alerts.json
+          WINDY_API_KEY: ${{ secrets.WINDY_API_KEY }}
         run: python cluade/agent/agent.py
+
+      - name: Értesítések (GitHub-issue, opcionálisan ntfy)
+        if: steps.pause.outputs.paused == 'false'
+        continue-on-error: true
+        env:
+          NOTIFY_OUT: ${{ runner.temp }}/alerts.json
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python cluade/agent/notify.py
 
       - name: Közzététel (csak cluade/data)
         if: steps.pause.outputs.paused == 'false'

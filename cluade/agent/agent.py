@@ -909,6 +909,50 @@ def collect_overflights(prev: dict | None):
             "note": "Mintavételes megfigyelés: csak a 10 percenkénti lekérdezés pillanatában a körút tengelyétől legfeljebb 300 m-re jelzett, levegőben lévő gépeket rögzítjük. A két lekérdezés közötti átrepülések kimaradnak; a pozíció a gép által sugárzott ADS-B (vagy MLAT) adat, pontatlansága a megadott értékig terjedhet. A lefedettség a közösségi vevőktől függ, katonai és nem sugárzó gépek hiányozhatnak."}, snap_time
 
 
+# ---- Forgalmi kamerák ------------------------------------------------------ #
+WINDY_URL = "https://api.windy.com/webcams/api/v3/webcams"
+CAMERA_BAND_M = 400
+
+
+def collect_cameras():
+    """Hivatalos/engedélyezett kameraforrások vizsgálata. A képekből nem vonunk le következtetést."""
+    probes = []
+    via = "GitHub Actions szerveréről" if os.environ.get("GITHUB_RUN_ID") else "helyi futtatásból"
+    for name, url in (("utinform.hu (Magyar Közút)", "https://www.utinform.hu/"),):
+        try:
+            http_get(url, timeout=20, retries=0)
+            probes.append({"name": name, "url": url, "result": "elérhető (HTTP 200)", "via": via})
+        except Exception as e:  # noqa: BLE001
+            probes.append({"name": name, "url": url, "result": short(str(e), 120), "via": via})
+    key = os.environ.get("WINDY_API_KEY", "").strip()
+    windy = {"configured": bool(key), "cameras": [], "error": None, "checked": iso(NOW)}
+    if key:
+        lines = load_geometry()
+        try:
+            q = urllib.parse.urlencode({"nearby": f"{CENTER[0]},{CENTER[1]},5", "include": "images,location,urls", "limit": 50})
+            j = get_json(f"{WINDY_URL}?{q}", headers={"x-windy-api-key": key}, timeout=25)
+            cams = j.get("webcams") or []
+            windy["total_nearby"] = len(cams)
+            for c in cams:
+                loc = c.get("location") or {}
+                lat, lon = loc.get("latitude"), loc.get("longitude")
+                if lat is None or lon is None:
+                    continue
+                dist = round(_dist_to_lines((lat, lon), lines)) if lines else None
+                if dist is None or dist > CAMERA_BAND_M:
+                    continue
+                img = ((c.get("images") or {}).get("current") or {})
+                windy["cameras"].append({
+                    "id": c.get("webcamId"), "title": c.get("title"), "status": c.get("status"),
+                    "lat": lat, "lon": lon, "distance_m": dist, "last_updated": c.get("lastUpdatedOn"),
+                    "preview": img.get("preview") or img.get("thumbnail"),
+                    "detail_url": (c.get("urls") or {}).get("detail") or f"https://www.windy.com/webcams/{c.get('webcamId')}"})
+        except Exception as e:  # noqa: BLE001
+            windy["error"] = short(str(e), 200)
+    return {"probes": probes, "windy": windy, "band_m": CAMERA_BAND_M,
+            "note": "Csak a kamera képét és időbélyegét mutatjuk; a képből nem vonunk le következtetést (különösen nem sérülések súlyosságára). A Windy-képlinkek rövid ideig érvényesek, ezért a kamera Windy-oldalára is hivatkozunk."}, NOW
+
+
 def collect_news():
     items = telex_items()[:8]
     newest = max(parse_iso(i["published"]) for i in items)
@@ -942,13 +986,15 @@ GROUPS = {
     "overflights": {"title": "Repülők a Hungária körút felett", "stale_after_min": 60,
                     "sources": [{"name": "adsb.lol (ODbL)", "url": "https://adsb.lol/"}, {"name": "adsb.fi", "url": "https://adsb.fi/"},
                                 {"name": "OpenStreetMap (útgeometria)", "url": "https://www.openstreetmap.org/copyright"}]},
+    "cameras": {"title": "Forgalmi kamerák – Hungária körút", "stale_after_min": 120,
+                "sources": [{"name": "Windy Webcams API", "url": "https://api.windy.com/webcams"}, {"name": "utinform.hu", "url": "https://www.utinform.hu/"}]},
     "news": {"title": "Friss címek", "stale_after_min": 120,
              "sources": [{"name": "Telex RSS", "url": TELEX_RSS}]},
     "featured": {"title": "Kiemelt hír", "stale_after_min": 1440, "sources": []},
 }
 # Ezeknek a csoportoknak a puszta adatváltozása önmagában nem indít commitot
 # (a böngésző élőben is lekéri, illetve gyakran változik); a szívverés viszi.
-LOW_PRIORITY = {"weather", "overflights"}
+LOW_PRIORITY = {"weather", "overflights", "cameras"}
 
 
 def run_group(gid: str, fn, prev_group: dict | None) -> dict:
@@ -1038,6 +1084,7 @@ def main() -> int:
         "danube": collect_danube,
         "flights": collect_flights,
         "overflights": lambda: collect_overflights((pg.get("overflights") or {}).get("data")),
+        "cameras": collect_cameras,
         "news": collect_news,
         "featured": lambda: collect_featured(editorial),
     }
@@ -1069,6 +1116,9 @@ def main() -> int:
     if art != load_json(CACHE / "articles.json", {}):
         dump_json(CACHE / "articles.json", art)
 
+    out = os.environ.get("NOTIFY_OUT")
+    if out:
+        Path(out).write_text(json.dumps([e for e in new_events if e["level"] == "alert"], ensure_ascii=False), encoding="utf-8")
     if not EVENTS.exists():
         dump_json(EVENTS, {"events": [], "updated_at": iso(NOW)})
     if changed or heartbeat_due or new_events:
