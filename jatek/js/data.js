@@ -46,6 +46,7 @@ const MAX_AMMO = 300;
 const LEVELS = [
   {
     name: 'Dokkoló',
+    theme: { amb: [0.16, 0.19, 0.24], lamp: [0.75, 0.9, 1], fog: [0.015, 0.025, 0.04] },
     brief: 'A mentőkomp bedokkolt. Az állomás nem válaszol, a folyosókon elszabadult karbantartó drónok járőröznek. Keresd meg a piros kártyát, és juss el a lifthez.',
     par: 150,
     rows: [
@@ -69,6 +70,7 @@ const LEVELS = [
   },
   {
     name: 'Raktárszint',
+    theme: { amb: [0.2, 0.17, 0.13], lamp: [1, 0.82, 0.55], fog: [0.04, 0.03, 0.02] },
     brief: 'A raktárakban őrrobotok tartják a frontot. A kék kártya a hátsó rekeszben van. A fal mögött néha több rejtőzik, mint gondolnád.',
     par: 200,
     rows: [
@@ -94,6 +96,7 @@ const LEVELS = [
   },
   {
     name: 'Lakónegyed',
+    theme: { amb: [0.2, 0.2, 0.2], lamp: [1, 0.95, 0.85], fog: [0.03, 0.03, 0.035] },
     brief: 'A legénység kabinjai üresek. A piros kártya nyitja a parancsnoki szárnyat, ott találod a kéket. Az impulzuskarabély a közös helyiségben maradt.',
     par: 260,
     rows: [
@@ -121,6 +124,7 @@ const LEVELS = [
   },
   {
     name: 'Reaktor',
+    theme: { amb: [0.22, 0.12, 0.09], lamp: [1, 0.55, 0.3], fog: [0.05, 0.02, 0.012] },
     brief: 'A reaktorcsarnokot nehézgépek őrzik. A plazmaágyú a fegyverraktárban van – szükséged lesz rá. A robbanótartályokkal óvatosan!',
     par: 320,
     rows: [
@@ -149,6 +153,7 @@ const LEVELS = [
   },
   {
     name: 'Kutatólabor',
+    theme: { amb: [0.12, 0.2, 0.18], lamp: [0.6, 1, 0.85], fog: [0.012, 0.035, 0.03] },
     brief: 'Itt írták át a MAG vezérlőprogramját. A labor közepe piros zár mögött van, a liftakna kék mögött. Mindkét kártya kell.',
     par: 380,
     rows: [
@@ -179,6 +184,7 @@ const LEVELS = [
   },
   {
     name: 'A MAG',
+    theme: { amb: [0.17, 0.1, 0.22], lamp: [0.8, 0.5, 1], fog: [0.03, 0.012, 0.045] },
     brief: 'A központi csarnok. Itt lakik a MAG, az állomás elszabadult vezérlőintelligenciája. A lift csak akkor indul, ha a MAG elhallgat.',
     par: 240,
     rows: [
