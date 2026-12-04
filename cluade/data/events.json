@@ -1,4 +1,37 @@
 {
- "events": [],
- "updated_at": null
+ "events": [
+  {
+   "time": "2026-12-04T14:12:08+01:00",
+   "group": "weather",
+   "kind": "forrás",
+   "level": "info",
+   "text": "Időjárás – Budapest: a forrás ismét elérhető.",
+   "url": null
+  },
+  {
+   "time": "2026-12-04T14:12:08+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 2203 (Ryanair, Málta → Budapest): 32 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3499716830-FR2203.html"
+  },
+  {
+   "time": "2026-12-04T14:12:08+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2203 (Wizz Air, Budapest → London LTN): 30 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3499475874-W62203.html"
+  },
+  {
+   "time": "2026-12-04T14:12:08+01:00",
+   "group": "overflights",
+   "kind": "forrás",
+   "level": "info",
+   "text": "Repülők a Hungária körút felett: a forrás ismét elérhető.",
+   "url": null
+  }
+ ],
+ "updated_at": "2026-12-04T14:12:08+01:00"
 }

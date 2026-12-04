@@ -1,0 +1,15 @@
+{
+ "log": [
+  {
+   "time": "2026-12-04T14:14:38+01:00",
+   "kind": "test",
+   "title": "Közlekedési figyelő: próbaértesítés",
+   "channels": {
+    "github_issue": "https://github.com/jtdevzero/oktatas/issues/1",
+    "ntfy": "nincs beállítva (NTFY_TOPIC titok hiányzik)"
+   }
+  }
+ ],
+ "last_test_id": "proba-2026-12-04-1",
+ "updated_at": "2026-12-04T14:14:39+01:00"
+}
