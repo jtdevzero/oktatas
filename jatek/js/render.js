@@ -679,6 +679,12 @@ function sync(dt) {
     n++;
   };
   for (const q of L.parts) put(q.x, q.y, q.z, q.size * 2 * Math.min(1, q.life / q.max * 1.6), q.rot + t * 3, q.col, 1 + q.em);
+  const gp = typeof grenPath === 'function' ? grenPath() : null;
+  if (gp) { // gránátív: pontsor, a végén nagyobb jel
+    const GC = [1, 0.62, 0.2];
+    for (let d = 0.7; d < gp.dist; d += 0.45) put(gp.x + gp.c * d, 0.42 + Math.sin(Math.PI * d / gp.dist) * 0.28 - 0.3 * d / gp.dist, gp.y + gp.s * d, 0.055, 0, GC, 3);
+    put(gp.x + gp.c * (gp.dist - 0.15), 0.1, gp.y + gp.s * (gp.dist - 0.15), 0.12, t * 2, GC, 3);
+  }
   for (const pr of L.proj) {
     const c = FX_COL[pr.kind], py = pr.gren ? 0.2 + Math.sin(Math.PI * (1 - pr.life / pr.max)) * 0.42 : 0.5, sz = pr.gren ? 0.07 : pr.big ? 0.24 : 0.13;
     put(pr.x, py, pr.y, sz, t * 7, c, pr.gren ? 1.2 : 3.5); put(pr.x, py, pr.y, sz * 0.6, -t * 9, WHITE, pr.gren ? 0.6 : 3.5);
