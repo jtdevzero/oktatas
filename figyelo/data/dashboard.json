@@ -87,7 +87,7 @@
     ]
    },
    "data_time": "2026-12-04T14:45:00",
-   "last_success": "2026-12-04T14:49:22+01:00",
+   "last_success": "2026-12-04T14:51:01+01:00",
    "fail_count": 0,
    "stale_after_min": 60,
    "sources": [
@@ -97,7 +97,7 @@
     ]
    ],
    "label": "Időjárás",
-   "last_attempt": "2026-12-04T14:49:22+01:00",
+   "last_attempt": "2026-12-04T14:51:01+01:00",
    "error": null
   },
   "hungaria": {
@@ -127,7 +127,7 @@
     ]
    },
    "data_time": null,
-   "last_success": "2026-12-04T14:49:33+01:00",
+   "last_success": "2026-12-04T14:51:12+01:00",
    "fail_count": 0,
    "stale_after_min": 50,
    "sources": [
@@ -145,7 +145,7 @@
     ]
    ],
    "label": "Hungária körút",
-   "last_attempt": "2026-12-04T14:49:33+01:00",
+   "last_attempt": "2026-12-04T14:51:12+01:00",
    "error": null
   },
   "closures": {
@@ -379,7 +379,7 @@
     "partial_errors": []
    },
    "data_time": "2026-12-04T12:18:00",
-   "last_success": "2026-12-04T14:49:33+01:00",
+   "last_success": "2026-12-04T14:51:12+01:00",
    "fail_count": 0,
    "stale_after_min": 50,
    "sources": [
@@ -393,7 +393,7 @@
     ]
    ],
    "label": "Lezárások és BKK-változások",
-   "last_attempt": "2026-12-04T14:49:33+01:00",
+   "last_attempt": "2026-12-04T14:51:12+01:00",
    "error": null
   },
   "danube": {
@@ -662,6 +662,27 @@
       }
      },
      {
+      "id": "50/DuM/2024",
+      "title": "Az Újpesti öböl közlekedési rendjéről",
+      "type": "Hirdetmény",
+      "river": "Duna",
+      "subject": "Forgalmi rend",
+      "published": "2024-08-29T12:58:12+02:00",
+      "pdf": "https://pannonris.hu/pdf/50_DuM_2024",
+      "valid_from": "2024-08-29T12:00:00+02:00",
+      "valid_to": "2027-08-29T23:00:00+02:00",
+      "fkm": [],
+      "category": "tartós közlekedési szabály",
+      "wide": false,
+      "pdf_check": {
+       "result": "a hely csak a PDF szövegéből olvasható ki",
+       "fkm": [
+        1652.95
+       ],
+       "checked_at": "2026-12-04T14:51:25+01:00"
+      }
+     },
+     {
       "id": "56/Du/2024,47/DuM/2024",
       "title": "A Duna budapesti szakaszának közlekedési rendjéről",
       "type": "Hirdetmény",
@@ -876,6 +897,38 @@
        ],
        "checked_at": "2026-12-04T14:45:53+01:00"
       }
+     },
+     {
+      "id": "055/Du/2024",
+      "title": "A Duna főágán vízisízés és hasonló tevékenység számára, továbbá motoros vízi sporteszközök",
+      "type": "Hirdetmény",
+      "river": "Duna",
+      "subject": "Nincs",
+      "published": "2024-07-26T13:20:45+02:00",
+      "pdf": "https://pannonris.hu/pdf/055_Du_2024",
+      "valid_from": "2024-07-26T13:00:00+02:00",
+      "valid_to": "2027-07-26T23:59:00+02:00",
+      "fkm": [],
+      "category": "tartós közlekedési szabály",
+      "wide": false,
+      "pdf_check": {
+       "result": "a hely csak a PDF szövegéből olvasható ki",
+       "fkm": [
+        1452.0,
+        1457.0,
+        1460.0,
+        1461.0,
+        1469.0,
+        1475.0,
+        1491.0,
+        1514.0,
+        1518.0,
+        1544.0,
+        1545.0,
+        1546.0
+       ],
+       "checked_at": "2026-12-04T14:51:27+01:00"
+      }
      }
     ],
     "unknown": [
@@ -950,8 +1003,9 @@
       "category": "tartós közlekedési szabály",
       "wide": false,
       "pdf_check": {
-       "result": "még nem ellenőrzött (futásonként legfeljebb 8 PDF)",
-       "fkm": []
+       "result": "a PDF szövegében nem találtunk fkm-értéket",
+       "fkm": [],
+       "checked_at": "2026-12-04T14:51:15+01:00"
       }
      },
      {
@@ -968,8 +1022,9 @@
       "category": "tartós közlekedési szabály",
       "wide": false,
       "pdf_check": {
-       "result": "még nem ellenőrzött (futásonként legfeljebb 8 PDF)",
-       "fkm": []
+       "result": "a PDF szövegében nem találtunk fkm-értéket",
+       "fkm": [],
+       "checked_at": "2026-12-04T14:51:17+01:00"
       }
      },
      {
@@ -986,80 +1041,9 @@
       "category": "tartós közlekedési szabály",
       "wide": false,
       "pdf_check": {
-       "result": "még nem ellenőrzött (futásonként legfeljebb 8 PDF)",
-       "fkm": []
-      }
-     },
-     {
-      "id": "88/Du/2024",
-      "title": "A Bajai Zöld Kikötő üzembe helyezéséről",
-      "type": "Hirdetmény",
-      "river": "Duna",
-      "subject": "Nincs",
-      "published": "2024-09-26T08:49:49+02:00",
-      "pdf": "https://pannonris.hu/pdf/88_Du_2024",
-      "valid_from": "2024-09-26T08:00:00+02:00",
-      "valid_to": "2027-09-26T08:00:00+02:00",
-      "fkm": [],
-      "category": "tartós közlekedési szabály",
-      "wide": false,
-      "pdf_check": {
-       "result": "még nem ellenőrzött (futásonként legfeljebb 8 PDF)",
-       "fkm": []
-      }
-     },
-     {
-      "id": "50/DuM/2024",
-      "title": "Az Újpesti öböl közlekedési rendjéről",
-      "type": "Hirdetmény",
-      "river": "Duna",
-      "subject": "Forgalmi rend",
-      "published": "2024-08-29T12:58:12+02:00",
-      "pdf": "https://pannonris.hu/pdf/50_DuM_2024",
-      "valid_from": "2024-08-29T12:00:00+02:00",
-      "valid_to": "2027-08-29T23:00:00+02:00",
-      "fkm": [],
-      "category": "tartós közlekedési szabály",
-      "wide": false,
-      "pdf_check": {
-       "result": "még nem ellenőrzött (futásonként legfeljebb 8 PDF)",
-       "fkm": []
-      }
-     },
-     {
-      "id": "055/Du/2024",
-      "title": "A Duna főágán vízisízés és hasonló tevékenység számára, továbbá motoros vízi sporteszközök",
-      "type": "Hirdetmény",
-      "river": "Duna",
-      "subject": "Nincs",
-      "published": "2024-07-26T13:20:45+02:00",
-      "pdf": "https://pannonris.hu/pdf/055_Du_2024",
-      "valid_from": "2024-07-26T13:00:00+02:00",
-      "valid_to": "2027-07-26T23:59:00+02:00",
-      "fkm": [],
-      "category": "tartós közlekedési szabály",
-      "wide": false,
-      "pdf_check": {
-       "result": "még nem ellenőrzött (futásonként legfeljebb 8 PDF)",
-       "fkm": []
-      }
-     },
-     {
-      "id": "023/DuM/2024",
-      "title": "A bajai Kamarás-Duna 1+750 – 1+850 fkm közötti szakaszán lévő kishajó-kikötő üzemeltetési",
-      "type": "Hirdetmény",
-      "river": "Duna",
-      "subject": "Nincs",
-      "published": "2024-06-14T09:14:56+02:00",
-      "pdf": "https://pannonris.hu/pdf/023_DuM_2024",
-      "valid_from": "2024-06-14T09:14:56+02:00",
-      "valid_to": "2027-06-14T00:00:00+02:00",
-      "fkm": [],
-      "category": "tartós közlekedési szabály",
-      "wide": false,
-      "pdf_check": {
-       "result": "még nem ellenőrzött (futásonként legfeljebb 8 PDF)",
-       "fkm": []
+       "result": "a PDF szövegében nem találtunk fkm-értéket",
+       "fkm": [],
+       "checked_at": "2026-12-04T14:51:20+01:00"
       }
      },
      {
@@ -1076,8 +1060,9 @@
       "category": "tartós közlekedési szabály",
       "wide": false,
       "pdf_check": {
-       "result": "még nem ellenőrzött (futásonként legfeljebb 8 PDF)",
-       "fkm": []
+       "result": "a PDF szövegében nem találtunk fkm-értéket",
+       "fkm": [],
+       "checked_at": "2026-12-04T14:51:33+01:00"
       }
      },
      {
@@ -1151,9 +1136,27 @@
        "result": "még nem ellenőrzött (futásonként legfeljebb 8 PDF)",
        "fkm": []
       }
+     },
+     {
+      "id": "82/Du/2022",
+      "title": "Alacsony vízállás a Dunán",
+      "type": "Hirdetmény",
+      "river": "Duna",
+      "subject": "Forgalmi rend",
+      "published": "2022-08-12T11:19:31+02:00",
+      "pdf": "https://pannonris.hu/pdf/82_Du_2022",
+      "valid_from": "2022-08-12T11:21:01+02:00",
+      "valid_to": null,
+      "fkm": [],
+      "category": "korlátozás / zavar",
+      "wide": false,
+      "pdf_check": {
+       "result": "még nem ellenőrzött (futásonként legfeljebb 8 PDF)",
+       "fkm": []
+      }
      }
     ],
-    "other_count": 31,
+    "other_count": 33,
     "total_cards": 83,
     "revocations": [
      {
@@ -1189,7 +1192,7 @@
     }
    },
    "data_time": "2026-11-26T17:50:14+01:00",
-   "last_success": "2026-12-04T14:50:00+01:00",
+   "last_success": "2026-12-04T14:51:34+01:00",
    "fail_count": 0,
    "stale_after_min": 60,
    "sources": [
@@ -1203,7 +1206,7 @@
     ]
    ],
    "label": "Hajózás",
-   "last_attempt": "2026-12-04T14:50:00+01:00",
+   "last_attempt": "2026-12-04T14:51:34+01:00",
    "error": null
   },
   "flights": {
@@ -1572,7 +1575,7 @@
    "data": null,
    "data_time": null,
    "last_success": null,
-   "fail_count": 3,
+   "fail_count": 4,
    "stale_after_min": 50,
    "sources": [
     [
@@ -1589,8 +1592,8 @@
     ]
    ],
    "label": "Átrepülések",
-   "last_attempt": "2026-12-04T14:50:06+01:00",
-   "error": "a Hungária körút útgeometriája (OpenStreetMap/Overpass) még nem tölthető le – overpass-api.de: HTTP 502 – overpass-api.de; overpass.private.coffee: nem JSON válasz: OSM3S Response The data included in this document is from www.openstreetmap.org. The data is made available under ODbL. ; overpass.ku"
+   "last_attempt": "2026-12-04T14:51:37+01:00",
+   "error": "a Hungária körút útgeometriája (OpenStreetMap/Overpass) még nem tölthető le – overpass-api.de: HTTP 502 – overpass-api.de; overpass.private.coffee: nem JSON válasz: OSM3S Response  Error : runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7; overpass.kumi.sy"
   },
   "cameras": {
    "status": "ok",
@@ -1687,7 +1690,7 @@
    },
    "data_time": "2026-12-04T14:45:27+01:00",
    "last_success": "2026-12-04T14:48:25+01:00",
-   "fail_count": 1,
+   "fail_count": 2,
    "stale_after_min": 60,
    "sources": [
     [
@@ -1696,18 +1699,18 @@
     ]
    ],
    "label": "Hírek",
-   "last_attempt": "2026-12-04T14:50:06+01:00",
+   "last_attempt": "2026-12-04T14:51:37+01:00",
    "error": "HTTP 403 – telex.hu"
   }
  },
  "schema": 1,
- "generated_at": "2026-12-04T14:50:06+01:00",
- "fingerprint": "5afae153c64a21c0",
+ "generated_at": "2026-12-04T14:51:37+01:00",
+ "fingerprint": "6a0a22790275bce9",
  "write_reason": "érdemi változás",
  "agent": {
   "interval_min": 10,
   "heartbeat_min": 30,
   "page": "https://jtdevzero.github.io/oktatas/figyelo/",
-  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/47347524752"
+  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/47347805701"
  }
 }

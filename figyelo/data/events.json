@@ -1,6 +1,12 @@
 {
  "events": [
   {
+   "time": "2026-12-04T14:51:37+01:00",
+   "type": "forráshiba",
+   "text": "Hírek: HTTP 403 – telex.hu",
+   "url": null
+  },
+  {
    "time": "2026-12-04T14:50:06+01:00",
    "type": "hajózás – Paks",
    "text": "Új paksi hajózási hirdetmény: 115/Du/2026 – A 094/Du/2026. számú Hajósoknak szóló hirdetményben elrendelt hajózási zárlat ideiglenes feloldásáról",

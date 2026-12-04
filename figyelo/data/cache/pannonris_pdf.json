@@ -232,5 +232,64 @@
    1449.8
   ],
   "checked_at": "2026-12-04T14:49:58+01:00"
+ },
+ "112/Ba/2024,02/Dr/2024,114/Du/2024,069/DuM/2024,02/Fe/2024,40/Ti/2024,13/Ve/2024|2024-12-11T11:15:32+01:00": {
+  "result": "a PDF szövegében nem találtunk fkm-értéket",
+  "fkm": [],
+  "checked_at": "2026-12-04T14:51:15+01:00"
+ },
+ "068/DuM/2024|2024-11-19T16:39:48+01:00": {
+  "result": "a PDF szövegében nem találtunk fkm-értéket",
+  "fkm": [],
+  "checked_at": "2026-12-04T14:51:17+01:00"
+ },
+ "067/DuM/2024|2024-11-13T12:08:53+01:00": {
+  "result": "a PDF szövegében nem találtunk fkm-értéket",
+  "fkm": [],
+  "checked_at": "2026-12-04T14:51:20+01:00"
+ },
+ "88/Du/2024|2024-09-26T08:49:49+02:00": {
+  "result": "a hely csak a PDF szövegéből olvasható ki",
+  "fkm": [
+   1479.455
+  ],
+  "checked_at": "2026-12-04T14:51:22+01:00"
+ },
+ "50/DuM/2024|2024-08-29T12:58:12+02:00": {
+  "result": "a hely csak a PDF szövegéből olvasható ki",
+  "fkm": [
+   1652.95
+  ],
+  "checked_at": "2026-12-04T14:51:25+01:00"
+ },
+ "055/Du/2024|2024-07-26T13:20:45+02:00": {
+  "result": "a hely csak a PDF szövegéből olvasható ki",
+  "fkm": [
+   1452.0,
+   1457.0,
+   1460.0,
+   1461.0,
+   1469.0,
+   1475.0,
+   1491.0,
+   1514.0,
+   1518.0,
+   1544.0,
+   1545.0,
+   1546.0
+  ],
+  "checked_at": "2026-12-04T14:51:27+01:00"
+ },
+ "023/DuM/2024|2024-06-14T09:14:56+02:00": {
+  "result": "a hely csak a PDF szövegéből olvasható ki",
+  "fkm": [
+   1478.82
+  ],
+  "checked_at": "2026-12-04T14:51:30+01:00"
+ },
+ "07/Du/2024|2024-02-02T12:28:31+01:00": {
+  "result": "a PDF szövegében nem találtunk fkm-értéket",
+  "fkm": [],
+  "checked_at": "2026-12-04T14:51:33+01:00"
  }
 }
