@@ -112,6 +112,7 @@ function spawnHero(g, p) {
 
 export function kill(g, e) {
   if (e.dead) return;
+  if (e.kind === 'b' && e.gar && e.gar.length) ungarrison(g, e);
   e.dead = true; g.byId.delete(e.id);
   if (e.kind === 'u') {
     const i = g.units.indexOf(e); if (i >= 0) g.units.splice(i, 1);
@@ -267,6 +268,48 @@ export function cmdFarm(g, ids, fid) {
   if (w && w.order.t === 'farm' && w.order.id === f.id && !ids.includes(w.id)) return false;
   const u = ids.map(i => g.byId.get(i)).find(u => u && u.type === 'villager'); if (!u) return false;
   resetUnit(u); u.order = { t: 'farm', id: fid }; f.worker = u.id; return true;
+}
+export function cmdRepair(g, ids, bid) {
+  const b = g.byId.get(bid); if (!b || b.kind !== 'b' || b.hp >= b.maxHp) return false; let n = 0;
+  for (const i of ids) { const u = g.byId.get(i); if (u && u.type === 'villager') { resetUnit(u); u.order = { t: 'repair', id: bid }; n++; } }
+  return n > 0;
+}
+// lövészek a toronyba vagy a citadellába: többet és messzebbre lő
+export const GAR_MAX = { tower: 4, keep: 8 };
+export function cmdGarrison(g, ids, bid) {
+  const b = g.byId.get(bid); if (!b || !GAR_MAX[b.type] || !b.built) return false; let n = 0;
+  for (const i of ids) { const u = g.byId.get(i); if (u && u.kind === 'u' && u.owner === b.owner && UNITS[u.type].rng && UNITS[u.type].cls === 'arch') { resetUnit(u); u.order = { t: 'garrison', id: bid }; n++; } }
+  return n > 0;
+}
+export function ungarrison(g, b) {
+  if (!b.gar || !b.gar.length) return;
+  for (const t of b.gar) { const s = freeAround(g, b, b.owner); const u = addUnit(g, t.type, b.owner, s[0] + 0.5, s[1] + 0.5); u.hp = Math.min(u.maxHp, t.hp); }
+  b.gar = [];
+}
+// hősképesség
+export const HERO_AB = {
+  herakles: { name: 'Földrengető csapás', desc: 'Héraklész a földbe csap: nagy sebzés körülötte egységekre és épületekre.', cd: 45 },
+  sigurd: { name: 'Sárkányölő düh', desc: 'Sigurd begyógyul, megerősödik, és megbénítja a közeli ellenséget.', cd: 50 },
+  pharaoh: { name: 'Ré fénye', desc: 'A fáraó meggyógyítja és megerősíti a közeli csapatokat.', cd: 50 },
+};
+export function heroAbility(g, owner) {
+  const p = g.players[owner], u = g.byId.get(p.hero); if (!u) return 'A hősöd elesett.';
+  if ((p.hcd || 0) > g.time) return 'A hős képessége még töltődik.';
+  const ab = HERO_AB[u.type]; if (!ab) return 'Ennek a hősnek nincs képessége.';
+  p.hcd = g.time + ab.cd; const src = { owner, x: u.x, y: u.y };
+  const foes = g.units.filter(e => e.owner !== owner && Math.hypot(e.x - u.x, e.y - u.y) <= 3);
+  if (u.type === 'herakles') {
+    for (const e of foes) hurt(g, e, UNITS[e.type].cls === 'hero' ? 70 : 140, src);
+    for (const b of g.blds.slice()) if (b.owner !== owner && rectDist(u.x, u.y, b) <= 2.2) hurt(g, b, 320, src);
+    g.fx.push({ k: 'quake', x: u.x, y: u.y, t: 0, life: 1.2, r: 3 }); g.events.push({ s: 'quake', x: u.x, y: u.y, big: true });
+  } else if (u.type === 'sigurd') {
+    u.hp = Math.min(u.maxHp, u.hp + 220); u.buff = 14; for (const e of foes) { e.froz = UNITS[e.type].cls === 'hero' ? 1.5 : 3.5; hurt(g, e, 40, src); }
+    g.fx.push({ k: 'freeze', x: u.x, y: u.y, t: 0, life: 1.2, r: 3 }); g.events.push({ s: 'freeze', x: u.x, y: u.y, big: true });
+  } else {
+    for (const e of g.units) if (e.owner === owner && Math.hypot(e.x - u.x, e.y - u.y) <= 4.5) { e.hp = Math.min(e.maxHp, e.hp + 150); e.buff = 12; }
+    g.fx.push({ k: 'bless', x: u.x, y: u.y, t: 0, life: 1.4, r: 4.5 }); g.events.push({ s: 'bless', x: u.x, y: u.y, big: true });
+  }
+  return null;
 }
 export function cmdStop(g, ids) { for (const i of ids) { const u = g.byId.get(i); if (u && u.kind === 'u') { resetUnit(u); u.order = { t: 'idle' }; } } }
 
@@ -508,6 +551,22 @@ function updUnit(g, u, dt) {
       if (follow(g, u, d, dt) === 1) { u.order = { t: 'idle' }; u.path = null; }
       break;
     }
+    case 'repair': {
+      const b = g.byId.get(o.id); if (!b || b.hp >= b.maxHp) { u.order = { t: 'idle' }; u.path = null; return; }
+      if (rectDist(u.x, u.y, b) <= 1.3) { u.path = null; u.anim += dt * 2; if (b.built) b.hp = Math.min(b.maxHp, b.hp + 22 * dt); }
+      else goNear(g, u, d, dt, [b.tx, b.ty, b.tx + b.w - 1, b.ty + b.h - 1]);
+      break;
+    }
+    case 'garrison': {
+      const b = g.byId.get(o.id); if (!b || !GAR_MAX[b.type]) { u.order = { t: 'idle' }; u.path = null; return; }
+      b.gar = b.gar || [];
+      if (rectDist(u.x, u.y, b) <= 1.3) {
+        if (b.gar.length >= GAR_MAX[b.type]) { u.order = { t: 'idle' }; u.path = null; return; }
+        b.gar.push({ type: u.type, hp: u.hp }); u.dead = true; g.byId.delete(u.id); const ix = g.units.indexOf(u); if (ix >= 0) g.units.splice(ix, 1);
+        if (u.owner === 0) g.events.push({ s: 'build', x: b.x, y: b.y });
+      } else goNear(g, u, d, dt, [b.tx, b.ty, b.tx + b.w - 1, b.ty + b.h - 1]);
+      break;
+    }
     case 'gather': case 'farm': {
       if (u.gs === 'drop') {
         const b = g.byId.get(u.dropId); if (!b) { toDrop(g, u); return; }
@@ -554,11 +613,15 @@ function updBld(g, b, dt) {
   if (d.atk) {
     b.cd -= dt;
     if (b.cd <= 0) {
-      let best = null, bd = d.rng;
+      const gn = b.gar ? b.gar.length : 0, rg = d.rng + (gn ? 1 : 0); let best = null, bd = rg;
       for (const u of g.units) if (u.owner !== b.owner) { const dd = Math.hypot(u.x - b.x, u.y - b.y); if (dd < bd) { bd = dd; best = u; } }
+      if (best && gn) { const near = g.units.filter(u => u.owner !== b.owner && u !== best && Math.hypot(u.x - b.x, u.y - b.y) < rg).slice(0, gn); for (let i = 0; i < gn; i++) strike(g, b, d, near[i] || best, 7 * (1 + 0.3 * p.age)); }
       if (best) { strike(g, b, p.age >= 3 ? { ...d, pk: 'bullet', pspd: 26 } : d, best, d.atk * (1 + 0.35 * p.age)); b.cd = d.cd; } else b.cd = 0.3;
     }
   }
+  // a súlyosan sérült épület ég, amíg meg nem javítják
+  if (b.type === 'gate') { b.oil = (b.oil || 0) - dt; if (b.oil <= 0) { const vs = g.units.filter(u => u.owner !== b.owner && Math.hypot(u.x - b.x, u.y - b.y) < 1.8); for (const u of vs) hurt(g, u, 14 * (1 + 0.3 * p.age), b); b.oil = vs.length ? 3.5 : 0.5; if (vs.length) g.fx.push({ k: 'oil', x: b.x, y: b.y, t: 0, life: 0.8, r: 1.8 }); } }
+  if (!d.wall && !d.trap && b.type !== 'farm' && b.type !== 'keep' && b.hp < b.maxHp * 0.3) { b.hp -= 2.5 * dt; if (b.hp <= 0) { kill(g, b); return; } }
   if (d.favor) p.res.favor = Math.min(300, p.res.favor + d.favor * dt);
   if (b.queue.length) {
     const ud = UNITS[b.queue[0]];
@@ -584,7 +647,7 @@ export function step(g, dt) {
   for (const p of g.players) {
     let pop = 0, houses = 0;
     for (const u of g.units) if (u.owner === p.id) pop += UNITS[u.type].pop;
-    for (const b of g.blds) if (b.owner === p.id && b.built && b.type === 'house') houses++;
+    for (const b of g.blds) if (b.owner === p.id) { if (b.built && b.type === 'house') houses++; if (b.gar) for (const t of b.gar) pop += UNITS[t.type].pop; }
     p.pop = pop; p.cap = p.ai ? 30 + 15 * p.age : Math.min(100, 10 + 5 * houses);
     if (p.aging) {
       p.aging.t += dt;

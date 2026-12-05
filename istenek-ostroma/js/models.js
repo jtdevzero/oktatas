@@ -49,10 +49,10 @@ const isBody = n => /(_Arm|_Body|_Head|_Leg|_Jaw|_Eyes)/.test(n);
 // def: { m, show:[], team:[], tint, s }
 export function makeChar(def, teamHex, shadows) {
   const src = M.chars[def.m]; if (!src) return null;
-  const obj = skClone(src.scene); let hand = null, sword = null;
+  const obj = skClone(src.scene); let hand = null, sword = null, head = null;
   obj.traverse(o => {
     if (/^handslot\.?r$/.test(o.name)) hand = o;
-    if (o.name === 'head' && o.isBone) o.scale.setScalar(0.78);
+    if (o.name === 'head' && o.isBone) { o.scale.setScalar(0.78); head = o; }
     if (!o.isMesh) return;
     o.castShadow = shadows; o.frustumCulled = false;
     if (!isBody(o.name)) o.visible = (def.show || []).some(s => o.name === s || o.name.endsWith(s));
@@ -63,7 +63,7 @@ export function makeChar(def, teamHex, shadows) {
   obj.scale.setScalar(def.s);
   const mixer = new THREE.AnimationMixer(obj), acts = {};
   const act = n => { if (!acts[n] && src.clips[n]) acts[n] = mixer.clipAction(src.clips[n]); return acts[n]; };
-  return { obj, mixer, act, hand, sword, cur: null };
+  return { obj, mixer, act, hand, sword, head, cur: null };
 }
 export function play(ch, name, opts = {}) {
   const a = ch.act(name); if (!a) return null;
