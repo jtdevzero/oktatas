@@ -19,7 +19,7 @@ export function setupAI(g) {
     addBld(g, gate ? 'gate' : 'pal', 1, x, y, true);
   }
   for (let i = 0; i < 5; i++) addUnit(g, 'villager', 1, bx - 2 + i + 0.5, by + 2.5);
-  for (let i = 0; i < 2; i++) { addUnit(g, 'spear', 1, bx - 4 + 0.5, by + i + 0.5); addUnit(g, 'archer', 1, bx - 5 + 0.5, by + i + 0.5); }
+  for (let i = 0; i < 2; i++) { addUnit(g, 'club', 1, bx - 4 + 0.5, by + i + 0.5); addUnit(g, 'sling', 1, bx - 5 + 0.5, by + i + 0.5); }
   const k = g.byId.get(p.keep); const h = addUnit(g, PANTH[p.pantheon].hero, 1, k.x - 2.5, k.y + 2.5); p.hero = h.id;
   g.ai = { nextWave: g.diff.first, wave: 0, lastAge: 0, alarm: null, pick: 0, workshopAt: R(3, 3, 3, 3), muster: R(5, 0, 1, 1) };
 }
@@ -31,9 +31,11 @@ export function tickAI(g) {
   const p = g.players[1], A = g.ai, D = g.diff, keep = g.byId.get(p.keep);
   if (!keep) return;
   const t = D.trickle; p.res.food += 2.0 * t; p.res.wood += 1.4 * t; p.res.gold += 1.0 * t; p.res.stone += 0.4 * t;
+  // az őskorban vadászik is: a közeli szarvast elejti
+  if (p.age < 0 && (g.time | 0) % 15 === 0) { const hv = g.units.filter(u => u.owner === 1 && u.type === 'villager' && u.order.t === 'gather').slice(0, 2), dr = g.units.find(u => u.type === 'deer' && Math.hypot(u.x - keep.x, u.y - keep.y) < 20); if (dr && hv.length && !g.units.some(u => u.owner === 1 && u.tgt === dr.id)) cmdAttack(g, hv.map(u => u.id), dr.id); }
   const mine = g.units.filter(u => u.owner === 1), vil = mine.filter(u => !isMil(u)), army = mine.filter(isMil);
   // gazdaság
-  if (vil.length < 8 + 3 * p.age && keep.queue.length < 2) train(g, keep, 'villager');
+  if (vil.length < 8 + 3 * Math.max(0, p.age) && keep.queue.length < 2) train(g, keep, 'villager');
   const want = { 1: 0.4, 4: 0.2, 3: 0.3, 2: 0.1 }, cnt = { 1: 0, 2: 0, 3: 0, 4: 0 };
   for (const v of vil) if (v.order.t === 'gather') cnt[v.order.rt]++;
   for (const v of vil) {
@@ -53,14 +55,14 @@ export function tickAI(g) {
   if (!saving0(g, p, D) && (g.time | 0) % 20 === 0) { const k = ['atk', 'arm', 'wall'][A.wave % 3]; if (p.res.gold > 350 && p.res.food > 350 && p.res.stone > 250) research(g, 1, k); }
   // új épületek: malom, majd a Vaskorban fogadó
   { const [bx, by] = g.bases[1], tryB = (type, list) => { for (const [f, gg] of list) { const d = BLDS[type]; if (!place(g, 1, type, bx - f - (d.w - 1), by + gg, true)) return true; } return true; };
-    if (!A.mill && g.time > 80) A.mill = tryB('mill', [[-6, -4], [5, -6], [-3, -6], [6, 6]]);
+    if (!A.mill && p.age >= 0) A.mill = tryB('mill', [[-6, -4], [5, -6], [-3, -6], [6, 6]]);
     if (!A.tavern && p.age >= 1) A.tavern = tryB('tavern', [[5, 6], [-4, 6], [6, -5], [-6, 8]]); }
   // sereg
   const cap = Math.min(p.cap - vil.length, Math.round((7 + A.wave * 4 + p.age * 5) * D.army));
   const armyPop = army.reduce((s, u) => s + UNITS[u.type].pop, 0);
   const saving = !p.aging && p.age < 3 && g.time >= D.ageAt[p.age + 1] && armyPop >= 8;
   if (armyPop < cap && !saving) {
-    const comp = [['spear', 'archer'], ['sword', 'archer', 'spear'], ['knight', 'sword', 'archer'], ['musket', 'knight', 'sword']][p.age];
+    const comp = [['club', 'sling', 'club'], ['spear', 'archer'], ['sword', 'archer', 'spear'], ['knight', 'sword', 'archer'], ['musket', 'knight', 'sword']][p.age + 1];
     for (const b of g.blds) {
       if (b.owner !== 1 || !b.built || b.queue.length >= 2) continue;
       if (b.type === 'barracks') train(g, b, comp[A.pick++ % comp.length]);
