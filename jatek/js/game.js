@@ -86,6 +86,7 @@ function beginLevel(def) {
   G.shake = G.kick = G.swapT = G.hitT = G.dmgT = G.radioT = 0; G.radioQ = []; G.said = {}; G.noDmg = true; G.lowT = 0;
   $('msg').textContent = ''; $('radio').classList.add('hidden');
   if (G.daily && G.daily.mod === 1 && G.custom) for (const e of G.L.enemies) { e.hp *= 2; e.max *= 2; }
+  if (G.rogue) for (const e of G.L.enemies) { const k = 1 + 0.07 * (G.rogue.depth - 1); e.hp *= k; e.max *= k; }
   computeFlow();
   Render.buildLevel(G.L, def.theme);
 }
@@ -153,6 +154,8 @@ function openDoor(i, byPlayer) {
   if (byPlayer) {
     if (t === T_DOOR_R && !p.keyR) { msg('Piros kulcskártya kell!'); SFX.play('deny'); return; }
     if (t === T_DOOR_B && !p.keyB) { msg('Kék kulcskártya kell!'); SFX.play('deny'); return; }
+    if (t === T_DOOR_T && L.dstate[i] === 0) { msg('Ez az ajtó kapcsolóval nyílik.'); SFX.play('deny'); return; }
+    if (t === T_DOOR_G && L.dstate[i] === 0 && L.enemies.some(e => e.alert && e.state !== 'dead' && e.type !== 'turret' && Math.hypot(e.x - p.x, e.y - p.y) < 12)) { msg('Riadózár: amíg ellenfél van a közelben, nem nyílik.'); SFX.play('deny'); return; }
   }
   const st = L.dstate[i];
   const near = Math.abs(p.x - i % L.w) + Math.abs(p.y - (i / L.w | 0)) < 12;
@@ -171,7 +174,7 @@ function updateDoors(dt) {
     const i = L.active[k], st = L.dstate[i];
     if (st === 1) {
       L.door[i] += dt * 1.7;
-      if (L.door[i] >= 1) { L.door[i] = 1; L.dstate[i] = 2; L.dtimer[i] = 4; }
+      if (L.door[i] >= 1) { L.door[i] = 1; L.dstate[i] = 2; L.dtimer[i] = L.map[i] === T_DOOR_T ? 12 : 4; }
     } else if (st === 2) {
       if (L.map[i] === T_SECRET) { L.active.splice(k, 1); continue; }
       L.dtimer[i] -= dt;
@@ -190,6 +193,13 @@ function useAction() {
     if (x < 0 || y < 0 || x >= L.w || y >= L.h) return;
     const i = y * L.w + x, t = L.map[i];
     if (t === 0) {
+      const sw = L.items.find(it => it.type === 'switch' && (it.x | 0) === x && (it.y | 0) === y);
+      if (sw) {
+        if (sw.useT > G.time) return;
+        sw.useT = G.time + 2; SFX.play('power'); msg('Időzített ajtó nyitva – 12 másodperced van!');
+        for (let j = 0; j < L.map.length; j++) if (L.map[j] === T_DOOR_T) { if (L.dstate[j] === 2) L.dtimer[j] = 12; else openDoor(j, false); }
+        return;
+      }
       const term = L.items.find(it => it.type === 'terminal' && (it.x | 0) === x && (it.y | 0) === y);
       if (!term) continue;
       if (L.turretsOff) msg('A tornyok már ki vannak kapcsolva.');
@@ -327,8 +337,9 @@ function damagePlayer(d, sx, sy) {
   if (p.hp <= 0) {
     p.hp = 0; G.state = 'dead';
     unlockPointer(); hud(); Render.draw(); SFX.intensity(0);
-    $('b-cp').classList.toggle('hidden', !G.cp || !!G.survival);
+    $('b-cp').classList.toggle('hidden', !G.cp || !!G.survival || !!G.rogue);
     let txt = 'Az állomás téged is elnyelt.';
+    if (G.rogue) { rogueRecord(); txt = 'Behatolás vége: a(z) ' + G.rogue.depth + '. szintig jutottál, ' + p.score + ' ponttal. Legjobb: ' + rogueBest(); }
     if (G.survival) {
       const sv = Save.data.surv;
       if (!G.cheated) sv.push({ w: G.survival.wave, s: p.score });
@@ -463,7 +474,10 @@ function noiseAlert(range) {
   }
 }
 function fire(alt) {
-  const p = G.p, L = G.L, w = WEAPONS[p.cur], a = alt ? w.alt : null, cost = alt ? a.ammo : w.ammo;
+  const p = G.p, L = G.L, w = WEAPONS[p.cur], a = alt ? w.alt : null, md = upLv('m' + p.cur);
+  let cost = alt ? a.ammo : w.ammo;
+  if (!alt && p.cur === 5 && md === 2) cost = 4;
+  if (!alt && p.cur === 2 && md === 2 && p.freeN) cost = 0;
   if (alt && p.altCool > 0) return;
   if (cost > p.ammo) {
     if (alt) { msg('Kevés az energia a másodlagos tüzeléshez!'); p.altCool = p.altMax = 0.6; return; }
@@ -473,13 +487,13 @@ function fire(alt) {
     p.cur = n; p.cool = 0.3; G.swapT = 0.2;
     return;
   }
-  p.ammo -= cost; p.fireT = 0.1;
+  p.ammo -= cost; p.fireT = 0.1; p.freeN = !p.freeN;
   if (alt) { p.altCool = p.altMax = a.cool * (1 - 0.2 * upLv('alt')); p.cool = Math.max(p.cool, 0.3); }
-  else p.cool = w.rate * (1 - 0.08 * upLv('rate'));
+  else p.cool = w.rate * (1 - 0.08 * upLv('rate')) * (md === 1 && p.cur === 1 ? 0.7 : md === 1 && p.cur === 5 ? 0.65 : md === 1 && p.cur === 3 ? 0.8 : 1);
   G.kick = KICK[p.cur] * (alt ? 1.7 : 1);
   if (p.cur >= 3 || alt) shake(alt ? 0.45 : 0.3);
   SFX.play(alt ? a.sfx : w.sfx);
-  const mul = 1 + 0.12 * upLv('dmg'), roll = () => (w.dmg[0] + Math.random() * (w.dmg[1] - w.dmg[0])) * mul;
+  const mul = (1 + 0.12 * upLv('dmg')) * (md === 2 && p.cur === 1 ? 1.35 : md === 2 && p.cur === 3 ? 1.3 : 1), roll = () => (w.dmg[0] + Math.random() * (w.dmg[1] - w.dmg[0])) * mul;
   if (w.kind === 'melee') {
     if (alt) { // lökéshullám: körben sebez, hátralök és megbénít
       flash(p.x, p.y, false, FX_COL.w0); burst(p.x, 0.4, p.y, 18, 4, FX_COL.w0, 0.02, 2.5, 0.35);
@@ -502,10 +516,12 @@ function fire(alt) {
   if (w.kind === 'hit') {
     let n = w.pellets || 1, spread = w.spread, pierce = !!w.pierce, k = 1;
     if (alt) { if (p.cur === 5) k = 2.2; else if (p.cur === 1) { pierce = true; k = 3; spread = 0; } else if (p.cur === 2) { n = 5; spread = 0.02; } else { n *= 2; spread = 0.34; } }
+    if (md === 1 && p.cur === 2) spread *= 0.3;
+    if (p.cur === 4) { if (md === 1) spread *= 0.5; else if (md === 2) n += alt ? 6 : 3; }
     let d = 0, ang = p.a;
     for (let i = 0; i < n; i++) { ang = p.a + (Math.random() - 0.5) * spread; d = shootRay(ang, roll() * k, pierce); }
     G.tracerT = alt ? 0.09 : 0.05; G.tracerDist = d; G.tracerAng = n > 1 ? p.a : ang;
-  } else { const pr = spawnProj(p.x, p.y, p.a, alt ? 8 : 11, roll() * (alt ? 2.2 : 1), true, 'P'); pr.big = !!alt; }
+  } else { const pr = spawnProj(p.x, p.y, p.a, (alt ? 8 : 11) * (md === 1 ? 1.6 : 1), roll() * (alt ? 2.2 : 1), true, 'P'); pr.big = !!alt; }
   noiseAlert(11);
 }
 function grenRange() { return 7.2 * Math.max(0.35, Math.min(1.5, 1 + (G.p.pitch || 0) * 1.1)); }
@@ -800,10 +816,11 @@ function autoUse(dt) {
     if (x < 0 || y < 0 || x >= L.w || y >= L.h) break;
     const i = y * L.w + x, t = L.map[i];
     if (t === 0) {
-      if (!L.turretsOff && L.items.some(it => it.type === 'terminal' && (it.x | 0) === x && (it.y | 0) === y)) { useAction(); G.useT = 1; }
+      if (L.items.some(it => (it.type === 'switch' ? !(it.useT > G.time) : it.type === 'terminal' && !L.turretsOff) && (it.x | 0) === x && (it.y | 0) === y)) { useAction(); G.useT = 1; }
       else continue;
     } else if (t === T_DOOR || (t === T_DOOR_R && p.keyR) || (t === T_DOOR_B && p.keyB)) { if (!L.dstate[i]) useAction(); }
-    else if (t === T_DOOR_R || t === T_DOOR_B) { if (!(G.denyT > G.time)) { useAction(); G.denyT = G.time + 3; } }
+    else if (t === T_DOOR_G) { if (!L.dstate[i] && !(G.denyT > G.time)) { useAction(); G.denyT = G.time + 3; } }
+    else if (t === T_DOOR_R || t === T_DOOR_B || t === T_DOOR_T) { if (!L.dstate[i] && !(G.denyT > G.time)) { useAction(); G.denyT = G.time + 3; } }
     else if (t === T_EXIT) { useAction(); G.useT = 1.5; }
     else if (t === 1 || t === T_SECRET) show = true;
     break;
@@ -1017,7 +1034,7 @@ function drawMinimap() {
     const i = y * L.w + x;
     if (!L.seen[i]) continue;
     const t = L.map[i];
-    g.fillStyle = t === 0 ? '#1d2a33' : t === T_EXIT ? '#39ff6a' : t === T_DOOR ? '#2bd66a' : t === T_DOOR_R ? '#ff3030' : t === T_DOOR_B ? '#3a7bff' : (t === T_SECRET && L.door[i] > 0) ? '#b07aff' : '#6b7884';
+    g.fillStyle = t === 0 ? '#1d2a33' : t === T_EXIT ? '#39ff6a' : t === T_DOOR ? '#2bd66a' : t === T_DOOR_R ? '#ff3030' : t === T_DOOR_B ? '#3a7bff' : t === T_DOOR_T ? '#ffd23a' : t === T_DOOR_G ? '#ff7ad9' : (t === T_SECRET && L.door[i] > 0) ? '#b07aff' : '#6b7884';
     g.fillRect(Math.round(60 + (x - p.x) * S), Math.round(60 + (y - p.y) * S), S, S);
   }
   g.save(); g.translate(60, 60); g.rotate(p.a);
@@ -1104,10 +1121,10 @@ function resetInput() {
   $('joy-base').classList.add('hidden');
 }
 function mainMenu() {
-  G.state = 'menu'; G.custom = null; G.survival = null; G.daily = null;
+  G.state = 'menu'; G.custom = null; G.survival = null; G.daily = null; G.rogue = null;
   setPlayUI(false); unlockPointer(); SFX.music(0);
   if (!G.menuScene) loadMenuScene();
-  dailyLabel();
+  dailyLabel(); $('b-rogue').querySelector('small').textContent = 'véletlen pályák, egy élet · legjobb: ' + rogueBest();
   $('b-ngp').classList.toggle('hidden', !Save.data.ngp);
   $('b-continue').classList.toggle('hidden', !Save.data.run);
   showScreen('s-main');
@@ -1220,9 +1237,98 @@ function lbSend(di, score) {
       $('stats-table').insertAdjacentHTML('beforeend', '<tr><td colspan="2">— Mai ranglista —</td></tr>' + list.slice(0, 10).map((r, i) => '<tr><td>' + (i + 1) + '. ' + String(r.nev).replace(/[<>&]/g, '') + '</td><td>' + (r.pont | 0) + '</td></tr>').join(''));
     }).catch(() => {});
 }
+/* ---------- Behatolás: véletlen pályák, egy élet ---------- */
+function rng32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const ROGUE_NAMES = ['Raktársor', 'Szervizszint', 'Gépház', 'Laborfolyosó', 'Rakodó', 'Elosztó', 'Tárolók', 'Legénységi szárny'];
+function genLevel(depth, seed) {
+  for (let tryN = 0; tryN < 20; tryN++) {
+    const R = rng32(seed + tryN * 7919), ri = n => (R() * n) | 0;
+    const cols = depth > 4 ? 4 : 3, rws = depth > 1 ? 3 : 2, CW = 8, CH = 7, W = cols * CW + 1, H = rws * CH + 1;
+    const g = []; for (let y = 0; y < H; y++) g.push(new Array(W).fill('.'));
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x % CW === 0 || y % CH === 0) g[y][x] = (x === 0 || y === 0 || x === W - 1 || y === H - 1) ? '#' : (R() < 0.75 ? '#' : '%');
+    // feszítőfa a szobák között
+    const n = cols * rws, par = new Array(n).fill(-1), dep = new Array(n).fill(0), seen = new Array(n).fill(false), edges = [];
+    const start = ri(n), st = [start]; seen[start] = true;
+    const nb = c => { const x = c % cols, y = (c / cols) | 0, o = []; if (x > 0) o.push(c - 1); if (x < cols - 1) o.push(c + 1); if (y > 0) o.push(c - cols); if (y < rws - 1) o.push(c + cols); return o; };
+    while (st.length) { const c = st[st.length - 1], o = nb(c).filter(k => !seen[k]); if (!o.length) { st.pop(); continue; } const k = o[ri(o.length)]; seen[k] = true; par[k] = c; dep[k] = dep[c] + 1; edges.push([c, k]); st.push(k); }
+    let exit = start; for (let c = 0; c < n; c++) if (dep[c] > dep[exit]) exit = c;
+    for (let k = 0; k < 2; k++) { const c = ri(n), o = nb(c).filter(q => q !== exit && c !== exit && par[q] !== c && par[c] !== q); if (o.length) edges.push([c, o[ri(o.length)]]); }
+    const keyed = depth >= 2;
+    for (const [a, b] of edges) {
+      const ax = a % cols, ay = (a / cols) | 0, bx = b % cols, by = (b / cols) | 0;
+      let ch = 'D'; if (keyed && (a === exit || b === exit)) ch = 'R'; else if (depth >= 3 && R() < 0.2) ch = 'N';
+      if (ay === by) g[ay * CH + 2 + ri(CH - 3)][Math.max(ax, bx) * CW] = ch; else g[Math.max(ay, by) * CH][ax * CW + 2 + ri(CW - 3)] = ch;
+    }
+    const cell = (c, fx, fy) => [(c % cols) * CW + 1 + fx, ((c / cols) | 0) * CH + 1 + fy]; // szobán belül 7×6 mező
+    const free = (c, inner) => { for (let k = 0; k < 40; k++) { const [x, y] = inner ? cell(c, 1 + ri(5), 1 + ri(4)) : cell(c, ri(7), ri(6)); if (g[y][x] === '.') return [x, y]; } return null; };
+    const put = (c, ch, inner) => { const q = free(c, inner); if (q) g[q[1]][q[0]] = ch; return q; };
+    { const [x, y] = cell(start, 3, 3); g[y][x] = '>'; }
+    { const [x, y] = cell(exit, 3, 2); g[y][x] = 'X'; }
+    const others = []; for (let c = 0; c < n; c++) if (c !== start && c !== exit) others.push(c);
+    if (keyed) put(others[ri(others.length)], 'r');
+    // díszlet és akadályok (csak a szobák belsejében, hogy ajtót ne zárjanak el)
+    for (let c = 0; c < n; c++) { const k = ri(4); for (let i = 0; i < k; i++) put(c, 'tlotCL'[ri(6)], true); }
+    if (depth >= 3) for (let i = 0; i < 1 + ri(2); i++) put(others[ri(others.length)], 'J', true);
+    if (depth >= 2 && R() < 0.5) put(others[ri(others.length)], 'T', true);
+    const pool = ['a', 'b']; if (depth >= 2) pool.push('d', 'a'); if (depth >= 3) pool.push('c', 'e'); if (depth >= 4) pool.push('f', 'b'); if (depth >= 5) pool.push('n', 'f');
+    const foes = Math.min(26, 4 + depth * 2 + ri(3));
+    for (let i = 0; i < foes; i++) put(i < 2 ? exit : (R() < 0.15 ? exit : others[ri(others.length)]), pool[ri(pool.length)]);
+    for (let c = 0; c < n; c++) { if (R() < 0.55) put(c, 'm'); if (R() < 0.3) put(c, 'h'); if (R() < 0.25) put(c, '$'); if (R() < 0.12) put(c, 'g'); if (R() < 0.1) put(c, 's'); }
+    const rows = g.map(r => r.join(''));
+    // ellenőrzés: a kulcs kulcsos ajtó nélkül, a kijárat kulccsal elérhető; különben új próbálkozás
+    const reach = (useKey) => { const sn = new Set(), q = [cell(start, 3, 3)]; sn.add(q[0].join()); let key = false, ex = false;
+      while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, ch = rows[ny][nx], id = nx + ',' + ny; if (sn.has(id)) continue;
+        if (ch === 'X') { ex = true; continue; } if (ch === '#' || ch === '%') continue; if (ch === 'R' && !useKey) continue; if ('tloTCL'.includes(ch)) continue;
+        if (ch === 'r') key = true; sn.add(id); q.push([nx, ny]); } } return { key, ex, sn }; };
+    const a = reach(false), b = reach(true);
+    if ((keyed && !a.key) || !b.ex) continue;
+    let ok = true; for (let y = 0; y < H && ok; y++) for (let x = 0; x < W; x++) if ('abcdefnmh$gsrJ'.includes(rows[y][x]) && !b.sn.has(x + ',' + y)) { ok = false; break; }
+    if (!ok) continue;
+    const th = LEVELS[ri(LEVELS.length)].theme;
+    return { name: ROGUE_NAMES[ri(ROGUE_NAMES.length)] + ' · ' + depth + '. szint', theme: { amb: th.amb, lamp: th.lamp, fog: th.fog }, par: 50 + n * 18, rows,
+      radio: { start: depth === 1 ? 'Behatolás: nincs visszaút és nincs mentés. Minden szint után választhatsz egy jutalmat.' : '', low: 'Kevés az életerőd – itt nincs második esély.' } };
+  }
+  return LEVELS[0];
+}
+function startRogue() {
+  G.cheated = G.god = false; G.daily = null; G.survival = null; G.ngp = false; G.diffIdx = 1; G.diff = DIFFS[1];
+  G.rogue = { depth: 1, seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0 };
+  G.snap = { hp: 100, armor: 0, ammo: 60, weapons: [true, true, false, false, false, false], cur: 1, score: 0, chips: 0, up: {}, gren: 2 };
+  rogueLevel();
+}
+function rogueLevel() { G.custom = genLevel(G.rogue.depth, G.rogue.seed + G.rogue.depth * 104729); G.cp = null; startLevel(); }
+function rogueBest() { const r = Save.data.rogue; return r ? r.depth + '. szint (' + r.score + ' pont)' : '–'; }
+function rogueRecord() {
+  if (G.cheated) return; const r = Save.data.rogue, d = G.rogue.depth, s = G.p.score;
+  if (!r || d > r.depth || (d === r.depth && s > r.score)) { Save.data.rogue = { depth: d, score: s }; Save.store(); }
+}
+// szint után három véletlen jutalom közül egy
+function roguePerks() {
+  const sn = G.snap, pool = [];
+  pool.push(['Elsősegély', '+45 életerő', () => { sn.hp = Math.min(100 + 20 * (sn.up.hp || 0), sn.hp + 45); }]);
+  pool.push(['Energiacellák', '+70 energia', () => { sn.ammo = Math.min(MAX_AMMO, sn.ammo + 70); }]);
+  pool.push(['Pajzs', '+50 pajzs', () => { sn.armor = Math.min(100, sn.armor + 50); }]);
+  pool.push(['Gránátok', '+2 gránát', () => { sn.gren = Math.min(3 + (sn.up.gren || 0), sn.gren + 2); }]);
+  const nw = [4, 2, 3, 5].find(k => !sn.weapons[k]);
+  if (nw) { const f = () => { sn.weapons[nw] = true; sn.cur = nw; }; pool.push(['Új fegyver: ' + WEAPONS[nw].name, 'azonnal a kezedbe kerül', f], ['Új fegyver: ' + WEAPONS[nw].name + ' ', 'azonnal a kezedbe kerül', f]); }
+  for (const [id, name, desc, cost] of UPGRADES) if ((sn.up[id] || 0) < cost.length) pool.push([name, desc, () => { sn.up[id] = (sn.up[id] || 0) + 1; if (id === 'hp') sn.hp += 20; }]);
+  for (const k in MODS) if (sn.weapons[k] && !sn.up['m' + k]) MODS[k].forEach((m, j) => pool.push([WEAPONS[k].name + ': ' + m[0], m[1], () => { sn.up['m' + k] = j + 1; }]));
+  const pick = [];
+  while (pick.length < 3 && pool.length) { const c = pool.splice((Math.random() * pool.length) | 0, 1)[0]; if (!pick.some(q => q[0].trim() === c[0].trim())) pick.push(c); }
+  $('shop-title').textContent = 'Válassz jutalmat'; $('shop-chips').textContent = 'Behatolás · ' + G.rogue.depth + '. szint teljesítve';
+  $('b-shop-go').classList.add('hidden');
+  const box = $('shop-list'); box.innerHTML = '';
+  for (const [name, desc, fn] of pick) {
+    const b = document.createElement('button'); b.innerHTML = name + '<small>' + desc + '</small>';
+    b.addEventListener('click', () => { fn(); SFX.play('weapon'); G.rogue.depth++; rogueLevel(); });
+    box.appendChild(b);
+  }
+  showScreen('s-shop', true);
+}
 function quitLevel() {
   setPlayUI(false); unlockPointer(); SFX.music(0);
-  if (G.daily) { G.daily = null; mainMenu(); }
+  if (G.rogue) { rogueRecord(); G.rogue = null; mainMenu(); }
+  else if (G.daily) { G.daily = null; mainMenu(); }
   else if (G.custom && !G.survival) { G.state = 'menu'; G.custom = null; Editor.open(); }
   else mainMenu();
 }
@@ -1336,6 +1442,7 @@ function levelDone() {
   showScreen('s-stats', true);
 }
 function afterStats() {
+  if (G.rogue) { const p = G.p; G.snap = { hp: Math.ceil(p.hp), armor: Math.ceil(p.armor), ammo: p.ammo, weapons: p.weapons.slice(), cur: p.cur, score: p.score, chips: 0, up: Object.assign({}, p.up), gren: p.gren }; rogueRecord(); roguePerks(); return; }
   if (G.custom) { quitLevel(); return; }
   if (G.levelIdx + 1 >= LEVELS.length) afterShop(); else openShop();
 }
@@ -1343,6 +1450,7 @@ function afterStats() {
 function openShop() {
   const sn = G.snap;
   sn.up = sn.up || {}; sn.chips = sn.chips || 0;
+  $('shop-title').textContent = 'Fejlesztések'; $('b-shop-go').classList.remove('hidden');
   $('shop-chips').textContent = 'Adatchip: ' + sn.chips;
   const box = $('shop-list');
   box.innerHTML = '';
@@ -1357,6 +1465,17 @@ function openShop() {
       SFX.play('weapon'); Save.store(); openShop();
     });
     box.appendChild(b);
+  }
+  // fegyvermódosítás: fegyverenként a kettő közül csak az egyik vehető meg
+  for (const k in MODS) {
+    if (!sn.weapons[k]) continue;
+    MODS[k].forEach((m, j) => {
+      const have = sn.up['m' + k] || 0, b = document.createElement('button');
+      b.innerHTML = WEAPONS[k].name + ': ' + m[0] + '<small>' + m[1] + (have === j + 1 ? ' · beszerelve' : have ? ' · a másikat választottad' : ' · ára: ' + MOD_COST + ' chip') + '</small>';
+      b.disabled = !!have || sn.chips < MOD_COST;
+      b.addEventListener('click', () => { sn.chips -= MOD_COST; sn.up['m' + k] = j + 1; SFX.play('weapon'); Save.store(); openShop(); });
+      box.appendChild(b);
+    });
   }
   showScreen('s-shop', true);
 }
@@ -1580,6 +1699,7 @@ function setupMenus() {
   on('b-ngp', () => { G.pendingLevel = 0; G.pendingNgp = true; showDiff(); });
   on('b-surv', startSurvival);
   on('b-daily', playDaily);
+  on('b-rogue', startRogue);
   on('b-shop-go', afterShop);
   on('b-keys', showKeys);
   on('b-keys-reset', () => { Save.data.settings.keys = {}; Save.store(); showKeys(); });
@@ -1613,7 +1733,7 @@ function setupMenus() {
   on('b-start', () => startLevel(G.resumeCp));
   on('b-brief-back', mainMenu);
   on('b-resume', resume);
-  on('b-restart', () => { G.cp = null; if (G.survival) startSurvival(); else startLevel(); });
+  on('b-restart', () => { G.cp = null; if (G.survival) startSurvival(); else if (G.rogue) startRogue(); else startLevel(); });
   on('b-pause-set', () => { G.setBack = 's-pause'; showSettings(true); });
   on('b-pause-help', () => { G.helpBack = 's-pause'; showScreen('s-help', true); });
   on('b-quit', quitLevel);
@@ -1622,7 +1742,7 @@ function setupMenus() {
   on('b-cheat-back', () => showScreen('s-pause', true));
   $('cheat-in').addEventListener('keydown', e => { if (e.key === 'Enter') submitCheat(); });
   on('b-next', afterStats);
-  on('b-retry', () => { G.cp = null; if (G.survival) startSurvival(); else startLevel(); });
+  on('b-retry', () => { G.cp = null; if (G.survival) startSurvival(); else if (G.rogue) startRogue(); else startLevel(); });
   on('b-dead-quit', quitLevel);
   on('b-win-menu', mainMenu);
 

@@ -196,3 +196,11 @@ Minden szakasz végén játszható, élesíthető változat van.
 - Automata felbontás: tartósan lassú képnél először a felbontást csökkenti lépcsőkben, csak utána a minőséget.
 - Ranglista: a kliens és a Cloudflare Worker (`szerver/`) megvan, de nincs telepítve – a `data.js`-ben az `LB_URL` üres, amíg nincs szervercím. Élő szerverrel nem volt tesztelve.
 - Nem készült el: kapcsolók/időzített ajtók, robbanó csövek, kétjátékos mód.
+
+## 14. v11 – Behatolás mód, új ajtók, fegyvermódosítások (kész)
+
+- Behatolás: véletlenszerűen generált szobarács-pályák (kulcsos kijárattal, mélységgel erősödő ellenfelekkel), egy élet, szintenként három jutalom közül egy; a legjobb eredményt helyben tárolja.
+- Időzített ajtó (sárga) kapcsolóval: 12 másodpercig marad nyitva; riadózár (rózsaszín): nem nyílik, amíg riadóztatott ellenfél van a közelben. Mindkettő szerepel a 10–11. pályán és a generált pályákon (riadózár).
+- Fegyvermódosítások: fegyverenként kettő közül egy vehető (5 chip), a Behatolásban jutalomként is jöhet.
+- Nem készült el: új animált modellek (drón, pók, torony) – nem volt elérhető, stílusban illő szabad forrás; robbanó csövek (a robbanó tartály már megvan); a ranglista továbbra is szervercímre vár; kétjátékos mód (külön verzió, élő szerver kell hozzá).
+- A pályaszerkesztő palettájába az új ajtók és a kapcsoló nem kerültek be.
