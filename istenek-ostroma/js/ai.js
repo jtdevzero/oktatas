@@ -1,6 +1,6 @@
 // Istenek Ostroma – ellenséges várúr: kész várral indul, gazdálkodik, hullámokban ostromol
 import { MW, UNITS, BLDS, AGES, PANTH, POWERS } from './data.js';
-import { addBld, addUnit, place, train, ageUp, research, afford, cmdMove, cmdAttack, cmdGather, castPower, nearestRes, nearestFree, entDist } from './sim.js';
+import { addBld, addUnit, place, train, ageUp, research, heroAbility, afford, cmdMove, cmdAttack, cmdGather, castPower, nearestRes, nearestFree, entDist } from './sim.js';
 
 const W = MW;
 
@@ -96,6 +96,7 @@ export function tickAI(g) {
     for (const b of g.blds) if (b.owner === 0 && !BLDS[b.type].trap) { const dd = entDist(u.x, u.y, b) + (BLDS[b.type].wall ? 6 : 0); if (dd < bd) { bd = dd; best = b; } }
     if (best) cmdAttack(g, [u.id], best.id);
   }
+  { const h = g.byId.get(p.hero); if (h && h.tgt && (p.hcd || 0) <= g.time && g.units.some(u => u.owner === 0 && Math.hypot(u.x - h.x, u.y - h.y) < 3)) heroAbility(g, 1); }
   // isteni erő
   const key = PANTH[p.pantheon].power, pw = POWERS[key];
   if (p.res.favor >= pw.cost && (p.pcd[key] || 0) <= g.time) {

@@ -41,13 +41,24 @@ A Lőpor korában mindenki megkapja a Földrengést, ami falat és épületet d�
 
 - **Kovácsműhely**: élesebb fegyverek (+12% sebzés), erősebb páncél (−10% kapott sebzés), kőművesség (épületek −12% kapott sebzés). Mindhárom három szintű, koronként nyílik a következő; az ellenfél is használja.
 
+## Élő világ, ostrom, hadjárat
+
+- **Látvány**: kéményfüst, égő épület (30% életerő alatt, amíg meg nem javítják; a citadella nem ég le), por a mozgó sereg alatt, fáklyák éjjel, mozgó víz, 6 perces nappal–éjszaka kör, sérüléssel alacsonyodó fal.
+- **A harc köde**: csak az látszik, amit saját egység vagy épület lát; a felderített terület félhomályban marad, az ellenséges egység ott nem látszik.
+- **Ostrom**: íjász és muskétás beállhat az őrtoronyba (4) és a citadellába (8), bentről többet és messzebbre lő; a kapu forró szurokkal sebzi a közeli ellenséget; munkás javítja a sérült épületet.
+- **Hősképességek**: Héraklész földrengető csapása, Sigurd sárkányölő dühe, a fáraó fénye – töltési idővel, az ellenfél hőse is használja.
+- **Szörnyek**: szarv, egy szem, agyar, jégkorona, sakálfül a fejre illesztve; a szentély pantheononként más.
+- **Hadjárat**: három küldetés (Trója falai, Ragnarök hajnala, A fáraó haragja), egymás után nyílnak meg.
+- **Zene**: kódból szól, a pantheon hangsorán; támadás alatt felgyorsul, dobbal.
+- **Nincs még kész**: ostromtorony és létra, vizesárok, játékállás mentése, felvett zene.
+
 ## Technika
 
 - Statikus oldal, képfájl nélkül; a 3D megjelenítés a mappába másolt three.js-t használja, CDN nélkül.
 - Fix, 30 Hz-es szimuláció, a rajzolás ettől független és interpolált.
 - A szimuláció (`js/sim.js`, `js/ai.js`) nem használ DOM-ot, ezért Node-ból is futtatható gyorsított tesztre.
 - Útkeresés: A* a 72×72-es rácson. Ha nincs szabad út, „áttörő” útvonalat számol, amelyben az ellenséges fal drága, de járható; az egység a falhoz érve azt támadja.
-- Mentés: csak a beállítások (pantheon, nehézség, hang) kerülnek a localStorage-ba. Játékállás-mentés még nincs.
+- Mentés: a beállítások és a hadjárat állása kerül a localStorage-ba. Játékállás-mentés még nincs.
 
 ## Fájlok
 

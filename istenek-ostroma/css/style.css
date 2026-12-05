@@ -72,6 +72,9 @@ h2 { font-size: 16px; text-transform: uppercase; letter-spacing: .14em; color: #
 .card.on { border-color: #f0c63c; background: #f0c63c14; box-shadow: 0 0 18px #f0c63c33; }
 .card .crest { height: 46px; border-radius: 6px; margin-bottom: 6px; background: linear-gradient(135deg, var(--c1) 0 50%, var(--c2) 50% 100%); border: 1px solid #0006; }
 .card b { font-size: 20px; color: #f0c63c; } .card em { opacity: .8; margin-bottom: 4px; } .card span { font-size: 13px; } .card small { margin-top: 6px; color: #9fe39f; font-size: 13px; }
+#camp { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+#camp .card b { font-size: 17px; } #camp .card span { font-size: 12.5px; opacity: .9; }
+.card.lock { opacity: .45; filter: saturate(.3); }
 #diffs { display: flex; gap: 8px; flex-wrap: wrap; }
 .pill { padding: 7px 20px; border: 2px solid #5a4526; border-radius: 99px; background: #00000044; }
 .pill.on { border-color: #f0c63c; background: #f0c63c22; color: #f0c63c; }

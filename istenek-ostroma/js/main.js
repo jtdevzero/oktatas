@@ -1,14 +1,19 @@
 // Istenek Ostroma – kezelőfelület, bevitel, hang, fő ciklus
 import { TS, MW, MH, RES, RES_NAME, RES_TILE_NAME, AGES, PANTH, POWERS, UNITS, BLDS, BUILD_MENU, DIFF, UPS } from './data.js';
-import { newGame, step, cmdMove, cmdAttack, cmdGather, cmdFarm, cmdStop, canPlace, place, demolish, train, cancelTrain, trainList, ageUp, castPower, afford, research } from './sim.js';
+import { newGame, step, cmdMove, cmdAttack, cmdGather, cmdFarm, cmdStop, canPlace, place, demolish, train, cancelTrain, trainList, ageUp, castPower, afford, research, cmdRepair, cmdGarrison, ungarrison, heroAbility, GAR_MAX, HERO_AB } from './sim.js';
 import { init3d, render, buildTerrain, drawMinimap, buildMiniBase, setCam, groundAt, project, pickUnit, pickBld } from './render3d.js';
+const MISSIONS = [
+  { name: 'Trója falai', pantheon: 'greek', diff: 'easy', seed: 11, text: 'Zeusz parancsára Héraklész hadat vezet a tenger túlpartjára. Építs tábort, törd át a falat, és döntsd le az ellenség citadelláját!' },
+  { name: 'Ragnarök hajnala', pantheon: 'norse', diff: 'normal', seed: 23, text: 'Odin hollói rossz hírt hoztak: idegen sereg közeleg. Sigurddal tartsd a várat, amíg megerősödsz, aztán vidd el hozzájuk a telet.' },
+  { name: 'A fáraó haragja', pantheon: 'egypt', diff: 'hard', seed: 37, text: 'Ré népe ellen lázadók emeltek várat. Menész fáraó nem tűr vetélytársat – de az ellenség gyors és könyörtelen.' },
+];
 import { loadModels } from './models.js';
 
 const $ = id => document.getElementById(id);
 const cv = $('cv'), mini = $('mini'), miniBase = document.createElement('canvas');
 miniBase.width = miniBase.height = mini.width;
 init3d(cv, $('ov'));
-let g = null, ui = null, prefs = { pantheon: 'greek', diff: 'normal', mute: false };
+let g = null, ui = null, prefs = { pantheon: 'greek', diff: 'normal', mute: false, camp: 0 };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem('istenek-ostroma-v1') || '{}')); } catch (e) { /* nincs mentés */ }
 const savePrefs = () => { try { localStorage.setItem('istenek-ostroma-v1', JSON.stringify(prefs)); } catch (e) { /* privát mód */ } };
 
@@ -52,6 +57,37 @@ function sfx(k) {
   }
 }
 
+// ---------- zene: kódból, a pantheon hangsorán; csatában gyorsul ----------
+let mus = null; const SCALE = { greek: [0, 2, 3, 5, 7, 9, 10], norse: [0, 2, 3, 5, 7, 8, 10], egypt: [0, 1, 4, 5, 7, 8, 10] };
+function musicInit() {
+  if (!ac) return;
+  if (!mus) {
+    const out = ac.createGain(); out.gain.value = 0; out.connect(ac.destination);
+    const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420; f.connect(out);
+    const dr = [110, 165, 220.6].map((fr, i) => { const o = ac.createOscillator(), gn = ac.createGain(); o.type = i === 2 ? 'triangle' : 'sawtooth'; o.frequency.value = fr; gn.gain.value = i === 2 ? 0.05 : 0.035; o.connect(gn).connect(f); o.start(); return o; });
+    mus = { out, dr, next: 0, step: 0, last: 0 };
+  }
+  mus.next = ac.currentTime + 0.5;
+}
+function musicTick() {
+  if (!g) return;
+  if (!mus) { if (ac) musicInit(); return; }
+  const on = !prefs.mute && !ui.paused && !g.over; mus.out.gain.setTargetAtTime(on ? 0.55 : 0, ac.currentTime, 0.5);
+  if (!on) { mus.next = ac.currentTime + 0.3; return; }
+  const battle = g.time - (g.alertT == null ? -99 : g.alertT) < 14, beat = battle ? 0.28 : 0.62, sc = SCALE[g.players[0].pantheon];
+  while (mus.next < ac.currentTime + 0.25) {
+    const t = mus.next; mus.step++;
+    if (Math.random() < (battle ? 0.7 : 0.42)) {
+      let i = mus.last + ((Math.random() * 5 | 0) - 2); i = Math.max(0, Math.min(sc.length * 2 - 1, i)); mus.last = i;
+      const fr = 220 * Math.pow(2, (sc[i % sc.length] + 12 * (i / sc.length | 0)) / 12), o = ac.createOscillator(), gn = ac.createGain();
+      o.type = 'triangle'; o.frequency.value = fr; gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(battle ? 0.11 : 0.085, t + 0.02); gn.gain.exponentialRampToValueAtTime(0.0001, t + (battle ? 0.5 : 1.4));
+      o.connect(gn).connect(mus.out); o.start(t); o.stop(t + 1.5);
+    }
+    if (battle && mus.step % 2 === 0 || !battle && mus.step % 8 === 0) { const o = ac.createOscillator(), gn = ac.createGain(); o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.18); gn.gain.setValueAtTime(battle ? 0.3 : 0.14, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.25); o.connect(gn).connect(mus.out); o.start(t); o.stop(t + 0.3); }
+    mus.next += beat;
+  }
+}
+
 // ---------- kezdőképernyő ----------
 function buildStart() {
   $('panths').innerHTML = Object.entries(PANTH).map(([k, p]) => `
@@ -59,27 +95,32 @@ function buildStart() {
       <span class="crest"></span><b>${p.name}</b><em>${p.god} népe</em>
       <span>Hős: ${UNITS[p.hero].name}</span><span>Lények: ${p.myth.map(m => UNITS[m].name).join(', ')}</span>
       <span>Isteni erő: ${POWERS[p.power].name}</span><small>${p.bonus}</small></button>`).join('');
+  $('camp').innerHTML = MISSIONS.map((m, i) => `<button class="card ${i > prefs.camp ? 'lock' : ''}" data-m="${i}"><b>${i + 1}. ${m.name}</b><em>${PANTH[m.pantheon].name} · ${DIFF[m.diff].name}${i < prefs.camp ? ' · teljesítve' : i > prefs.camp ? ' · zárolva' : ''}</em><span>${m.text}</span></button>`).join('');
   $('diffs').innerHTML = Object.entries(DIFF).map(([k, d]) => `<button class="pill ${k === prefs.diff ? 'on' : ''}" data-d="${k}">${d.name}</button>`).join('');
 }
 $('panths').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { prefs.pantheon = b.dataset.p; buildStart(); } });
 $('diffs').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { prefs.diff = b.dataset.d; buildStart(); } });
 let modelsP = null;
 function preload() { if (!modelsP) modelsP = loadModels(k => { $('go').textContent = k < 1 ? `Betöltés… ${Math.round(k * 100)}%` : 'Csata indítása'; }).catch(() => {}); return modelsP; }
-$('go').addEventListener('click', async () => { if ($('go').disabled) return; $('go').disabled = true; savePrefs(); await preload(); $('go').disabled = false; $('go').textContent = 'Csata indítása'; startGame(); });
+async function launch(mi) { if ($('go').disabled) return; $('go').disabled = true; savePrefs(); await preload(); $('go').disabled = false; $('go').textContent = 'Csata indítása'; startGame(mi); }
+$('go').addEventListener('click', () => launch(null));
+$('camp').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; const i = +b.dataset.m; if (i > prefs.camp) return; launch(i); });
 $('again').addEventListener('click', () => { $('end').hidden = true; $('hud').hidden = true; g = null; $('start').hidden = false; });
 document.querySelectorAll('[data-help]').forEach(b => b.addEventListener('click', () => { $('help').hidden = !$('help').hidden; }));
 
-function startGame() {
+function startGame(mi) {
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; }
   const seed = +new URLSearchParams(location.search).get('seed') || 0;
-  g = newGame({ pantheon: prefs.pantheon, diff: prefs.diff, seed });
+  const ms = mi != null ? MISSIONS[mi] : null;
+  g = newGame(ms ? { pantheon: ms.pantheon, diff: ms.diff, seed: ms.seed } : { pantheon: prefs.pantheon, diff: prefs.diff, seed });
   buildTerrain(g);
   ui = { sel: new Set(), mode: null, drag: null, mx: -1, my: -1, inside: false, cam: { x: 0, y: 0, z: 1 }, pings: [], paused: false, speed: 1, shake: 0, lastPanel: '', lastTop: '', keys: {}, lastClick: { t: 0, type: null }, wallLine: null, miniT: 0, hudT: 0, tp: new Map(), boxMode: false, lp: 0, hudA: 40, hudB: 190 };
   $('hud').hidden = false; refreshHud();
   ui.cam.z = Math.max(0.5, Math.min(0.95, vw() / 560, (vh() - ui.hudA - ui.hudB) / 420));
   const k = g.byId.get(g.players[0].keep); centerOn(k.x, k.y);
   $('start').hidden = true; $('hud').hidden = false; $('end').hidden = true;
-  toast(`${PANTH[g.players[0].pantheon].god} népe vagy. Az ellenfél: ${PANTH[g.players[1].pantheon].name} (${PANTH[g.players[1].pantheon].god}). Építkezz, mielőtt megjön az első ostrom!`, 7000);
+  ui.mission = mi; musicInit();
+  if (ms) toast(`${ms.name}: ${ms.text}`, 12000); else toast(`${PANTH[g.players[0].pantheon].god} népe vagy. Az ellenfél: ${PANTH[g.players[1].pantheon].name} (${PANTH[g.players[1].pantheon].god}). Építkezz, mielőtt megjön az első ostrom!`, 7000);
   window.__ist = { g, ui, project: (x, y, h) => { syncCam(); return project(x, y, h || 0); } };
 }
 
@@ -117,6 +158,8 @@ function command(wx, wy, amove) {
   if (!us.length) { for (const e of selEnts()) if (e.kind === 'b' && e.owner === 0 && BLDS[e.type].train) { e.rally = { x: wx, y: wy }; marker(wx, wy, '#fff'); } return; }
   const ids = us.map(u => u.id), e = pick(wx, wy), tx = wx | 0, ty = wy | 0, inb = tx >= 0 && ty >= 0 && tx < MW && ty < MH;
   if (amove) { cmdMove(g, ids, wx, wy, true); marker(wx, wy, '#ff9d5e'); }
+  else if (e && e.owner === 0 && e.kind === 'b' && GAR_MAX[e.type] && cmdGarrison(g, ids, e.id)) { marker(e.x, e.y, '#9fd0ff'); toast('A lövészek beállnak az épületbe: többet és messzebbre lő.', 2500); }
+  else if (e && e.owner === 0 && e.kind === 'b' && e.hp < e.maxHp && e.built && cmdRepair(g, ids, e.id)) marker(e.x, e.y, '#ffe680');
   else if (e && e.owner !== 0) { cmdAttack(g, ids, e.id); marker(e.x, e.y, '#ff5e4e'); }
   else if (inb && g.resT[ty * MW + tx]) {
     const vil = us.filter(u => u.type === 'villager').map(u => u.id), rest = us.filter(u => u.type !== 'villager').map(u => u.id);
@@ -160,6 +203,8 @@ function doAct(act) {
   else if (a === 'cancel') { const b = selEnts().find(e => e.kind === 'b' && e.owner === 0); if (b) cancelTrain(g, b, +arg); }
   else if (a === 'age') fail(ageUp(g, 0));
   else if (a === 'research') fail(research(g, 0, arg));
+  else if (a === 'hero') fail(heroAbility(g, 0));
+  else if (a === 'ungar') { for (const e of selEnts()) if (e.kind === 'b' && e.owner === 0) ungarrison(g, e); }
   else if (a === 'stop') cmdStop(g, ownUnits().map(u => u.id));
   else if (a === 'amove') setMode({ t: 'amove' });
   else if (a === 'demolish') { for (const e of selEnts()) if (e.owner === 0 && e.kind === 'b') demolish(g, e.id); ui.sel.clear(); }
@@ -263,7 +308,8 @@ function tap(wx, wy) {
     return;
   }
   const e = pick(wx, wy);
-  if (e && e.owner === 0 && !(e.type === 'farm' && ownUnits().some(u => u.type === 'villager'))) { clickSelect(wx, wy, false); ui.lastPanel = ''; }
+  const ou = ownUnits(), special = e && e.owner === 0 && e.kind === 'b' && ((e.type === 'farm' && ou.some(u => u.type === 'villager')) || (e.hp < e.maxHp && e.built && ou.some(u => u.type === 'villager')) || (GAR_MAX[e.type] && ou.some(u => UNITS[u.type].cls === 'arch')));
+  if (e && e.owner === 0 && !special) { clickSelect(wx, wy, false); ui.lastPanel = ''; }
   else if (ownUnits().length || selEnts().some(s => s.kind === 'b' && s.owner === 0)) command(wx, wy, false);
   else { ui.sel = new Set(e ? [e.id] : []); ui.lastPanel = ''; }
 }
@@ -323,6 +369,7 @@ function panelHTML() {
     h += '</div><div class="grid">'; let key = 1;
     if (e.built) for (const t of trainList(g, e)) { const u = UNITS[t], locked = p.age < u.age; h += btn('train:' + t, u.name, locked ? AGES[u.age].name : costHTML(u.cost), `${u.name} – ${u.desc} Életerő ${u.hp}, sebzés ${u.atk}${u.rng ? ', lőtáv ' + u.rng : ''}. Ár: ${costTip(u.cost)}.`, locked || !afford(p, u.cost), key++); }
     if (e.built && e.type === 'smith') for (const k of Object.keys(UPS)) { const u = UPS[k], l = p.up[k] + 1, mx = l > 3, lock = l > p.age + 1; h += btn('research:' + k, `${u.name} ${'I'.repeat(Math.min(3, l))}`, mx ? 'kész' : lock ? AGES[Math.min(3, l - 1)].name : costHTML(u.cost(l)), `${u.name} – ${u.desc}${mx ? '' : ' Ár: ' + costTip(u.cost(l)) + '.'}`, mx || lock || !afford(p, u.cost(l)), key++); }
+    if (GAR_MAX[e.type] && e.built) h += btn('ungar', `Lövészek ki (${e.gar ? e.gar.length : 0}/${GAR_MAX[e.type]})`, '', 'Íjászt vagy muskétást küldhetsz az épületbe: jelöld ki őket, majd koppints az épületre. Bent többet és messzebbre lő.', !(e.gar && e.gar.length), null);
     if (e.type === 'keep') {
       if (p.aging) h += btn('none', 'Korszaklépés…', `${Math.round(p.aging.t / p.aging.time * 100)}%`, 'Folyamatban.', true, null);
       else if (p.age < 3) { const a = AGES[p.age + 1]; h += btn('age', '→ ' + a.name, costHTML(a.cost), `Lépj a következő korba: új egységek, épületek, erősebb tornyok. Ár: ${costTip(a.cost)}.`, !afford(p, a.cost), key++, 'gold'); }
@@ -336,6 +383,7 @@ function panelHTML() {
   else h += `<h3>${us.length} egység</h3><p>${tk.map(t => `${types[t]}× ${UNITS[t].name}`).join(', ')}</p>`;
   h += '</div><div class="grid">';
   if (tk.length === 1 && tk[0] === 'villager') return h + buildButtons() + '</div>';
+  const hero = us.find(x => HERO_AB[x.type]); if (hero) { const ab = HERO_AB[hero.type], cd = Math.max(0, (p.hcd || 0) - g.time); h += btn('hero', ab.name, cd > 0 ? Math.ceil(cd) + ' mp' : 'kész', ab.desc, cd > 0, 3, 'gold'); }
   return h + btn('amove', 'Támadó menet', 'T', 'Menet közben mindent megtámadnak, a falat is áttörik. Várostromhoz ezt használd!', false, 1, ui.mode && ui.mode.t === 'amove' ? 'on' : '') + btn('stop', 'Állj', 'X', 'Megállítja az egységeket.', false, 2) + btn('desel', 'Kijelölés törlése', 'Esc', '', false, null) + '</div>';
 }
 function powersHTML() {
@@ -374,6 +422,7 @@ $('hud').addEventListener('pointerdown', e => {
   const b = e.target.closest('[data-act]'); if (!b || !g) return; e.preventDefault(); e.stopPropagation();
   if (b.dataset.act === 'helpx') { $('help').hidden = false; return; }
   if (b.id === 'tbX' && b.classList.contains('dis')) return;
+  if (b.dataset.act === 'hero' && b.classList.contains('dis')) { fail('A hős képessége még töltődik.'); return; }
   if (b.classList.contains('dis') && !b.dataset.act.startsWith('power') && !b.dataset.act.startsWith('build')) { sfx('err'); const m = b.dataset.act.startsWith('train') || b.dataset.act.startsWith('research') ? 'Nincs elég nyersanyag, vagy korszakot kell lépned.' : null; if (m) toast(m); return; }
   doAct(b.dataset.act);
 });
@@ -417,12 +466,14 @@ function frame(now) {
   if (ui.mode && ui.mode.t === 'power' && ui.inside) { const [wx, wy] = toW(ui.mx, ui.my); v.power = { key: ui.mode.key, x: wx, y: wy }; }
   if (ui.drag && ui.drag.t === 'box') v.box = { x0: ui.drag.x0, y0: ui.drag.y0, x1: ui.mx, y1: ui.my };
   render(g, v);
+  musicTick();
   ui.hudT -= el; if (ui.hudT <= 0) { ui.hudT = 0.2; refreshHud(); }
   ui.miniT -= el; if (ui.miniT <= 0) { ui.miniT = 0.25; if (g.resDirty) { g.resDirty = false; buildMiniBase(g, miniBase); } ui.pings = ui.pings.filter(p => g.time - p.t < 3); drawMinimap(g, mini, [[0, ui.hudA], [vw(), ui.hudA], [vw(), vh() - ui.hudB], [0, vh() - ui.hudB]].map(q => groundAt(q[0], q[1])), ui.pings, g.time, miniBase); }
   if (g.over && $('end').hidden) {
     const win = g.over.winner === 0; $('end').hidden = false;
     $('endTitle').textContent = win ? 'Győzelem!' : 'Vereség'; $('endTitle').className = win ? 'win' : 'lose';
     $('endText').textContent = win ? `Az ellenség citadellája elesett. ${PANTH[g.players[0].pantheon].god} büszke rád! Játékidő: ${mmss(g.over.time)}.` : `A citadellád romokban hever. Kitartottál ${mmss(g.over.time)} percig – próbáld újra erősebb falakkal!`;
+    if (win && ui.mission != null) { if (ui.mission === prefs.camp) { prefs.camp = Math.min(MISSIONS.length, prefs.camp + 1); savePrefs(); } $('endText').textContent += ui.mission + 1 < MISSIONS.length ? ` Megnyílt a következő küldetés: ${MISSIONS[ui.mission + 1].name}.` : ' Végigvitted a hadjáratot!'; buildStart(); }
     if (win) sfx('age'); else sfx('quake');
   }
 }
