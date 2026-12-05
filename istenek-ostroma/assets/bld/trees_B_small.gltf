@@ -15,7 +15,7 @@
     "nodes" : [
         {
             "mesh" : 0,
-            "name" : "building_church_red"
+            "name" : "trees_B_small"
         }
     ],
     "materials" : [
@@ -32,7 +32,7 @@
     ],
     "meshes" : [
         {
-            "name" : "building_church_red",
+            "name" : "trees_B_small",
             "primitives" : [
                 {
                     "attributes" : {
@@ -63,61 +63,61 @@
         {
             "bufferView" : 0,
             "componentType" : 5126,
-            "count" : 2504,
+            "count" : 569,
             "max" : [
-                0.5144962668418884,
-                1.6450307369232178,
-                0.5950042605400085
+                0.6355760097503662,
+                0.9153724908828735,
+                0.635351300239563
             ],
             "min" : [
-                -0.5144963264465332,
-                -5.382299150369363e-06,
-                -0.5599977970123291
+                -0.6927986145019531,
+                -0.006497662980109453,
+                -0.5030813813209534
             ],
             "type" : "VEC3"
         },
         {
             "bufferView" : 1,
             "componentType" : 5126,
-            "count" : 2504,
+            "count" : 569,
             "type" : "VEC2"
         },
         {
             "bufferView" : 2,
             "componentType" : 5126,
-            "count" : 2504,
+            "count" : 569,
             "type" : "VEC3"
         },
         {
             "bufferView" : 3,
             "componentType" : 5123,
-            "count" : 4803,
+            "count" : 1980,
             "type" : "SCALAR"
         }
     ],
     "bufferViews" : [
         {
             "buffer" : 0,
-            "byteLength" : 30048,
+            "byteLength" : 6828,
             "byteOffset" : 0,
             "target" : 34962
         },
         {
             "buffer" : 0,
-            "byteLength" : 20032,
-            "byteOffset" : 30048,
+            "byteLength" : 4552,
+            "byteOffset" : 6828,
             "target" : 34962
         },
         {
             "buffer" : 0,
-            "byteLength" : 30048,
-            "byteOffset" : 50080,
+            "byteLength" : 6828,
+            "byteOffset" : 11380,
             "target" : 34962
         },
         {
             "buffer" : 0,
-            "byteLength" : 9606,
-            "byteOffset" : 80128,
+            "byteLength" : 3960,
+            "byteOffset" : 18208,
             "target" : 34963
         }
     ],
@@ -129,8 +129,8 @@
     ],
     "buffers" : [
         {
-            "byteLength" : 89736,
-            "uri" : "building_church_red.bin"
+            "byteLength" : 22168,
+            "uri" : "trees_B_small.bin"
         }
     ]
 }

@@ -591,7 +591,7 @@ function updUnit(g, u, dt) {
         if (rectDist(u.x, u.y, f) <= 1.25) {
           if (!f.built) return;
           u.path = null; if (u.ct !== 'food') { u.ct = 'food'; u.carry = 0; }
-          u.gt += dt * 0.55; u.anim += dt * 2; while (u.gt >= 1) { u.gt -= 1; u.carry++; }
+          u.gt += dt * 0.55 * (g.time - (g.players[u.owner].millT || -9) < 2 ? 1.3 : 1); u.anim += dt * 2; while (u.gt >= 1) { u.gt -= 1; u.carry++; }
           if (u.carry >= 10) toDrop(g, u);
         } else goNear(g, u, d, dt, [f.tx, f.ty, f.tx + f.w - 1, f.ty + f.h - 1]);
         return;
@@ -632,6 +632,8 @@ function updBld(g, b, dt) {
     }
   }
   // a súlyosan sérült épület ég, amíg meg nem javítják
+  if (b.type === 'mill') p.millT = g.time;
+  if (b.type === 'tavern') { b.ht = (b.ht || 0) - dt; if (b.ht <= 0) { b.ht = 1; for (const u of g.units) if (u.owner === b.owner && u.hp < u.maxHp && Math.hypot(u.x - b.x, u.y - b.y) < 6) u.hp = Math.min(u.maxHp, u.hp + 5); } }
   if (b.type === 'gate') { b.oil = (b.oil || 0) - dt; if (b.oil <= 0) { const vs = g.units.filter(u => u.owner !== b.owner && Math.hypot(u.x - b.x, u.y - b.y) < 1.8); for (const u of vs) hurt(g, u, 14 * (1 + 0.3 * p.age), b); b.oil = vs.length ? 3.5 : 0.5; if (vs.length) g.fx.push({ k: 'oil', x: b.x, y: b.y, t: 0, life: 0.8, r: 1.8 }); } }
   if (!d.wall && !d.trap && b.type !== 'farm' && b.type !== 'keep' && b.hp < b.maxHp * 0.3) { b.hp -= 2.5 * dt; if (b.hp <= 0) { kill(g, b); return; } }
   if (d.favor) p.res.favor = Math.min(300, p.res.favor + d.favor * dt);

@@ -9,8 +9,10 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) saveN
 window.addEventListener('pagehide', saveNow);
 const MISSIONS = [
   { name: 'Trója falai', pantheon: 'greek', diff: 'easy', seed: 11, text: 'Zeusz parancsára Héraklész hadat vezet a tenger túlpartjára. Építs tábort, törd át a falat, és döntsd le az ellenség citadelláját!' },
+  { name: 'A szoros őrei', pantheon: 'greek', diff: 'normal', seed: 19, goal: 480, text: 'Túlerő közeleg, erősítés csak később jön. Húzz falat, állíts íjászokat a tornyokba, és tarts ki nyolc percig!' },
   { name: 'Ragnarök hajnala', pantheon: 'norse', diff: 'normal', seed: 23, text: 'Odin hollói rossz hírt hoztak: idegen sereg közeleg. Sigurddal tartsd a várat, amíg megerősödsz, aztán vidd el hozzájuk a telet.' },
-  { name: 'A fáraó haragja', pantheon: 'egypt', diff: 'hard', seed: 37, text: 'Ré népe ellen lázadók emeltek várat. Menész fáraó nem tűr vetélytársat – de az ellenség gyors és könyörtelen.' },
+  { name: 'A Nílus kapuja', pantheon: 'egypt', diff: 'hard', seed: 31, goal: 600, text: 'A fáraó sírját fosztogatók ostromolják. Tíz percig kell kitartanod a könyörtelen rohamok ellen, míg Ré serege megérkezik.' },
+  { name: 'Istenek alkonya', pantheon: 'norse', diff: 'hard', seed: 37, text: 'Az utolsó csata. Az ellenség gyors és erős – építs ostromtornyot és katapultot, és döntsd le a citadellát, mielőtt ő dönt le téged.' },
 ];
 import { loadModels } from './models.js';
 
@@ -101,7 +103,7 @@ function buildStart() {
       <span>Hős: ${UNITS[p.hero].name}</span><span>Lények: ${p.myth.map(m => UNITS[m].name).join(', ')}</span>
       <span>Isteni erő: ${POWERS[p.power].name}</span><small>${p.bonus}</small></button>`).join('');
   { const sv = readSave(); $('cont').hidden = !sv; if (sv) { let t = 0; try { t = JSON.parse(sv.g).time; } catch (e) { /* sérült */ } $('cont').textContent = `Folytatás (${mmss(t)})`; } }
-  $('camp').innerHTML = MISSIONS.map((m, i) => `<button class="card ${i > prefs.camp ? 'lock' : ''}" data-m="${i}"><b>${i + 1}. ${m.name}</b><em>${PANTH[m.pantheon].name} · ${DIFF[m.diff].name}${i < prefs.camp ? ' · teljesítve' : i > prefs.camp ? ' · zárolva' : ''}</em><span>${m.text}</span></button>`).join('');
+  $('camp').innerHTML = MISSIONS.map((m, i) => `<button class="card ${i > prefs.camp ? 'lock' : ''}" data-m="${i}"><b>${i + 1}. ${m.name}</b><em>${PANTH[m.pantheon].name} · ${DIFF[m.diff].name} · ${m.goal ? 'kitartás' : 'ostrom'}${i < prefs.camp ? ' · teljesítve' : i > prefs.camp ? ' · zárolva' : ''}</em><span>${m.text}</span></button>`).join('');
   $('diffs').innerHTML = Object.entries(DIFF).map(([k, d]) => `<button class="pill ${k === prefs.diff ? 'on' : ''}" data-d="${k}">${d.name}</button>`).join('');
 }
 $('panths').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { prefs.pantheon = b.dataset.p; buildStart(); } });
@@ -406,10 +408,10 @@ function powersHTML() {
 const mmss = s => `${s / 60 | 0}:${String(s % 60 | 0).padStart(2, '0')}`;
 function topHTML() {
   const p = g.players[0], idle = g.units.filter(u => u.owner === 0 && u.type === 'villager' && u.order.t === 'idle').length;
-  const wl = Math.max(0, g.ai.nextWave - g.time);
+  const wl = Math.max(0, g.ai.nextWave - g.time), gl = ui.mission != null && MISSIONS[ui.mission].goal ? `<span class="age" data-tip="Eddig kell kitartanod">Kitartás: ${mmss(Math.max(0, MISSIONS[ui.mission].goal - g.time))}</span>` : '';
   return RES.map(k => `<span class="res" data-tip="${RES_NAME[k]}"><i class="r ${k}"></i>${Math.floor(p.res[k])}</span>`).join('') +
     `<span class="res ${p.pop >= p.cap ? 'warn' : ''}" data-tip="Népesség / férőhely">Nép: ${p.pop}/${p.cap}</span>` +
-    `<span class="age">${AGES[p.age].name}</span>` +
+    `<span class="age">${AGES[p.age].name}</span>` + gl +
     `<span class="wave ${wl < 30 ? 'warn' : ''}" data-tip="Ennyi idő múlva indul a következő ostrom."><span class="lg">Következő ostrom: </span><span class="sm">Ostrom: </span>${mmss(wl)}</span><span class="sp"></span>` +
     (idle ? `<button class="tb warn" data-act="idle" data-tip="Tétlen munkás kijelölése (V)">Tétlen: ${idle}</button>` : '') +
     `<span class="clock">${mmss(g.time)}</span>` +
@@ -476,6 +478,7 @@ function frame(now) {
   if (ui.drag && ui.drag.t === 'box') v.box = { x0: ui.drag.x0, y0: ui.drag.y0, x1: ui.mx, y1: ui.my };
   render(g, v);
   musicTick();
+  { const ms = ui.mission != null ? MISSIONS[ui.mission] : null; if (ms && ms.goal && !g.over && g.time >= ms.goal) g.over = { winner: 0, time: g.time }; }
   ui.saveT -= el; if (ui.saveT <= 0) { ui.saveT = 20; saveNow(); }
   ui.hudT -= el; if (ui.hudT <= 0) { ui.hudT = 0.2; refreshHud(); }
   ui.miniT -= el; if (ui.miniT <= 0) { ui.miniT = 0.25; if (g.resDirty) { g.resDirty = false; buildMiniBase(g, miniBase); } ui.pings = ui.pings.filter(p => g.time - p.t < 3); drawMinimap(g, mini, [[0, ui.hudA], [vw(), ui.hudA], [vw(), vh() - ui.hudB], [0, vh() - ui.hudB]].map(q => groundAt(q[0], q[1])), ui.pings, g.time, miniBase); }

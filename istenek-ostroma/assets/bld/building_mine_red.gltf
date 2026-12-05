@@ -15,7 +15,7 @@
     "nodes" : [
         {
             "mesh" : 0,
-            "name" : "mountain_C_grass_trees"
+            "name" : "building_mine_red"
         }
     ],
     "materials" : [
@@ -32,7 +32,7 @@
     ],
     "meshes" : [
         {
-            "name" : "mountain_C_grass_trees",
+            "name" : "building_mine_red",
             "primitives" : [
                 {
                     "attributes" : {
@@ -63,61 +63,61 @@
         {
             "bufferView" : 0,
             "componentType" : 5126,
-            "count" : 1214,
+            "count" : 1852,
             "max" : [
-                0.9073365330696106,
-                2.112415075302124,
-                1.005179524421692
+                0.7888157367706299,
+                1.1365101337432861,
+                0.9002118110656738
             ],
             "min" : [
-                -0.8512817621231079,
-                1.341104507446289e-07,
-                -1.0178070068359375
+                -0.8167374730110168,
+                -0.00012449533096514642,
+                -1.0197482109069824
             ],
             "type" : "VEC3"
         },
         {
             "bufferView" : 1,
             "componentType" : 5126,
-            "count" : 1214,
+            "count" : 1852,
             "type" : "VEC2"
         },
         {
             "bufferView" : 2,
             "componentType" : 5126,
-            "count" : 1214,
+            "count" : 1852,
             "type" : "VEC3"
         },
         {
             "bufferView" : 3,
             "componentType" : 5123,
-            "count" : 2250,
+            "count" : 3378,
             "type" : "SCALAR"
         }
     ],
     "bufferViews" : [
         {
             "buffer" : 0,
-            "byteLength" : 14568,
+            "byteLength" : 22224,
             "byteOffset" : 0,
             "target" : 34962
         },
         {
             "buffer" : 0,
-            "byteLength" : 9712,
-            "byteOffset" : 14568,
+            "byteLength" : 14816,
+            "byteOffset" : 22224,
             "target" : 34962
         },
         {
             "buffer" : 0,
-            "byteLength" : 14568,
-            "byteOffset" : 24280,
+            "byteLength" : 22224,
+            "byteOffset" : 37040,
             "target" : 34962
         },
         {
             "buffer" : 0,
-            "byteLength" : 4500,
-            "byteOffset" : 38848,
+            "byteLength" : 6756,
+            "byteOffset" : 59264,
             "target" : 34963
         }
     ],
@@ -129,8 +129,8 @@
     ],
     "buffers" : [
         {
-            "byteLength" : 43348,
-            "uri" : "mountain_C_grass_trees.bin"
+            "byteLength" : 66020,
+            "uri" : "building_mine_red.bin"
         }
     ]
 }

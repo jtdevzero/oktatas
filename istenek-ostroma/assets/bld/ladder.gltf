@@ -15,7 +15,7 @@
     "nodes" : [
         {
             "mesh" : 0,
-            "name" : "hills_A_trees"
+            "name" : "ladder"
         }
     ],
     "materials" : [
@@ -32,7 +32,7 @@
     ],
     "meshes" : [
         {
-            "name" : "hills_A_trees",
+            "name" : "ladder",
             "primitives" : [
                 {
                     "attributes" : {
@@ -63,61 +63,61 @@
         {
             "bufferView" : 0,
             "componentType" : 5126,
-            "count" : 873,
+            "count" : 168,
             "max" : [
-                0.9340779185295105,
-                1.3321304321289062,
-                0.9037846326828003
+                0.12660959362983704,
+                0.7699999213218689,
+                0.03324774280190468
             ],
             "min" : [
-                -0.8212661743164062,
-                0,
-                -0.8334367275238037
+                -0.12661021947860718,
+                -2.2737367544323206e-13,
+                -0.01749947853386402
             ],
             "type" : "VEC3"
         },
         {
             "bufferView" : 1,
             "componentType" : 5126,
-            "count" : 873,
+            "count" : 168,
             "type" : "VEC2"
         },
         {
             "bufferView" : 2,
             "componentType" : 5126,
-            "count" : 873,
+            "count" : 168,
             "type" : "VEC3"
         },
         {
             "bufferView" : 3,
             "componentType" : 5123,
-            "count" : 1554,
+            "count" : 252,
             "type" : "SCALAR"
         }
     ],
     "bufferViews" : [
         {
             "buffer" : 0,
-            "byteLength" : 10476,
+            "byteLength" : 2016,
             "byteOffset" : 0,
             "target" : 34962
         },
         {
             "buffer" : 0,
-            "byteLength" : 6984,
-            "byteOffset" : 10476,
+            "byteLength" : 1344,
+            "byteOffset" : 2016,
             "target" : 34962
         },
         {
             "buffer" : 0,
-            "byteLength" : 10476,
-            "byteOffset" : 17460,
+            "byteLength" : 2016,
+            "byteOffset" : 3360,
             "target" : 34962
         },
         {
             "buffer" : 0,
-            "byteLength" : 3108,
-            "byteOffset" : 27936,
+            "byteLength" : 504,
+            "byteOffset" : 5376,
             "target" : 34963
         }
     ],
@@ -129,8 +129,8 @@
     ],
     "buffers" : [
         {
-            "byteLength" : 31044,
-            "uri" : "hills_A_trees.bin"
+            "byteLength" : 5880,
+            "uri" : "ladder.bin"
         }
     ]
 }

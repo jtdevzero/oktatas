@@ -8,9 +8,9 @@ export const M = { chars: {}, st: {}, ready: false, hexMat: null };
 const CHARS = ['knight', 'barbarian', 'rogue', 'rogue_hooded', 'mage', 'skeleton'];
 const TEAMS = ['blue', 'red'];
 const STATIC = [];
-for (const c of TEAMS) for (const n of ['castle', 'home_A', 'home_B', 'barracks', 'market', 'blacksmith', 'tower_A', 'tower_B', 'lumbermill', 'archeryrange', 'church']) STATIC.push(`building_${n}_${c}`);
+for (const c of TEAMS) for (const n of ['castle', 'home_A', 'home_B', 'barracks', 'market', 'blacksmith', 'tower_A', 'tower_B', 'lumbermill', 'archeryrange', 'windmill', 'tavern', 'tower_catapult', 'well']) STATIC.push(`building_${n}_${c}`);
 STATIC.push('building_scaffolding', 'building_destroyed', 'building_grain', 'building_dirt', 'tree_single_A', 'tree_single_B', 'trees_A_medium', 'trees_B_medium', 'rock_single_A', 'rock_single_B', 'rock_single_C', 'rock_single_D',
-  'mountain_A_grass_trees', 'mountain_B_grass', 'mountain_C_grass_trees', 'hills_A_trees', 'hills_B', 'hill_single_A', 'barrel', 'crate_A_big', 'crate_B_small', 'resource_lumber', 'resource_stone', 'sack', 'tent', 'weaponrack', 'wheelbarrow', 'target');
+  'wall_straight', 'wall_straight_gate', 'trees_A_large', 'trees_B_large', 'trees_A_small', 'trees_B_small', 'rock_single_E', 'bucket_arrows', 'crate_open', 'pallet', 'barrel', 'crate_A_big', 'crate_B_small', 'resource_lumber', 'resource_stone', 'sack', 'tent', 'weaponrack', 'wheelbarrow', 'target');
 
 const lamb = new Map();
 function lambert(src) {
@@ -80,9 +80,9 @@ export function attach(ch, mesh) {
 }
 
 // ---------- álló modellek ----------
-export function stMesh(name, fit, shadows = true) {
+export function stMesh(name, fit, shadows = true, tint = null) {
   const s = M.st[name]; if (!s) return null;
-  const m = new THREE.Mesh(s.geo, M.hexMat); m.castShadow = shadows; m.receiveShadow = true;
+  const m = new THREE.Mesh(s.geo, tint ? tinted(M.hexMat, tint) : M.hexMat); m.castShadow = shadows; m.receiveShadow = true;
   if (fit) { const b = s.box, k = fit / Math.max(b.max.x - b.min.x, b.max.z - b.min.z); m.scale.setScalar(k); }
   return m;
 }

@@ -50,7 +50,11 @@ A Lőpor korában mindenki megkapja a Földrengést, ami falat és épületet d�
 - **Szörnyek**: szarv, egy szem, agyar, jégkorona, sakálfül a fejre illesztve; a szentély pantheononként más.
 - **Hadjárat**: három küldetés (Trója falai, Ragnarök hajnala, A fáraó haragja), egymás után nyílnak meg.
 - **Zene**: kódból szól, a pantheon hangsorán; támadás alatt felgyorsul, dobbal.
-- **Nincs még kész**: ostromtorony és létra, vizesárok, felvett zene.
+- **Kőfal és kapu** kész modellből, a szomszédos falak iránya szerint forgatva; kellékek az épületek mellett (ládák, hordók, fegyverállvány), zászló a citadellán és a tornyokon, a Lőpor korában katapultos torony.
+- **Új épületek**: Malom (a farmok 30%-kal gyorsabbak), Fogadó (a közelben gyógyulnak az egységek). **Új egység**: Ostromtorony (guruló íjásztorony).
+- **Hangulat**: sodródó felhőárnyék, madarak, fűcsomók és virágok, részecske-robbanás a találatoknál, varázslatoknál és összeomlásnál, sötétített képszél. A pantheonok épületei eltérő árnyalatúak.
+- **Hadjárat**: öt küldetés, kettőben a cél a kitartás megadott ideig.
+- **Nincs még kész**: létra, vizesárok, felvett zene.
 
 ## Technika
 

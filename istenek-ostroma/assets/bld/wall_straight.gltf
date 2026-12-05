@@ -15,7 +15,7 @@
     "nodes" : [
         {
             "mesh" : 0,
-            "name" : "mountain_A_grass_trees"
+            "name" : "wall_straight"
         }
     ],
     "materials" : [
@@ -32,7 +32,7 @@
     ],
     "meshes" : [
         {
-            "name" : "mountain_A_grass_trees",
+            "name" : "wall_straight",
             "primitives" : [
                 {
                     "attributes" : {
@@ -63,61 +63,61 @@
         {
             "bufferView" : 0,
             "componentType" : 5126,
-            "count" : 766,
+            "count" : 877,
             "max" : [
-                0.9616944789886475,
-                2.176356315612793,
-                0.9390947818756104
+                1,
+                1.0999999046325684,
+                0.4000000059604645
             ],
             "min" : [
-                -0.893681526184082,
-                1.043081283569336e-07,
-                -0.9370760917663574
+                -1,
+                0,
+                -0.4000000059604645
             ],
             "type" : "VEC3"
         },
         {
             "bufferView" : 1,
             "componentType" : 5126,
-            "count" : 766,
+            "count" : 877,
             "type" : "VEC2"
         },
         {
             "bufferView" : 2,
             "componentType" : 5126,
-            "count" : 766,
+            "count" : 877,
             "type" : "VEC3"
         },
         {
             "bufferView" : 3,
             "componentType" : 5123,
-            "count" : 1404,
+            "count" : 1512,
             "type" : "SCALAR"
         }
     ],
     "bufferViews" : [
         {
             "buffer" : 0,
-            "byteLength" : 9192,
+            "byteLength" : 10524,
             "byteOffset" : 0,
             "target" : 34962
         },
         {
             "buffer" : 0,
-            "byteLength" : 6128,
-            "byteOffset" : 9192,
+            "byteLength" : 7016,
+            "byteOffset" : 10524,
             "target" : 34962
         },
         {
             "buffer" : 0,
-            "byteLength" : 9192,
-            "byteOffset" : 15320,
+            "byteLength" : 10524,
+            "byteOffset" : 17540,
             "target" : 34962
         },
         {
             "buffer" : 0,
-            "byteLength" : 2808,
-            "byteOffset" : 24512,
+            "byteLength" : 3024,
+            "byteOffset" : 28064,
             "target" : 34963
         }
     ],
@@ -129,8 +129,8 @@
     ],
     "buffers" : [
         {
-            "byteLength" : 27320,
-            "uri" : "mountain_A_grass_trees.bin"
+            "byteLength" : 31088,
+            "uri" : "wall_straight.bin"
         }
     ]
 }

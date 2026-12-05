@@ -15,7 +15,7 @@
     "nodes" : [
         {
             "mesh" : 0,
-            "name" : "hills_B"
+            "name" : "pallet"
         }
     ],
     "materials" : [
@@ -32,7 +32,7 @@
     ],
     "meshes" : [
         {
-            "name" : "hills_B",
+            "name" : "pallet",
             "primitives" : [
                 {
                     "attributes" : {
@@ -63,61 +63,61 @@
         {
             "bufferView" : 0,
             "componentType" : 5126,
-            "count" : 372,
+            "count" : 144,
             "max" : [
-                0.7030627131462097,
-                0.3659045100212097,
-                0.7383113503456116
+                0.15000000596046448,
+                0.08000000566244125,
+                0.15000000596046448
             ],
             "min" : [
-                -0.7704500555992126,
-                -9.38796074478887e-05,
-                -0.885293185710907
+                -0.15000000596046448,
+                0,
+                -0.15000000596046448
             ],
             "type" : "VEC3"
         },
         {
             "bufferView" : 1,
             "componentType" : 5126,
-            "count" : 372,
+            "count" : 144,
             "type" : "VEC2"
         },
         {
             "bufferView" : 2,
             "componentType" : 5126,
-            "count" : 372,
+            "count" : 144,
             "type" : "VEC3"
         },
         {
             "bufferView" : 3,
             "componentType" : 5123,
-            "count" : 678,
+            "count" : 216,
             "type" : "SCALAR"
         }
     ],
     "bufferViews" : [
         {
             "buffer" : 0,
-            "byteLength" : 4464,
+            "byteLength" : 1728,
             "byteOffset" : 0,
             "target" : 34962
         },
         {
             "buffer" : 0,
-            "byteLength" : 2976,
-            "byteOffset" : 4464,
+            "byteLength" : 1152,
+            "byteOffset" : 1728,
             "target" : 34962
         },
         {
             "buffer" : 0,
-            "byteLength" : 4464,
-            "byteOffset" : 7440,
+            "byteLength" : 1728,
+            "byteOffset" : 2880,
             "target" : 34962
         },
         {
             "buffer" : 0,
-            "byteLength" : 1356,
-            "byteOffset" : 11904,
+            "byteLength" : 432,
+            "byteOffset" : 4608,
             "target" : 34963
         }
     ],
@@ -129,8 +129,8 @@
     ],
     "buffers" : [
         {
-            "byteLength" : 13260,
-            "uri" : "hills_B.bin"
+            "byteLength" : 5040,
+            "uri" : "pallet.bin"
         }
     ]
 }
