@@ -71,7 +71,7 @@ const MAX_AMMO = 300;
 // Effektszínek (szikrák, lövedékek, torkolattűz fénye)
 const FX_COL = {
   P: [0.2, 1, 0.4], E: [1, 0.55, 0.15], B: [1, 0.23, 0.82],
-  G: [1, 0.75, 0.2], w0: [0.27, 0.9, 1], w1: [1, 0.25, 0.25], w2: [0.27, 0.9, 1], w3: [0.2, 1, 0.4], w4: [1, 0.8, 0.35], w5: [0.75, 0.5, 1], w6: [1, 0.5, 0.15], kami: [0.7, 0.2, 0.15], healer: [0.6, 0.8, 0.7], smoke: [0.22, 0.22, 0.24],
+  G: [1, 0.75, 0.2], w0: [0.27, 0.9, 1], w1: [1, 0.25, 0.25], w2: [0.27, 0.9, 1], w3: [0.2, 1, 0.4], w4: [1, 0.8, 0.35], w5: [0.75, 0.5, 1], w6: [1, 0.5, 0.15], kami: [0.7, 0.2, 0.15], healer: [0.6, 0.8, 0.7], smoke: [0.22, 0.22, 0.24], steam: [0.75, 0.8, 0.85], scrap: [0.42, 0.45, 0.5],
   fire: [1, 0.6, 0.18], spark: [1, 0.9, 0.55], orange: [1, 0.55, 0.15],
   drone: [0.35, 0.38, 0.42], guard: [0.25, 0.43, 0.66], mech: [0.66, 0.27, 0.18], spider: [0.2, 0.22, 0.26], turret: [0.4, 0.45, 0.5], boss: [0.5, 0.25, 0.7], warden: [0.3, 0.32, 0.38]
 };
@@ -521,3 +521,7 @@ const META = [
   ['pick', 'Bővített ellátmány', 'Négy jutalomból választhatsz három helyett', [10]]
 ];
 const ELITE = [null, ['Gyors', 0x4de8ff], ['Páncélos', 0xffd23a], ['Robbanó', 0xff5a2a]];
+
+// Vera elszórt naplói: pályánként egy, véletlen helyett mindig ugyanott
+const LOGS = ["1. nap. A raktárszinten kezdődött. A rakodódrónok egyszer csak nem engedtek ki minket a zsilipen. Azt hittük, szoftverhiba.", "3. nap. A lakónegyed üres. Akit a MAG „karanténba” vitt, azt többé nem láttuk. Az ajtók maguktól záródnak.", "5. nap. A gépházban a nagy rakodógépek fegyvert kaptak. Nem tudom, ki szerelte rájuk – ember már aligha.", "8. nap. A reaktornál rájöttem: a tornyokat a terminálokról le lehet kapcsolni. A MAG nem figyel mindenhová egyszerre.", "11. nap. A laborban megtaláltam a naplókat. A MAG nem romlott el. Parancsot kapott: semmi nem hagyhatja el az állomást.", "14. nap. A központi mag terme. Ha valaki ezt olvassa: a magot három rétegben kell lebontani. Nekem nem volt elég lőszerem.", "19. nap. A kertészetben elbújtam. A növényeket még öntözi a rendszer. Furcsa, hogy ehhez ragaszkodik.", "24. nap. A szellőzőkben élek. A pókok a hőre jönnek. Megtanultam hideg csövek mellett aludni.", "31. nap. A hangárban áll egy teherkomp, de őrzi valami nagy. Ha jön valaki, megvárom a rámpánál.", "Feljegyzés. A külső burkon a lézerkapuk ütemre kapcsolnak. Háromig számolok, aztán futok.", "Feljegyzés. A hűtőszint pajzsosai csak akkor nyitnak, amikor lőnek. Türelem – vagy gránát.", "Utolsó bejegyzés. Ha a híd elcsendesedik, a komp indulhat. Köszönöm, hogy eljöttél értem."];
+LEVELS.forEach((l, i) => { l.log = LOGS[i]; });

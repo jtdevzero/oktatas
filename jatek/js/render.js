@@ -228,6 +228,7 @@ const MODELS = {
   flash: [['i', 0, 0, 0, 0.035, 0, 0, WH, 3]]
 };
 Object.assign(MODELS, {
+  log: [['b', 0, 0, 0, 0.16, 0.11, 0.015, 0x1c2028], ['b', 0, 0, 0.009, 0.14, 0.09, 0.004, 0x7dffb0, 1.8]],
   flame: [['b', 0, 0, 0, 0.06, 0.07, 0.34, 0x4a4038], ['c', 0, -0.07, -0.02, 0.045, 0.2, 0, 0xd9541e, 0, 0, H], ['b', 0, 0.01, 0.2, 0.03, 0.03, 0.08, 0xff8a2a, 1.6]],
   gun6: [['b', 0, -0.005, 0.03, 0.06, 0.07, 0.3, 0x4a4038], ['c', 0, -0.075, 0.02, 0.04, 0.22, 0, 0xd9541e, 0, 0, H], ['c', 0, 0, 0.24, 0.022, 0.14, 0, 0x1c2028, 0, 0, H], ['b', 0, 0.0, 0.315, 0.02, 0.02, 0.012, 0xff8a2a, 2.2], ['b', 0, -0.075, -0.07, 0.04, 0.085, 0.046, 0x1c2028, 0, 0, 0.2]],
   kamiCore: [['s', 0, 0, 0, 0.05, 0, 0, 0xff3a2a, 2.4]],
@@ -645,7 +646,7 @@ function syncEnemy(e, g, t, dt) {
     body.position.z = 0; body.userData.laser.visible = !off && e.alert;
   }
 }
-const SPIN = { medkit: 1, ammo: 1, armor: 1, keyR: 1, keyB: 1, rifle: 1, plasma: 1, scatter: 1, grenade: 1, rail: 1, flame: 1, chip: 1 };
+const SPIN = { medkit: 1, ammo: 1, armor: 1, keyR: 1, keyB: 1, rifle: 1, plasma: 1, scatter: 1, grenade: 1, rail: 1, flame: 1, log: 1, chip: 1 };
 const FACING = { console: 0.26, locker: 0.3, bunk: 0, terminal: 0.2, switch: 0.2 };
 function makeItem(it) {
   const g = new THREE.Group(), m = mk(it.type, !SPIN[it.type]);
@@ -778,6 +779,7 @@ function draw() {
   if (!renderer || !levelGroup || !G.L) return;
   const dt = Math.max(0, Math.min(0.05, G.time - lastTime));
   lastTime = G.time;
+  renderer.toneMappingExposure = 1.05 * (G.flickT > 0 && G.state === 'play' ? 0.5 + 0.5 * Math.abs(Math.sin(G.time * 38)) : 1);
   { // kitéréskor rövid időre kitágul a látószög: sebességérzet
     const want = G.p && G.p.dashT > 0 && G.state === 'play' ? 8 : 0, k = fovKick + (want - fovKick) * Math.min(1, dt * 12);
     if (Math.abs(k - fovKick) > 0.02) { fovKick = k; camera.fov = fovBase + fovKick; camera.updateProjectionMatrix(); }

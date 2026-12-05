@@ -63,6 +63,17 @@ function parseLevel(def) {
     L.hi[y * w + x] = ok;
   }
   // szikrázó vezetékek: a pályából számolt, mindig ugyanazokon a helyeken
+  if (def.log) { // napló: a kezdőponttól távoli, szabad mezőn
+    const c = [];
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (L.map[i] === 0 && !L.block[i] && Math.hypot(x + 0.5 - L.start.x, y + 0.5 - L.start.y) > 7 && !L.items.some(it => (it.x | 0) === x && (it.y | 0) === y) && !L.enemies.some(e => (e.x | 0) === x && (e.y | 0) === y)) c.push(i); }
+    if (c.length) { const i = c[(w * 7 + h * 13 + def.log.length) % c.length]; L.items.push({ type: 'log', x: i % w + 0.5, y: ((i / w) | 0) + 0.5, gone: false, fuse: -1, small: false }); }
+  }
+  // gőzölgő padlórácsok a folyosókon (a pályából számolva, mindig ugyanott)
+  L.vents = [];
+  for (let y = 1; y < h - 1 && L.vents.length < 6; y++) for (let x = 1; x < w - 1; x++) {
+    if (L.map[y * w + x] !== 0 || L.hi[y * w + x] || L.block[y * w + x] || (x * 13 + y * 29) % 37 !== 0) continue;
+    L.vents.push({ x: x + 0.5, y: y + 0.5, t: 0 });
+  }
   L.sparks = [];
   for (let y = 1; y < h - 1 && L.sparks.length < 7; y++) for (let x = 1; x < w - 1; x++) {
     if (L.map[y * w + x] !== 0 || L.hi[y * w + x] || (x * 31 + y * 17) % 29 !== 0) continue;
@@ -92,7 +103,7 @@ function beginLevel(def) {
     else if (e.type !== 'turret' && e.type !== 'kami' && (G.rogue.allElite === G.rogue.depth || (G.rogue.depth >= 3 && Math.random() < Math.min(0.35, 0.05 * G.rogue.depth)))) { e.elite = 1 + ((Math.random() * 3) | 0); if (e.elite === 2) k *= 2.2; }
     e.hp *= k; e.max *= k;
   }
-  G.objT = 0; G.objSig = null;
+  G.objT = 0; G.objSig = null; G.flickT = 0; G.flickNext = 10 + Math.random() * 15;
   computeFlow();
   Render.buildLevel(G.L, def.theme);
 }
@@ -321,6 +332,7 @@ function damageEnemy(e, d, src) {
     if (e.elite === 3) { const ex = e.x, ey = e.y; e.elite = 0; explode(ex, ey, 2.2, 45, 0.7); }
     if (e.elite && Math.random() < 0.5) L.items.push({ type: Math.random() < 0.5 ? 'medkit' : 'ammo', x: e.x, y: e.y, gone: false, fuse: -1, small: true });
     if (G.rogue && e === L.boss) G.rogue.bosses = (G.rogue.bosses || 0) + 1;
+    if (e.type !== 'spider' && e.type !== 'boss') burst(e.x, 0.55, e.y, e.type === 'mech' || e.type === 'warden' ? 12 : 7, 3.6, FX_COL.scrap, 0.085, 0.25, 1.3); // szétrepülő törmelék
     sfxAt(e.type === 'spider' ? 'squish' : e.type === 'drone' || e.type === 'guard' || e.type === 'healer' ? 'die' : 'boom', e.x, e.y);
     if (e.type === 'mech' || e === L.boss) shake(e === L.boss ? 1.2 : 0.5);
     if (e.type === 'guard' && Math.random() < 0.4) L.items.push({ type: 'ammo', x: e.x, y: e.y, gone: false, fuse: -1, small: true });
@@ -756,6 +768,7 @@ function pickup(it) {
     case 'rifle': tip('slots', 'Tipp: fegyvert a lenti számsávon válthatsz – koppints vagy húzd'); p.weapons[2] = true; p.cur = 2; p.ammo = Math.min(MAX_AMMO, p.ammo + 20); msg('Impulzuskarabély!'); SFX.play('weapon'); break;
     case 'plasma': p.weapons[3] = true; p.cur = 3; p.ammo = Math.min(MAX_AMMO, p.ammo + 20); msg('Plazmaágyú!'); SFX.play('weapon'); break;
     case 'chip': p.score += 500; p.chips += 3; msg('Adatchip +3'); SFX.play('pick'); break;
+    case 'log': { const lg = Save.data.logs || (Save.data.logs = {}); if (!G.custom) lg[G.levelIdx] = 1; Save.store(); p.score += 200; G.radioQ.push('Napló – ' + G.def.log); msg('Vera naplója (' + Object.keys(lg).length + ' / ' + LEVELS.length + ')'); SFX.play('secret'); break; }
     case 'flame': p.weapons[6] = true; p.cur = 6; p.ammo = Math.min(MAX_AMMO, p.ammo + 40); msg('Lángszóró! Közelről mindent felperzsel, ami előtted van.'); SFX.play('weapon'); break;
     case 'rail': p.weapons[5] = true; p.cur = 5; p.ammo = Math.min(MAX_AMMO, p.ammo + 24); msg('Sínágyú! Átüt mindenen, fejre célozva többet sebez.'); SFX.play('weapon'); break;
     case 'scatter': p.weapons[4] = true; p.cur = 4; p.ammo = Math.min(MAX_AMMO, p.ammo + 20); msg('Szórólövő!'); SFX.play('weapon'); break;
@@ -952,6 +965,15 @@ function update(dt) {
   if (G.hitT > 0) G.hitT -= dt;
   if (G.dmgT > 0) G.dmgT -= dt;
   if (G.p.hp < 30) radio('low');
+  for (const v of L.vents) {
+    v.t -= dt;
+    if (v.t > 0) continue;
+    v.t = 0.14;
+    if (Math.abs(v.x - G.p.x) + Math.abs(v.y - G.p.y) < 9) burst(v.x + (Math.random() - 0.5) * 0.3, 0.03, v.y + (Math.random() - 0.5) * 0.3, 1, 0.45, FX_COL.steam, 0.07, 0.25, 1.5);
+  }
+  // áramingadozás: időnként egy pillanatra megvillan-elsötétül a világítás
+  if (G.flickT > 0) G.flickT -= dt;
+  else if ((G.flickNext -= dt) <= 0) { G.flickNext = 14 + Math.random() * 22; if (Save.data.settings.shake !== false && !G.survival) { G.flickT = 0.3 + Math.random() * 0.25; SFX.play('spark', 0, 0.35); } }
   for (const sp of L.sparks) {
     sp.t -= dt;
     if (sp.t > 0) continue;
@@ -1105,7 +1127,7 @@ function objArrow() {
 }
 function hud() {
   const p = G.p, L = G.L;
-  objArrow();
+  objArrow(); tutTick();
   $('h-hp').textContent = Math.max(0, Math.ceil(p.hp));
   $('hud').classList.toggle('low', p.hp <= 25);
   $('hb-hp').style.width = Math.max(0, Math.min(100, p.hp / maxHp() * 100)) + '%';
@@ -1163,7 +1185,8 @@ function showScreen(id, over) {
 }
 function setPlayUI(on) {
   $('hud').classList.toggle('hidden', !on);
-  if (!on) $('objarrow').classList.add('hidden');
+  if (!on) { $('objarrow').classList.add('hidden'); $('tutbar').classList.add('hidden'); } else if (G.tut) $('tutbar').classList.remove('hidden');
+  $('fps').classList.toggle('hidden', !Save.data.settings.fps);
   $('hud-top').classList.toggle('hidden', !on);
   if (!on) $('vig').style.opacity = 0;
   $('cross').classList.toggle('hidden', !on);
@@ -1237,6 +1260,7 @@ function startLevel(useCp) {
   if (!G.custom) { Save.data.run = { level: G.levelIdx, diff: G.diffIdx, snap: G.snap, cp: G.cp, ngp: G.ngp, cheat: G.cheated }; Save.store(); }
   SFX.music([55, 49, 58.27, 46.25, 51.91, 43.65, 61.74, 41.2, 48.99][G.custom ? 3 : G.levelIdx % 9]); SFX.intensity(0);
   if (!cp) radio('start');
+  G.tut = null; if (!G.custom && G.levelIdx === 0 && !cp && !Save.data.settings.tutDone) tutStart();
   G.state = 'play'; G.hudSig = null;
   showScreen(null); setPlayUI(true);
   G.slow = 0; scanSeen();
@@ -1413,13 +1437,14 @@ function roguePerks() {
   for (const [id, name, desc, cost] of UPGRADES) if ((sn.up[id] || 0) < cost.length) pool.push([name, desc, () => { sn.up[id] = (sn.up[id] || 0) + 1; if (id === 'hp') sn.hp += 20; }]);
   for (const k in MODS) if (sn.weapons[k] && !sn.up['m' + k]) MODS[k].forEach((m, j) => pool.push([WEAPONS[k].name + ': ' + m[0], m[1], () => { sn.up['m' + k] = j + 1; }]));
   const pick = [];
-  while (pick.length < 3 + metaLv('pick') && pool.length) { const c = pool.splice((Math.random() * pool.length) | 0, 1)[0]; if (!pick.some(q => q[0].trim() === c[0].trim())) pick.push(c); }
-  $('shop-title').textContent = 'Válassz jutalmat'; $('shop-chips').textContent = 'Behatolás · ' + G.rogue.depth + '. szint teljesítve';
+  const station = G.rogue.depth % 3 === 0; let left = station ? 2 : 1;
+  while (pick.length < 3 + metaLv('pick') + (station ? 2 : 0) && pool.length) { const c = pool.splice((Math.random() * pool.length) | 0, 1)[0]; if (!pick.some(q => q[0].trim() === c[0].trim())) pick.push(c); }
+  $('shop-title').textContent = station ? 'Ellátóállomás – válassz kettőt' : 'Válassz jutalmat'; $('shop-chips').textContent = 'Behatolás · ' + G.rogue.depth + '. szint teljesítve';
   $('b-shop-go').classList.add('hidden');
   const box = $('shop-list'); box.innerHTML = '';
   for (const [name, desc, fn] of pick) {
     const b = document.createElement('button'); b.innerHTML = name + '<small>' + desc + '</small>';
-    b.addEventListener('click', () => { fn(); SFX.play('weapon'); G.rogue.depth++; rogueLevel(); });
+    b.addEventListener('click', () => { fn(); SFX.play('weapon'); b.disabled = true; if (--left > 0) return; G.rogue.depth++; rogueLevel(); });
     box.appendChild(b);
   }
   showScreen('s-shop', true);
@@ -1809,10 +1834,11 @@ function setupMenus() {
     const box = $('level-list');
     box.innerHTML = '';
     LEVELS.forEach((lv, i) => {
+      if (i % 3 === 0 || i === 0) { if ([0, 6, 9].includes(i)) { const hd = document.createElement('p'); hd.className = 'act'; hd.textContent = i === 0 ? 'Első felvonás – a MAG' : i === 6 ? 'Második felvonás – Vera' : 'Harmadik felvonás – a híd'; box.appendChild(hd); } }
       const b = document.createElement('button');
       const best = Save.data.best[i];
       const tm = Save.data.times[i], ts = tm ? ' · ' + Math.floor(tm / 60) + ':' + (tm % 60 < 10 ? '0' : '') + tm % 60 : '';
-      b.innerHTML = (i + 1) + '. ' + lv.name + '<small>' + (i > Save.data.unlocked ? 'zárolva' : best ? 'legjobb: ' + best + ' pont' + ts : 'még nem teljesítve') + '</small>';
+      b.innerHTML = (i + 1) + '. ' + lv.name + (Save.data.logs && Save.data.logs[i] ? '<span class="st" title="napló megvan">✎</span>' : '') + '<small>' + (i > Save.data.unlocked ? 'zárolva' : best ? 'legjobb: ' + best + ' pont' + ts : 'még nem teljesítve') + '</small>';
       b.disabled = i > Save.data.unlocked;
       b.addEventListener('click', () => { G.pendingLevel = i; G.pendingNgp = false; showDiff(); });
       box.appendChild(b);
@@ -1855,6 +1881,12 @@ function setupMenus() {
   $('set-assist').addEventListener('change', e => { Save.data.settings.assist = e.target.checked; Save.store(); });
   $('set-tbs').addEventListener('input', e => { Save.data.settings.tbs = e.target.value / 100; applyLayout(); Save.store(); });
   $('set-fov').addEventListener('input', e => { Save.data.settings.fov = +e.target.value; Save.store(); Render.setFov(+e.target.value); $('set-fov-v').textContent = e.target.value + '°'; if (G.L && G.state !== 'play') Render.draw(); });
+  for (const tb of document.querySelectorAll('.tabs button')) tb.addEventListener('click', () => { for (const o of document.querySelectorAll('.tabs button')) o.classList.toggle('sel', o === tb); document.querySelector('#s-settings .form').dataset.show = tb.dataset.tab; });
+  $('set-fps').addEventListener('change', e => { Save.data.settings.fps = e.target.checked; Save.store(); $('fps').classList.toggle('hidden', !e.target.checked); });
+  on('b-bench', () => {
+    if (G.state !== 'menu') { $('bench-out').textContent = 'A teszt a főmenüből indítható (játék közben a képkocka-számlálót kapcsold be).'; return; }
+    $('bench-out').textContent = 'Mérés folyamatban, kb. 6 másodperc…'; Render.setScale(1); Render.setQuality('high'); G.bench = { t: -0.5, n: 0, res: [], gap: G.menuGap }; G.menuGap = 0.001;
+  });
   $('set-tsens').addEventListener('input', e => { Save.data.settings.tsens = e.target.value / 100; Save.store(); });
   $('set-tlay').addEventListener('change', e => { Save.data.settings.tlay = e.target.value; Save.store(); applyLayout(); });
   $('set-gyro').addEventListener('change', e => setGyro(e.target.checked));
@@ -1937,6 +1969,7 @@ function showSettings(over) {
   $('set-assist').checked = s.assist !== false;
   $('set-tbs').value = Math.round((s.tbs || 1) * 100);
   $('set-tsens').value = Math.round((s.tsens || 1) * 100);
+  $('set-fps').checked = !!s.fps; $('bench-out').textContent = '';
   $('set-fov').value = s.fov || 68; $('set-fov-v').textContent = (s.fov || 68) + '°';
   $('set-gyro').checked = !!s.gyro;
   $('set-tlay').value = s.tlay === 'full' ? 'full' : 'simple';
@@ -1950,12 +1983,49 @@ function showSettings(over) {
 
 /* ---------- indulás ---------- */
 let lastT = 0;
+// képkocka-számláló és teljesítményteszt
+const FPS = { n: 0, t: 0, worst: 0 };
+function fpsTick(raw) {
+  const B = G.bench;
+  if (B && raw < 0.5) {
+    B.t += raw; if (B.t > 0) B.n++;
+    if (B.t >= 3) {
+      B.res.push(Math.round(B.n / B.t)); B.t = -0.5; B.n = 0;
+      if (B.res.length === 1) Render.setQuality('low');
+      else {
+        G.bench = null; G.menuGap = B.gap; Render.setQuality(Save.data.settings.gfx);
+        const [hi, lo] = B.res;
+        $('bench-out').textContent = 'Magas: ' + hi + ' kép/mp · Alacsony: ' + lo + ' kép/mp. Javaslat: ' + (hi >= 45 ? 'Magas grafika – bírja a készülék.' : lo >= 30 ? 'Alacsony grafika.' : 'Alacsony grafika; a játék magától csökkenti a felbontást, ha kell.');
+      }
+    }
+  }
+  if (!Save.data.settings.fps) return;
+  FPS.n++; FPS.t += raw; if (raw > FPS.worst) FPS.worst = raw;
+  if (FPS.t >= 0.5) { $('fps').textContent = Math.round(FPS.n / FPS.t) + ' kép/mp · leglassabb ' + Math.round(FPS.worst * 1000) + ' ms' + (Render.scale < 1 ? ' · felbontás ' + Math.round(Render.scale * 100) + '%' : ''); FPS.n = 0; FPS.t = 0; FPS.worst = 0; }
+}
+// kiképzés az első pályán: öt lépés, magától pipálódik
+function tutStart() {
+  const p = G.p;
+  G.tut = { x: p.x, y: p.y, a: p.a, turn: 0, ammo: p.ammo, done: [0, 0, 0, 0, 0] };
+  const t = IN.touch;
+  $('tutbar').innerHTML = '<b>KIKÉPZÉS</b>' + [t ? 'Mozogj: bal hüvelykujj' : 'Mozogj: W A S D', t ? 'Nézz körül: húzd a jobb oldalt' : 'Nézz körül: egér', t ? 'Lőj: célkeresztes gomb' : 'Lőj: bal egérgomb', t ? 'Nyiss ajtót: sétálj neki' : 'Nyiss ajtót: E', 'Semmisíts meg egy ellenfelet'].map(x => '<li>' + x + '</li>').join('');
+  $('tutbar').classList.remove('hidden');
+}
+function tutTick() {
+  const T = G.tut, p = G.p, L = G.L; if (!T) return;
+  let d = p.a - T.a; d = Math.atan2(Math.sin(d), Math.cos(d)); T.turn += Math.abs(d); T.a = p.a;
+  const now = [Math.hypot(p.x - T.x, p.y - T.y) > 2.5, T.turn > 1.5, p.ammo < T.ammo || p.fireT > 0, L.active.length > 0 || T.done[3], L.kills > 0];
+  const li = $('tutbar').querySelectorAll('li');
+  now.forEach((v, i) => { if (v && !T.done[i]) { T.done[i] = 1; li[i].classList.add('ok'); SFX.play('pick'); } });
+  if (T.done.every(Boolean)) { G.tut = null; Save.data.settings.tutDone = true; Save.store(); msg('Kiképzés kész – sok sikert!'); setTimeout(() => $('tutbar').classList.add('hidden'), 1500); }
+}
 function frame(t) {
   requestAnimationFrame(frame);
   const raw = (t - lastT) / 1000, dt = Math.min(0.05, raw);
   lastT = t;
   if (dt <= 0) return;
   pollPad(dt);
+  fpsTick(raw);
   if (G.state === 'menu') { menuFrame(dt); return; }
   if (G.state !== 'play') return;
   update(dt);
