@@ -54,6 +54,8 @@ A Lőpor korában mindenki megkapja a Földrengést, ami falat és épületet d�
 - **Új épületek**: Malom (a farmok 30%-kal gyorsabbak), Fogadó (a közelben gyógyulnak az egységek). **Új egység**: Ostromtorony (guruló íjásztorony).
 - **Hangulat**: sodródó felhőárnyék, madarak, fűcsomók és virágok, részecske-robbanás a találatoknál, varázslatoknál és összeomlásnál, sötétített képszél. A pantheonok épületei eltérő árnyalatúak.
 - **Hadjárat**: öt küldetés, kettőben a cél a kitartás megadott ideig.
+- **Építés telefonon**: a kiválasztott épület zöld (vagy piros) előnézete a legközelebbi szabad helyen jelenik meg; koppintással áthelyezhető, a Lerak gomb véglegesíti. **Várfal-gyűrű**: egy húzott téglalap kerületére fal épül, alul középen kapuval. A paliszád egy gombbal kőfalra cserélhető (8 kő / db), a lebontott épület árának fele visszajár, a tétlen munkás magától javít.
+- **Figurák**: kisebb fej, nyúlánkabb test, fényszegély a körvonalon; közelebbi nagyítás (2,4×).
 - **Nincs még kész**: létra, vizesárok, felvett zene.
 
 ## Technika

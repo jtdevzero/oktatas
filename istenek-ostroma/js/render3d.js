@@ -601,7 +601,7 @@ function unitObj(u) {
     play(ch, 'Idle', { fade: 0 }); ch.mixer.update(Math.random());
   } else if (G.arm) { arm = new THREE.Mesh(G.arm, R.mat); arm.castShadow = true; arm.position.set(G.at[0], G.at[1], G.at[2]); obj.add(arm); }
   R.world.add(obj);
-  return { obj, mesh, arm, ch, def, G, kind: 'u', hd: u.owner ? Math.PI : 0, lx: u.x, ly: u.y, atkT: 0, hgt: def ? 2.4 * def.s + (def.y || 0) : G.h };
+  return { obj, mesh, arm, ch, def, G, kind: 'u', hd: u.owner ? Math.PI : 0, lx: u.x, ly: u.y, atkT: 0, hgt: def ? 2.75 * def.s + (def.y || 0) : G.h };
 }
 const ARM = { stower: [1.3, -1.3], spear: [0.1, -0.9], archer: [0, 0.25], sword: [0.5, -1.7], musket: [0, 0.12], knight: [0, -0.3], ram: [0, 0], catapult: [-0.5, 1.6], cannon: [0, 0], villager: [0.3, -1.3], pharaoh: [0, -0.25], troll: [0.4, -1.8], anubite: [0.15, -0.9] };
 
@@ -744,15 +744,25 @@ export function render(g, v) {
   R.hemi.intensity = 1.9 - 0.6 * nt + flash * 2.5; updParts(dt);
   // építési szellemkép, erő célzása
   let gi = 0; R.range.visible = false;
+  let gm = null;
   if (v.place) {
-    const d = BLDS[v.place.type];
+    const d = BLDS[v.place.type], bm = M.ready && v.place.tiles.length === 1 && !d.wall ? bldModel({ type: v.place.type }, g.players[0].age) : null;
+    if (bm && v.place.tiles[0]) {
+      const n = `building_${bm[0]}_blue`;
+      if (!R.gm || R.gm.name !== n) { if (R.gm) R.scene.remove(R.gm.mesh); const m = stMesh(n, bm[1], false); if (m) { R.scene.add(m); R.gm = { name: n, mesh: m }; } else R.gm = null; }
+      if (R.gm) {
+        if (!R.gOk) { R.gOk = M.hexMat.clone(); R.gOk.transparent = true; R.gOk.opacity = 0.72; R.gOk.color.set('#c4ffbc'); R.gBad = R.gOk.clone(); R.gBad.color.set('#ff8a80'); }
+        gm = R.gm.mesh; const [px, py, ok] = v.place.tiles[0]; gm.material = ok ? R.gOk : R.gBad; gm.position.set(px + d.w / 2, 0, py + d.h / 2); gm.visible = true;
+      }
+    }
     for (const [px, py, ok] of v.place.tiles) {
       let m = R.ghosts[gi]; if (!m) { m = new THREE.Mesh(BOX, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.45, depthWrite: false })); R.scene.add(m); R.ghosts.push(m); }
-      gi++; m.visible = true; m.material.color.set(ok ? '#6eff82' : '#ff5046'); const hh = d.wall ? 1 : 0.7; m.scale.set(d.w - 0.04, hh, d.h - 0.04); m.position.set(px + d.w / 2, hh / 2, py + d.h / 2);
+      gi++; m.visible = true; m.material.color.set(ok ? '#6eff82' : '#ff5046'); const hh = gm ? 0.06 : d.wall ? 1 : 0.7; m.scale.set(d.w - 0.04, hh, d.h - 0.04); m.position.set(px + d.w / 2, hh / 2, py + d.h / 2);
     }
     if (d.rng && v.place.tiles[0]) { const [px, py] = v.place.tiles[0]; R.range.visible = true; R.range.position.set(px + d.w / 2, 0.08, py + d.h / 2); R.range.scale.setScalar(d.rng); }
   }
   for (let i = gi; i < R.ghosts.length; i++) R.ghosts[i].visible = false;
+  if (R.gm && !gm) R.gm.mesh.visible = false;
   R.power.visible = !!v.power; if (v.power) { const r = POWERS[v.power.key].r; R.power.position.set(v.power.x, 0.08, v.power.y); R.power.scale.set(r, 1, r); }
   for (let i = R.ringN; i < R.rings.length; i++) R.rings[i].visible = false;
   R.renderer.render(R.scene, R.camera);
