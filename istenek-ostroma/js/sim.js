@@ -37,6 +37,18 @@ export function newGame(opts) {
   return g;
 }
 
+// ---------- mentés ----------
+export function saveGame(g) {
+  return JSON.stringify({ ...g, proj: [], fx: [], events: [] }, (k, v) => v instanceof Map ? undefined : ArrayBuffer.isView(v) ? { __ta: v.constructor.name, d: Array.from(v) } : v);
+}
+export function loadGame(s) {
+  const TA = { Uint8Array, Uint16Array, Int32Array };
+  const g = JSON.parse(s, (k, v) => v && v.__ta ? new TA[v.__ta](v.d) : v);
+  g.byId = new Map(); for (const e of g.units) g.byId.set(e.id, e); for (const e of g.blds) g.byId.set(e.id, e);
+  g.rng = rng32((Math.random() * 1e9) | 0); g.resDirty = true; g.proj = []; g.fx = []; g.events = [];
+  return g;
+}
+
 function mkPlayer(id, pantheon, ai) {
   return {
     id, pantheon, ai, age: 0, aging: null, pop: 0, cap: 10, keep: 0, heroT: 0, hero: 0,

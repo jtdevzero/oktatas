@@ -353,6 +353,8 @@ function updFow(g, snap) {
   F.tex.needsUpdate = true;
   F.cv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(F.data.buffer.slice(0)), MW, MH), 0, 0);
 }
+export const fowState = () => Array.from(R.fow.expl).join('');
+export function setFow(g, s) { for (let i = 0; i < MW * MH && i < s.length; i++) R.fow.expl[i] = s.charCodeAt(i) === 49 ? 1 : 0; updFow(g, true); }
 const seenAt = (x, y) => R.fow.vis[Math.min(MH - 1, Math.max(0, y | 0)) * MW + Math.min(MW - 1, Math.max(0, x | 0))];
 const explAt = (x, y) => R.fow.expl[Math.min(MH - 1, Math.max(0, y | 0)) * MW + Math.min(MW - 1, Math.max(0, x | 0))];
 const C_DAY = new THREE.Color('#a9c4cf'), C_NIGHT = new THREE.Color('#141c30'), C_DUSK = new THREE.Color('#e8a070'), S_DAY = new THREE.Color('#fff2d8'), S_NIGHT = new THREE.Color('#9db4ff'), S_DUSK = new THREE.Color('#ff9a50'), H_DAY = new THREE.Color('#fffaf0'), H_NIGHT = new THREE.Color('#aab8f0');
@@ -424,7 +426,7 @@ export function init3d(canvas, overlay) {
   scene.add(hemi, sun, sun.target);
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), froz = new THREE.MeshLambertMaterial({ color: '#bfe6ff' }), ghostM = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.55 });
   R = { renderer, scene, camera, hemi, sun, mat, froz, ghostM, canvas, ov: overlay, octx: overlay.getContext('2d'), w: 1, h: 1, dpr: 1, dist: 30,
-    ents: new Map(), geo: {}, ugeo: {}, rings: [], ringN: 0, fx: new Map(), proj: new Map(), ghosts: [], ray: new THREE.Raycaster(), world: new THREE.Group(), resGeo: resGeos(), resMesh: [], resCopy: null, frame: 0, hudA: 0, hudB: 0, gone: [], rubble: [], decor: null, unitShadows: true, maxDpr: 2, ft: 16, ftN: 0, q: 0, last: 0 };
+    ents: new Map(), geo: {}, ugeo: {}, rings: [], ringN: 0, fx: new Map(), proj: new Map(), ghosts: [], ray: new THREE.Raycaster(), world: new THREE.Group(), resGeo: resGeos(), resMesh: [], resCopy: null, frame: 0, hudA: 0, hudB: 0, gone: [], rubble: [], decor: null, unitShadows: true, maxDpr: COARSE ? 1.5 : 2, ft: 16, ftN: 0, q: 0, last: 0 };
   scene.add(R.world);
   R.ringG = new THREE.RingGeometry(0.86, 1, 28).rotateX(-Math.PI / 2); R.sqG = new THREE.RingGeometry(0.66, 0.7071, 4, 1, Math.PI / 4).rotateX(-Math.PI / 2); R.discG = new THREE.CircleGeometry(1, 36).rotateX(-Math.PI / 2);
   R.flagG = new THREE.PlaneGeometry(0.5, 0.3).translate(0.25, 0, 0);
@@ -604,7 +606,8 @@ export function render(g, v) {
         else play(ch, 'Idle');
       }
       if (o.def.ride) o.mesh.position.y = walking ? Math.abs(Math.sin(u.anim * 5)) * 0.05 : 0, ch.obj.position.y = o.def.y + o.mesh.position.y;
-      if (on && v.dt > 0) ch.mixer.update(v.dt);
+      o.obj.visible = on;
+      if (on && v.dt > 0) { if (g.units.length > 24) { if ((R.frame + u.id) & 1) ch.mixer.update(v.dt * 2); } else ch.mixer.update(v.dt); }
       const r = d.r || 0.28;
       if (v.sel.has(u.id)) { const q = ring(); q.material.color.set(u.owner === 0 ? '#7dff8a' : '#ff7d6e'); q.position.set(x, 0.05, y); q.scale.setScalar(r * 1.45); }
       if (u.buff > 0) { const q = ring(); q.material.color.set('#ffdc5a'); q.material.opacity = 0.6 + 0.4 * Math.sin(time * 8); q.position.set(x, 0.06, y); q.scale.setScalar(r * 1.9); }
@@ -683,9 +686,9 @@ export function render(g, v) {
   overlay(g, v);
   // ha lassú a készülék, lépcsőzetesen visszavesz a minőségből
   const now = performance.now(); if (R.last) { R.ft += (Math.min(200, now - R.last) - R.ft) * 0.05; R.ftN++; } R.last = now;
-  if (R.ftN > 150 && R.ft > 42 && R.q < 3) {
+  if (R.ftN > 120 && R.ft > 36 && R.q < 3) {
     R.q++; R.ftN = 0; R.ft = 16;
-    if (R.q === 1) R.maxDpr = 1.25;
+    if (R.q === 1) R.maxDpr = Math.min(R.maxDpr, 1.25);
     else if (R.q === 2) { R.unitShadows = false; for (const o of R.ents.values()) if (o.ch) o.ch.obj.traverse(m => { if (m.isMesh) m.castShadow = false; }); }
     else { R.maxDpr = 1; R.renderer.shadowMap.enabled = false; R.sun.castShadow = false; }
   }

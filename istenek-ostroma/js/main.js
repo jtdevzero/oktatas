@@ -1,7 +1,12 @@
 // Istenek Ostroma – kezelőfelület, bevitel, hang, fő ciklus
 import { TS, MW, MH, RES, RES_NAME, RES_TILE_NAME, AGES, PANTH, POWERS, UNITS, BLDS, BUILD_MENU, DIFF, UPS } from './data.js';
-import { newGame, step, cmdMove, cmdAttack, cmdGather, cmdFarm, cmdStop, canPlace, place, demolish, train, cancelTrain, trainList, ageUp, castPower, afford, research, cmdRepair, cmdGarrison, ungarrison, heroAbility, GAR_MAX, HERO_AB } from './sim.js';
-import { init3d, render, buildTerrain, drawMinimap, buildMiniBase, setCam, groundAt, project, pickUnit, pickBld } from './render3d.js';
+import { newGame, step, cmdMove, cmdAttack, cmdGather, cmdFarm, cmdStop, canPlace, place, demolish, train, cancelTrain, trainList, ageUp, castPower, afford, research, cmdRepair, cmdGarrison, ungarrison, heroAbility, GAR_MAX, HERO_AB, saveGame, loadGame } from './sim.js';
+import { init3d, render, buildTerrain, drawMinimap, buildMiniBase, setCam, groundAt, project, pickUnit, pickBld, fowState, setFow } from './render3d.js';
+const SAVE = 'istenek-ostroma-save';
+function saveNow() { if (!g || g.over || !ui) return; try { localStorage.setItem(SAVE, JSON.stringify({ v: 1, mi: ui.mission, cam: ui.cam, fow: fowState(), g: saveGame(g) })); } catch (e) { /* nincs hely vagy privát mód */ } }
+function readSave() { try { const s = JSON.parse(localStorage.getItem(SAVE) || 'null'); return s && s.v === 1 ? s : null; } catch (e) { return null; } }
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+window.addEventListener('pagehide', saveNow);
 const MISSIONS = [
   { name: 'Trója falai', pantheon: 'greek', diff: 'easy', seed: 11, text: 'Zeusz parancsára Héraklész hadat vezet a tenger túlpartjára. Építs tábort, törd át a falat, és döntsd le az ellenség citadelláját!' },
   { name: 'Ragnarök hajnala', pantheon: 'norse', diff: 'normal', seed: 23, text: 'Odin hollói rossz hírt hoztak: idegen sereg közeleg. Sigurddal tartsd a várat, amíg megerősödsz, aztán vidd el hozzájuk a telet.' },
@@ -95,6 +100,7 @@ function buildStart() {
       <span class="crest"></span><b>${p.name}</b><em>${p.god} népe</em>
       <span>Hős: ${UNITS[p.hero].name}</span><span>Lények: ${p.myth.map(m => UNITS[m].name).join(', ')}</span>
       <span>Isteni erő: ${POWERS[p.power].name}</span><small>${p.bonus}</small></button>`).join('');
+  { const sv = readSave(); $('cont').hidden = !sv; if (sv) { let t = 0; try { t = JSON.parse(sv.g).time; } catch (e) { /* sérült */ } $('cont').textContent = `Folytatás (${mmss(t)})`; } }
   $('camp').innerHTML = MISSIONS.map((m, i) => `<button class="card ${i > prefs.camp ? 'lock' : ''}" data-m="${i}"><b>${i + 1}. ${m.name}</b><em>${PANTH[m.pantheon].name} · ${DIFF[m.diff].name}${i < prefs.camp ? ' · teljesítve' : i > prefs.camp ? ' · zárolva' : ''}</em><span>${m.text}</span></button>`).join('');
   $('diffs').innerHTML = Object.entries(DIFF).map(([k, d]) => `<button class="pill ${k === prefs.diff ? 'on' : ''}" data-d="${k}">${d.name}</button>`).join('');
 }
@@ -102,25 +108,28 @@ $('panths').addEventListener('click', e => { const b = e.target.closest('[data-p
 $('diffs').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { prefs.diff = b.dataset.d; buildStart(); } });
 let modelsP = null;
 function preload() { if (!modelsP) modelsP = loadModels(k => { $('go').textContent = k < 1 ? `Betöltés… ${Math.round(k * 100)}%` : 'Csata indítása'; }).catch(() => {}); return modelsP; }
-async function launch(mi) { if ($('go').disabled) return; $('go').disabled = true; savePrefs(); await preload(); $('go').disabled = false; $('go').textContent = 'Csata indítása'; startGame(mi); }
+async function launch(mi, sv) { if ($('go').disabled) return; $('go').disabled = true; savePrefs(); await preload(); $('go').disabled = false; $('go').textContent = 'Csata indítása'; startGame(mi, sv); }
+$('cont').addEventListener('click', () => { const sv = readSave(); if (sv) launch(sv.mi, sv); });
 $('go').addEventListener('click', () => launch(null));
 $('camp').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; const i = +b.dataset.m; if (i > prefs.camp) return; launch(i); });
-$('again').addEventListener('click', () => { $('end').hidden = true; $('hud').hidden = true; g = null; $('start').hidden = false; });
+$('again').addEventListener('click', () => { $('end').hidden = true; $('hud').hidden = true; g = null; buildStart(); $('start').hidden = false; });
 document.querySelectorAll('[data-help]').forEach(b => b.addEventListener('click', () => { $('help').hidden = !$('help').hidden; }));
 
-function startGame(mi) {
+function startGame(mi, sv) {
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; }
   const seed = +new URLSearchParams(location.search).get('seed') || 0;
   const ms = mi != null ? MISSIONS[mi] : null;
-  g = newGame(ms ? { pantheon: ms.pantheon, diff: ms.diff, seed: ms.seed } : { pantheon: prefs.pantheon, diff: prefs.diff, seed });
+  if (sv) try { g = loadGame(sv.g); } catch (e) { sv = null; }
+  if (!sv) g = newGame(ms ? { pantheon: ms.pantheon, diff: ms.diff, seed: ms.seed } : { pantheon: prefs.pantheon, diff: prefs.diff, seed });
   buildTerrain(g);
   ui = { sel: new Set(), mode: null, drag: null, mx: -1, my: -1, inside: false, cam: { x: 0, y: 0, z: 1 }, pings: [], paused: false, speed: 1, shake: 0, lastPanel: '', lastTop: '', keys: {}, lastClick: { t: 0, type: null }, wallLine: null, miniT: 0, hudT: 0, tp: new Map(), boxMode: false, lp: 0, hudA: 40, hudB: 190 };
   $('hud').hidden = false; refreshHud();
   ui.cam.z = Math.max(0.5, Math.min(0.95, vw() / 560, (vh() - ui.hudA - ui.hudB) / 420));
   const k = g.byId.get(g.players[0].keep); centerOn(k.x, k.y);
   $('start').hidden = true; $('hud').hidden = false; $('end').hidden = true;
-  ui.mission = mi; musicInit();
-  if (ms) toast(`${ms.name}: ${ms.text}`, 12000); else toast(`${PANTH[g.players[0].pantheon].god} népe vagy. Az ellenfél: ${PANTH[g.players[1].pantheon].name} (${PANTH[g.players[1].pantheon].god}). Építkezz, mielőtt megjön az első ostrom!`, 7000);
+  ui.mission = mi; musicInit(); ui.saveT = 20;
+  if (sv) { Object.assign(ui.cam, sv.cam); clampCam(); setFow(g, sv.fow || ''); toast('Folytatod a mentett csatát.', 4000); }
+  else if (ms) toast(`${ms.name}: ${ms.text}`, 12000); else toast(`${PANTH[g.players[0].pantheon].god} népe vagy. Az ellenfél: ${PANTH[g.players[1].pantheon].name} (${PANTH[g.players[1].pantheon].god}). Építkezz, mielőtt megjön az első ostrom!`, 7000);
   window.__ist = { g, ui, project: (x, y, h) => { syncCam(); return project(x, y, h || 0); } };
 }
 
@@ -467,6 +476,7 @@ function frame(now) {
   if (ui.drag && ui.drag.t === 'box') v.box = { x0: ui.drag.x0, y0: ui.drag.y0, x1: ui.mx, y1: ui.my };
   render(g, v);
   musicTick();
+  ui.saveT -= el; if (ui.saveT <= 0) { ui.saveT = 20; saveNow(); }
   ui.hudT -= el; if (ui.hudT <= 0) { ui.hudT = 0.2; refreshHud(); }
   ui.miniT -= el; if (ui.miniT <= 0) { ui.miniT = 0.25; if (g.resDirty) { g.resDirty = false; buildMiniBase(g, miniBase); } ui.pings = ui.pings.filter(p => g.time - p.t < 3); drawMinimap(g, mini, [[0, ui.hudA], [vw(), ui.hudA], [vw(), vh() - ui.hudB], [0, vh() - ui.hudB]].map(q => groundAt(q[0], q[1])), ui.pings, g.time, miniBase); }
   if (g.over && $('end').hidden) {
@@ -474,6 +484,7 @@ function frame(now) {
     $('endTitle').textContent = win ? 'Győzelem!' : 'Vereség'; $('endTitle').className = win ? 'win' : 'lose';
     $('endText').textContent = win ? `Az ellenség citadellája elesett. ${PANTH[g.players[0].pantheon].god} büszke rád! Játékidő: ${mmss(g.over.time)}.` : `A citadellád romokban hever. Kitartottál ${mmss(g.over.time)} percig – próbáld újra erősebb falakkal!`;
     if (win && ui.mission != null) { if (ui.mission === prefs.camp) { prefs.camp = Math.min(MISSIONS.length, prefs.camp + 1); savePrefs(); } $('endText').textContent += ui.mission + 1 < MISSIONS.length ? ` Megnyílt a következő küldetés: ${MISSIONS[ui.mission + 1].name}.` : ' Végigvitted a hadjáratot!'; buildStart(); }
+    try { localStorage.removeItem(SAVE); } catch (e) { /* mindegy */ }
     if (win) sfx('age'); else sfx('quake');
   }
 }

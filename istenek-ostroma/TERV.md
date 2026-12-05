@@ -50,7 +50,7 @@ A Lőpor korában mindenki megkapja a Földrengést, ami falat és épületet d�
 - **Szörnyek**: szarv, egy szem, agyar, jégkorona, sakálfül a fejre illesztve; a szentély pantheononként más.
 - **Hadjárat**: három küldetés (Trója falai, Ragnarök hajnala, A fáraó haragja), egymás után nyílnak meg.
 - **Zene**: kódból szól, a pantheon hangsorán; támadás alatt felgyorsul, dobbal.
-- **Nincs még kész**: ostromtorony és létra, vizesárok, játékállás mentése, felvett zene.
+- **Nincs még kész**: ostromtorony és létra, vizesárok, felvett zene.
 
 ## Technika
 
@@ -58,7 +58,7 @@ A Lőpor korában mindenki megkapja a Földrengést, ami falat és épületet d�
 - Fix, 30 Hz-es szimuláció, a rajzolás ettől független és interpolált.
 - A szimuláció (`js/sim.js`, `js/ai.js`) nem használ DOM-ot, ezért Node-ból is futtatható gyorsított tesztre.
 - Útkeresés: A* a 72×72-es rácson. Ha nincs szabad út, „áttörő” útvonalat számol, amelyben az ellenséges fal drága, de járható; az egység a falhoz érve azt támadja.
-- Mentés: a beállítások és a hadjárat állása kerül a localStorage-ba. Játékállás-mentés még nincs.
+- Mentés: a beállítások, a hadjárat állása és a félbehagyott csata a localStorage-ba kerül (20 másodpercenként és az oldal elhagyásakor); a kezdőképernyőn „Folytatás” gomb jelenik meg.
 
 ## Fájlok
 
