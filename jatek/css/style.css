@@ -310,3 +310,27 @@ input[type=range] { height: 26px; }
 select, input[type=text], input[type=number], textarea { background: #071820; color: #e6fbff; border: 1px solid #2b8197; border-radius: 3px; padding: 6px 8px; font: 14px system-ui, sans-serif; }
 @media (max-height: 500px) { #stats-stars { font-size: 28px; margin-bottom: 4px; } }
 @media (prefers-reduced-motion: reduce) { #stats-stars i { animation: none; transform: none; opacity: 1; } }
+
+/* v17: fülek, rácsos listák, képkocka-számláló, kiképzés */
+.tabs { display: flex; gap: 6px; margin: 0 0 12px; }
+.tabs button { flex: 1; padding: 9px 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: #a9c9d2; background: #0a161ccc; border: 1px solid #2b5a68; border-bottom: 3px solid #2b5a68; border-radius: 3px 3px 0 0; cursor: pointer; }
+.tabs button.sel { color: #02222c; background: linear-gradient(180deg, #5ff0ff, #1fb6d6); border-color: #b6fbff; }
+.form { width: min(420px, 100%); }
+.form > div[data-tab] { display: none; flex-direction: column; gap: 13px; }
+.form[data-show=game] > div[data-tab=game], .form[data-show=av] > div[data-tab=av], .form[data-show=touch] > div[data-tab=touch] { display: flex; }
+.form button.ghost { align-self: flex-start; padding: 9px 14px; color: #a9c9d2; background: #0a161ccc; border: 1px solid #3a5560; border-left: 3px solid #5c7f8b; border-radius: 3px; font-size: 13px; text-transform: uppercase; cursor: pointer; }
+.hint { margin: 0; font-size: 13px; line-height: 1.4; color: #ffe27a; min-height: 1em; }
+#ui.live #s-levels, #ui.live #s-ach { width: min(760px, 100%); }
+#s-levels, #s-ach { width: min(760px, 100%); }
+#level-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); align-items: stretch; width: 100%; }
+#level-list button { width: auto; padding-right: 14px; } #level-list button::after { content: ""; }
+#level-list .act { grid-column: 1 / -1; margin: 6px 0 0; font-size: 11px; letter-spacing: 3px; color: #6fb8c9; text-transform: uppercase; }
+#level-list button .st { color: #ffe27a; letter-spacing: 2px; float: right; font-size: 13px; }
+.ach { max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+.ach li { border: 1px solid #1f4250; border-left: 3px solid #2b5a68; border-radius: 3px; background: #071820b3; }
+.ach li.done { border-left-color: #ffe27a; }
+#fps { position: absolute; left: calc(8px + env(safe-area-inset-left)); top: calc(34px + env(safe-area-inset-top)); font: 600 11px ui-monospace, monospace; color: #9dffb8; background: #000a; padding: 2px 6px; border-radius: 3px; pointer-events: none; }
+#tutbar { position: absolute; left: calc(10px + env(safe-area-inset-left)); top: 30%; margin: 0; padding: 8px 12px; list-style: none; font: 600 12px system-ui, sans-serif; color: #d6eef5; background: #03121acc; border: 1px solid #2b8197; border-left: 3px solid #ffe27a; border-radius: 3px; pointer-events: none; max-width: 46vw; }
+#tutbar li { padding: 2px 0; } #tutbar li::before { content: "○ "; color: #6fb8c9; } #tutbar li.ok { color: #7dffb0; opacity: .7; } #tutbar li.ok::before { content: "✔ "; color: #7dffb0; }
+#tutbar b { display: block; color: #ffe27a; letter-spacing: 2px; font-size: 10px; margin-bottom: 3px; }
+@media (max-height: 500px) { #tutbar { top: 22%; font-size: 11px; padding: 5px 9px; } .form > div[data-tab] { gap: 8px; } .tabs { margin-bottom: 6px; } }

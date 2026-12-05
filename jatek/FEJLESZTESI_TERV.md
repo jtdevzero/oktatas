@@ -241,3 +241,13 @@ Minden szakasz végén játszható, élesíthető változat van.
 - Áramingadozás: 14–36 másodpercenként egy pillanatra megvillan-elsötétül a kép (a „képernyőrázás" kapcsolóval együtt kikapcsolható, túlélő módban nincs).
 - Szétrepülő törmelék a legyőzött robotokból.
 - A lámpák egyenkénti villódzása nem készült el (előre számolt világítás).
+
+## 20. v17 – csiszolás (kész)
+
+- Beállítások három fülön (Játék, Kép és hang, Érintés); pályaválasztó rácsban, felvonásonként; érmek rácsban.
+- Képkocka-számláló (kapcsolható) és teljesítményteszt a főmenüből: Magas és Alacsony grafikán mér, és javaslatot ad.
+- Kiképzés az első pályán: öt magától pipálódó lépés (mozgás, nézés, lövés, ajtó, első ellenfél).
+- Vera naplói: pályánként egy felszedhető napló, a pályaválasztóban jelölve.
+- Behatolás: minden 3. szint után ellátóállomás (öt jutalomból kettő választható).
+- Álló tartás: a főmenü és a játék képen ellenőrizve, használható; külön elrendezés nem készült.
+- Nem készült el: titkos szobák a Behatolásban, színtévesztő mód, kiegyensúlyozás (valódi próbajáték kell hozzá).
