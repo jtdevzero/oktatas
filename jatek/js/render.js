@@ -228,6 +228,9 @@ const MODELS = {
   flash: [['i', 0, 0, 0, 0.035, 0, 0, WH, 3]]
 };
 Object.assign(MODELS, {
+  flame: [['b', 0, 0, 0, 0.06, 0.07, 0.34, 0x4a4038], ['c', 0, -0.07, -0.02, 0.045, 0.2, 0, 0xd9541e, 0, 0, H], ['b', 0, 0.01, 0.2, 0.03, 0.03, 0.08, 0xff8a2a, 1.6]],
+  gun6: [['b', 0, -0.005, 0.03, 0.06, 0.07, 0.3, 0x4a4038], ['c', 0, -0.075, 0.02, 0.04, 0.22, 0, 0xd9541e, 0, 0, H], ['c', 0, 0, 0.24, 0.022, 0.14, 0, 0x1c2028, 0, 0, H], ['b', 0, 0.0, 0.315, 0.02, 0.02, 0.012, 0xff8a2a, 2.2], ['b', 0, -0.075, -0.07, 0.04, 0.085, 0.046, 0x1c2028, 0, 0, 0.2]],
+  kamiCore: [['s', 0, 0, 0, 0.05, 0, 0, 0xff3a2a, 2.4]],
   elite1: [['b', 0, 0, 0, 0.09, 0.09, 0.09, 0x4de8ff, 2.5]], elite2: [['b', 0, 0, 0, 0.09, 0.09, 0.09, 0xffd23a, 2.5]], elite3: [['b', 0, 0, 0, 0.09, 0.09, 0.09, 0xff5a2a, 2.5]],
   switch: [['b', 0, 0.35, 0, 0.3, 0.7, 0.24, 0x39424d], ['b', 0, 0.78, 0.02, 0.22, 0.18, 0.2, 0x1c2028], ['b', 0, 0.78, 0.125, 0.14, 0.1, 0.01, 0xffd23a, 2.2], ['b', 0, 0.5, 0.125, 0.05, 0.16, 0.02, 0xffd23a, 1.2]],
   shieldPlate: [['b', 0, 0.46, 0.36, 0.56, 0.7, 0.02, 0x3fbf8c, 0.45], ['b', 0, 0.46, 0.35, 0.64, 0.78, 0.02, 0x1d3a30], ['b', 0, 0.46, 0.372, 0.06, 0.44, 0.005, 0xbfffe2, 1.4]],
@@ -295,7 +298,7 @@ async function init(canvas, isTouch, onProgress) {
   camera.add(viewGun);
   const fill = new THREE.PointLight(0xdfe8ff, 0.35, 3, 1.2); // halvány derítés a kéz és a közeli tárgyak miatt
   fill.position.set(0, 0.1, 0.1); camera.add(fill);
-  for (let i = 0; i < 6; i++) { const g = mk('gun' + i); g.visible = false; g.rotation.y = Math.PI; viewGun.add(g); gunModels.push(g); }
+  for (let i = 0; i < 7; i++) { const g = mk('gun' + i); g.visible = false; g.rotation.y = Math.PI; viewGun.add(g); gunModels.push(g); }
   const mf = mk('flash'); mf.visible = false; viewGun.add(mf); viewGun.userData.flash = mf;
 
   // szikrák és lövedékek egyetlen példányosított hálóban
@@ -504,7 +507,8 @@ const ROBOT = {
   mech: { h: 0.98, wide: 1.28, tint: 0xa8452f, eye: 0xff9a2e },
   warden: { h: 1.5, wide: 1.2, tint: 0x3a3f4a, eye: 0xffd23a },
   shield: { h: 0.9, wide: 1.2, tint: 0x2f7a5c, eye: 0x7affc1 },
-  sniper: { h: 0.88, wide: 0.82, tint: 0x6a3f8f, eye: 0xff2a6a }
+  sniper: { h: 0.88, wide: 0.82, tint: 0x6a3f8f, eye: 0xff2a6a },
+  healer: { h: 0.8, wide: 0.95, tint: 0xcfe8dc, eye: 0x3dff9a }
 };
 function makeRobot(type) {
   const cfg = ROBOT[type], g = new THREE.Group();
@@ -554,8 +558,9 @@ function makeEnemy(e) {
     if (e.type === 'warden') body.add(mk('wardenPods', true));
     if (e.type === 'shield') { const pl = mk('shieldPlate'); body.add(pl); body.userData.plate = pl; }
     if (e.type === 'sniper') { const ls = mk('sniperLaser'); ls.visible = false; body.add(ls); body.userData.sl = ls; }
-  } else if (e.type === 'drone') {
+  } else if (e.type === 'drone' || e.type === 'kami') {
     body = new THREE.Group(); body.add(mk('droneBody', true));
+    if (e.type === 'kami') { body.add(mk('kamiCore')); body.scale.setScalar(0.62); }
     const r = mk('droneRotor'); r.position.y = 0.165; body.add(r); body.userData.rotor = r;
     g.add(body); g.add(blob(0.5));
   } else if (e.type === 'boss') {
@@ -613,7 +618,7 @@ function syncEnemy(e, g, t, dt) {
   const pulse = 1 + Math.max(0, e.hitT) * 1.6;
   if (e.type !== 'boss') body.scale.setScalar(pulse);
   if (ROBOT[e.type]) { g.rotation.y = ry; return; } // tartalék robot (ha a modellfájl nem töltődött be)
-  if (e.type === 'drone') {
+  if (e.type === 'drone' || e.type === 'kami') {
     body.position.y = 0.52 + Math.sin(t * 3 + e.seed) * 0.04;
     body.rotation.set(e.moving ? 0.28 : 0, ry, Math.sin(t * 2 + e.seed) * 0.08 + (e.state === 'atk' ? 0.3 : 0));
     body.userData.rotor.rotation.y = t * 34;
@@ -640,7 +645,7 @@ function syncEnemy(e, g, t, dt) {
     body.position.z = 0; body.userData.laser.visible = !off && e.alert;
   }
 }
-const SPIN = { medkit: 1, ammo: 1, armor: 1, keyR: 1, keyB: 1, rifle: 1, plasma: 1, scatter: 1, grenade: 1, rail: 1, chip: 1 };
+const SPIN = { medkit: 1, ammo: 1, armor: 1, keyR: 1, keyB: 1, rifle: 1, plasma: 1, scatter: 1, grenade: 1, rail: 1, flame: 1, chip: 1 };
 const FACING = { console: 0.26, locker: 0.3, bunk: 0, terminal: 0.2, switch: 0.2 };
 function makeItem(it) {
   const g = new THREE.Group(), m = mk(it.type, !SPIN[it.type]);
@@ -724,13 +729,14 @@ function sync(dt) {
     const len = Math.max(0.2, G.tracerDist - 0.8), c = Math.cos(G.tracerAng), s = Math.sin(G.tracerAng), col = FX_COL['w' + p.cur];
     tracer.visible = true;
     tracer.position.set(p.x + c * (0.8 + len / 2) - s * 0.06, 0.49 + Math.tan(p.pitch || 0) * (0.8 + len / 2), p.y + s * (0.8 + len / 2) + c * 0.06);
-    tracer.rotation.set(0, -G.tracerAng, p.pitch || 0); tracer.scale.set(len, 0.008, 0.008);
+    const tw = p.cur === 5 ? 0.035 : 0.008;
+    tracer.rotation.set(0, -G.tracerAng, p.pitch || 0); tracer.scale.set(len, tw, tw);
     tracer.material.color.setRGB(col[0] * 4, col[1] * 4, col[2] * 4);
   } else tracer.visible = false;
 
   // fegyver a kézben: lengés, visszarúgás, váltás
   const w = WEAPONS[p.cur], firing = p.fireT > 0;
-  for (let i = 0; i < 6; i++) gunModels[i].visible = i === p.cur && !dead && G.state !== 'menu';
+  for (let i = 0; i < 7; i++) gunModels[i].visible = i === p.cur && !dead && G.state !== 'menu';
   const sw = Math.min(1, (G.swapT || 0) * 5), swing = w.kind === 'melee' && p.cool > w.rate - 0.16 ? 1 : 0;
   viewGun.position.set(0.085 + Math.sin(p.bob) * 0.004 - swing * 0.04, -0.058 - Math.abs(Math.cos(p.bob)) * 0.003 - sw * 0.1, -0.17 + (firing && !swing ? 0.015 : 0) + (G.kick || 0) * 0.012 - swing * 0.06);
   viewGun.rotation.set((firing && !swing ? 0.06 : 0) + (G.kick || 0) * 0.03 - sw * 0.6, 0.07 + swing * 0.5, 0);
