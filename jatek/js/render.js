@@ -228,6 +228,7 @@ const MODELS = {
   flash: [['i', 0, 0, 0, 0.035, 0, 0, WH, 3]]
 };
 Object.assign(MODELS, {
+  switch: [['b', 0, 0.35, 0, 0.3, 0.7, 0.24, 0x39424d], ['b', 0, 0.78, 0.02, 0.22, 0.18, 0.2, 0x1c2028], ['b', 0, 0.78, 0.125, 0.14, 0.1, 0.01, 0xffd23a, 2.2], ['b', 0, 0.5, 0.125, 0.05, 0.16, 0.02, 0xffd23a, 1.2]],
   shieldPlate: [['b', 0, 0.46, 0.36, 0.56, 0.7, 0.02, 0x3fbf8c, 0.45], ['b', 0, 0.46, 0.35, 0.64, 0.78, 0.02, 0x1d3a30], ['b', 0, 0.46, 0.372, 0.06, 0.44, 0.005, 0xbfffe2, 1.4]],
   sniperLaser: [['b', 0, 0.62, 5.2, 0.006, 0.006, 10, RED, 2.2]],
   gate: [['b', -0.46, 0.5, 0, 0.07, 1, 0.1, 0x39424d], ['b', 0.46, 0.5, 0, 0.07, 1, 0.1, 0x39424d], ['b', 0, 0.5, -0.46, 0.1, 1, 0.07, 0x39424d], ['b', 0, 0.5, 0.46, 0.1, 1, 0.07, 0x39424d]],
@@ -389,9 +390,11 @@ function buildLevel(L, theme) {
     if (t === 0 && x % 3 === 1 && y % 3 === 1) { lamp[i] = 1; lights.push([x + 0.5, hgt(x, y) - 0.1, y + 0.5, theme.lamp[0] * LI, theme.lamp[1] * LI, theme.lamp[2] * LI, 5 + (hgt(x, y) - 1) * 2.2]); }
     else if (t === T_DOOR_R) lights.push([x + 0.5, 0.5, y + 0.5, 0.6, 0.08, 0.06, 2.8]);
     else if (t === T_DOOR_B) lights.push([x + 0.5, 0.5, y + 0.5, 0.08, 0.22, 0.7, 2.8]);
+    else if (t === T_DOOR_T) lights.push([x + 0.5, 0.5, y + 0.5, 0.6, 0.45, 0.06, 2.8]);
     else if (t === T_EXIT) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!solid(x + dx, y + dy)) lights.push([x + 0.5 + dx * 0.8, 0.5, y + 0.5 + dy * 0.8, 0.1, 0.65, 0.22, 3.6]);
   }
   for (const it of L.items) if (it.type === 'pillar') lights.push([it.x, 0.5, it.y, 0.18, 0.6, 0.75, 4.2]);
+  for (const it of L.items) if (it.type === 'switch') lights.push([it.x, 0.7, it.y, 0.6, 0.45, 0.08, 2.4]);
   for (const it of L.items) if (it.type === 'terminal') lights.push([it.x, 0.7, it.y, 0.12, 0.45, 0.55, 2.6]);
   const clear = (x0, z0, x1, z1) => {
     const dx = x1 - x0, dz = z1 - z0, n = Math.ceil(Math.hypot(dx, dz) / 0.15);
@@ -633,7 +636,7 @@ function syncEnemy(e, g, t, dt) {
   }
 }
 const SPIN = { medkit: 1, ammo: 1, armor: 1, keyR: 1, keyB: 1, rifle: 1, plasma: 1, scatter: 1, grenade: 1, rail: 1, chip: 1 };
-const FACING = { console: 0.26, locker: 0.3, bunk: 0, terminal: 0.2 };
+const FACING = { console: 0.26, locker: 0.3, bunk: 0, terminal: 0.2, switch: 0.2 };
 function makeItem(it) {
   const g = new THREE.Group(), m = mk(it.type, !SPIN[it.type]);
   if (it.type === 'gate') { const bm = mk('gateBeams'); g.add(bm); g.userData.beams = bm; }

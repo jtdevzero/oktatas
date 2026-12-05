@@ -5,17 +5,17 @@ const SAVE_KEY = 'nema-allomas-mentes';
 const SAVE_VERSION = 1;
 
 // Csempekódok a térképen
-const T_EXIT = 5, T_DOOR = 10, T_DOOR_R = 11, T_DOOR_B = 12, T_SECRET = 13;
+const T_EXIT = 5, T_DOOR = 10, T_DOOR_R = 11, T_DOOR_B = 12, T_SECRET = 13, T_DOOR_T = 14, T_DOOR_G = 15;
 
-const WALL_CH = { '#': 1, '%': 2, '=': 3, '&': 4, 'X': T_EXIT, 'D': T_DOOR, 'R': T_DOOR_R, 'B': T_DOOR_B, 'S': T_SECRET };
+const WALL_CH = { '#': 1, '%': 2, '=': 3, '&': 4, 'X': T_EXIT, 'D': T_DOOR, 'R': T_DOOR_R, 'B': T_DOOR_B, 'S': T_SECRET, 'M': T_DOOR_T, 'N': T_DOOR_G };
 const ENEMY_CH = { a: 'drone', b: 'guard', c: 'mech', d: 'spider', e: 'turret', Z: 'boss', W: 'warden', f: 'shield', n: 'sniper' };
 const ITEM_CH = {
   h: 'medkit', m: 'ammo', s: 'armor', r: 'keyR', k: 'keyB', '1': 'rifle', '2': 'plasma',
   '3': 'scatter', '4': 'rail', J: 'gate', g: 'grenade',
-  '$': 'chip', o: 'canister', t: 'crate', l: 'pillar', T: 'terminal', C: 'console', p: 'plant', q: 'bunk', L: 'locker'
+  '$': 'chip', o: 'canister', t: 'crate', l: 'pillar', T: 'terminal', w: 'switch', C: 'console', p: 'plant', q: 'bunk', L: 'locker'
 };
 const START_CH = { '>': 0, 'v': Math.PI / 2, '<': Math.PI, '^': -Math.PI / 2 };
-const BLOCKING = { canister: 1, crate: 1, pillar: 1, terminal: 1, console: 1, plant: 1, bunk: 1, locker: 1 };
+const BLOCKING = { canister: 1, crate: 1, pillar: 1, terminal: 1, switch: 1, console: 1, plant: 1, bunk: 1, locker: 1 };
 
 const DIFFS = [
   { id: 'easy', name: 'Kadét', desc: 'Kevesebb sebzés, több energia', dmg: 0.5, hp: 0.8, ammo: 1.4 },
@@ -363,7 +363,7 @@ const LEVELS = [
       '#..m#====D======#######R####',
       '#...#..........#....#......#',
       '#.f.#...a..o...#.4..#..n...#',
-      '#...#..........D....#......#',
+      '#...#..........N....#......#',
       '##S##....J.....#....#....m.#',
       '#$mh#..........#.b..#%%D%%%#',
       '####%..t...t...#....#......#',
@@ -377,7 +377,7 @@ const LEVELS = [
     name: 'Hűtőszint',
     radio: {"start": "Itt hűtik a reaktort. A pajzsos robotokat szemből hiába lövöd: akkor sebezhetők, amikor ők tüzelnek, vagy gránáttal.", "keyB": "Kék kártya. A felső zsilip mögött van a lift a hídra.", "spider": "Pókok a csövek között! Nézz fel!", "low": "Lassíts, és keress elsősegélyt a nyugati teremben."},
     theme: { amb: [0.1, 0.2, 0.22], lamp: [0.55, 1, 0.9], fog: [0.01, 0.04, 0.045] },
-    brief: 'A hűtőszint csarnokaiban pajzsos robotok járőröznek. A kék kártya a délkeleti raktárban van, a lift a felső zsilip mögött.',
+    brief: 'A hűtőszint csarnokaiban pajzsos robotok járőröznek. A kék kártya a délkeleti raktárban van, időzített ajtó mögött: a kapcsolója a középső csarnokban. A lift a felső zsilip mögött.',
     par: 260,
     rows: [
       '##########################',
@@ -388,10 +388,10 @@ const LEVELS = [
       '%%D%%%..a.....J....%.....#',
       '#....%.............%..f.X#',
       '#.h..%%%%%%D%%%%%%%%.....#',
-      '#....#.......#.....%....m#',
+      '#....#......w#.....%....m#',
       '#..b.#..o.o..#..d..%%%%%%#',
       '#....D.......D.....#k....#',
-      '#....#..c....#..h..D....$#',
+      '#....#..c....#..h..M....$#',
       '#.m..#.......#.....#..3..#',
       '#....#...g...#.....#.....#',
       '##########################'
@@ -489,3 +489,13 @@ const EDITOR_TILES = [
 
 // Napi ranglista szervere (Cloudflare Worker, lásd szerver/README.md). Üresen a ranglista ki van kapcsolva.
 const LB_URL = '';
+
+// Fegyvermódosítások: fegyverenként kettő közül egy választható (a boltban, adatchipért)
+const MODS = {
+  1: [['Gyorstűz', '30%-kal gyorsabb tüzelés'], ['Nehéz lencse', '+35% sebzés']],
+  2: [['Stabilizátor', 'sokkal kisebb szórás'], ['Takarékos adagoló', 'minden második lövés ingyen van']],
+  3: [['Gyors lövedék', 'gyorsabb lövedék és tüzelés'], ['Nagy töltet', '+30% sebzés']],
+  4: [['Szűkítő', 'feleakkora szórás'], ['Plusz sörét', '+3 lövedék lövésenként']],
+  5: [['Gyorstöltő', '35%-kal gyorsabb tüzelés'], ['Kondenzátor', '4 energia lövésenként 6 helyett']]
+};
+const MOD_COST = 5;
