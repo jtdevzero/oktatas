@@ -51,6 +51,10 @@ export function tickAI(g) {
     }
   }
   if (!saving0(g, p, D) && (g.time | 0) % 20 === 0) { const k = ['atk', 'arm', 'wall'][A.wave % 3]; if (p.res.gold > 350 && p.res.food > 350 && p.res.stone > 250) research(g, 1, k); }
+  // új épületek: malom, majd a Vaskorban fogadó
+  { const [bx, by] = g.bases[1], tryB = (type, list) => { for (const [f, gg] of list) { const d = BLDS[type]; if (!place(g, 1, type, bx - f - (d.w - 1), by + gg, true)) return true; } return true; };
+    if (!A.mill && g.time > 80) A.mill = tryB('mill', [[-6, -4], [5, -6], [-3, -6], [6, 6]]);
+    if (!A.tavern && p.age >= 1) A.tavern = tryB('tavern', [[5, 6], [-4, 6], [6, -5], [-6, 8]]); }
   // sereg
   const cap = Math.min(p.cap - vil.length, Math.round((7 + A.wave * 4 + p.age * 5) * D.army));
   const armyPop = army.reduce((s, u) => s + UNITS[u.type].pop, 0);
@@ -66,6 +70,7 @@ export function tickAI(g) {
         if (p.age >= 3 && c('cannon') < 2) train(g, b, 'cannon');
         else if (p.age >= 2 && c('catapult') < 2) train(g, b, 'catapult');
         else if (c('ram') < Math.min(3, 1 + (A.wave >> 1))) train(g, b, 'ram');
+        else if (p.age >= 1 && A.wave >= 2 && c('stower') < 1 + (A.wave > 5 ? 1 : 0)) train(g, b, 'stower');
       }
     }
   }

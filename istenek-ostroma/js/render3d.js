@@ -299,7 +299,7 @@ function ornament(head, kind) {
   }
 }
 // ---------- részecskék: füst, tűz, por ----------
-const PN = 700;
+const PN = 950;
 function initParts() {
   const geo = new THREE.BufferGeometry(), pos = new Float32Array(PN * 3), col = new Float32Array(PN * 4), sz = new Float32Array(PN * 2);
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('col', new THREE.BufferAttribute(col, 4)); geo.setAttribute('sz', new THREE.BufferAttribute(sz, 2));
@@ -312,7 +312,9 @@ function initParts() {
 const rn = () => Math.random(), burst = x => (x | 0) + (rn() < x % 1 ? 1 : 0);
 function emit(k, x, y, z, c) {
   const P = R.parts.p; if (P.length >= PN) return;
-  if (k === 'glow') P.push({ x, y, z, vx: (rn() - 0.5) * 0.8, vy: 0.6 + rn() * 1.6, vz: (rn() - 0.5) * 0.8, t: 0, life: 0.7 + rn() * 0.7, s0: 0.7, s1: 0.1, r: c[0], g: c[1], b: c[2], a: 0.95, add: 1 });
+  if (k === 'flake') P.push({ x, y, z, vx: 0.35 + rn() * 0.3, vy: -1.5 - rn(), vz: 0.15, t: 0, life: 4.2, s0: 0.13, s1: 0.13, r: 1, g: 1, b: 1, a: 0.95, add: 0 });
+  else if (k === 'sand') P.push({ x, y, z, vx: 2.2 + rn(), vy: 0.1, vz: 0.4, t: 0, life: 2.2, s0: 0.6, s1: 1.5, r: 0.87, g: 0.76, b: 0.52, a: 0.15, add: 0 });
+  else if (k === 'glow') P.push({ x, y, z, vx: (rn() - 0.5) * 0.8, vy: 0.6 + rn() * 1.6, vz: (rn() - 0.5) * 0.8, t: 0, life: 0.7 + rn() * 0.7, s0: 0.7, s1: 0.1, r: c[0], g: c[1], b: c[2], a: 0.95, add: 1 });
   else if (k === 'cloud') P.push({ x, y, z, vx: (rn() - 0.5) * 1.1, vy: 0.3 + rn() * 0.5, vz: (rn() - 0.5) * 1.1, t: 0, life: 1.1 + rn() * 0.8, s0: 0.5, s1: 1.9, r: 0.74, g: 0.68, b: 0.56, a: 0.42, add: 0 });
   else
   if (k === 'smoke') P.push({ x, y, z, vx: 0.16 + rn() * 0.12, vy: 0.4 + rn() * 0.3, vz: (rn() - 0.5) * 0.1, t: 0, life: 2.2 + rn(), s0: 0.34, s1: 1.25, r: 0.86, g: 0.86, b: 0.84, a: 0.5, add: 0 });
@@ -383,6 +385,7 @@ function initSky(scene) {
   for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(bg, bm); m.frustumCulled = false; scene.add(m); R.birds.push(m); }
 }
 function groundDecor(g) {
+  const T = theme(g);
   const tuft = new Geo(); for (const [x, z, hh, col] of [[0, 0, 0.2, '#6aa83e'], [0.07, 0.03, 0.15, '#7dba48'], [-0.06, 0.05, 0.17, '#5c9a36'], [0.02, -0.07, 0.13, '#86c250']]) tuft.cyl(col, x, 0, z, 0, 0.03, hh, 4);
   const flower = new Geo().sph('#ffffff', 0, 0.13, 0, 0.05, 0.04, 0.05).cyl('#5c9a36', 0, 0, 0, 0.008, 0.008, 0.12, 4);
   let s = 4242; const rnd = () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff, grp = new THREE.Group(), mt = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), col = new THREE.Color();
@@ -392,11 +395,11 @@ function groundDecor(g) {
       const x = rnd() * MW, y = rnd() * MH, i = (y | 0) * MW + (x | 0); if (g.water[i] || g.resT[i]) continue;
       if (g.bases.some(b => Math.abs(x - b[0]) < 3.2 && Math.abs(y - b[1]) < 3.2)) continue;
       const k2 = 0.7 + rnd() * 0.9; q.setFromAxisAngle(ps.set(0, 1, 0), rnd() * 6.28); mt.compose(ps.set(x, 0, y), q, sc.set(k2, k2 * (0.8 + rnd() * 0.6), k2)); im.setMatrixAt(k, mt);
-      if (flowers) im.setColorAt(k, col.set(['#ffe45e', '#ffffff', '#ff7d7d', '#c79bff', '#ffb04a'][(rnd() * 5) | 0])); k++;
+      im.setColorAt(k, col.set(flowers ? ['#ffe45e', '#ffffff', '#ff7d7d', '#c79bff', '#ffb04a'][(rnd() * 5) | 0] : T.tuftC)); k++;
     }
     im.count = k; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.frustumCulled = false; im.receiveShadow = false; grp.add(im);
   };
-  mk(tuft, COARSE ? 1400 : 2400, false); mk(flower, COARSE ? 420 : 700, true); return grp;
+  mk(tuft, Math.round((COARSE ? 1400 : 2400) * T.tuft), false); if (T.flowers) mk(flower, COARSE ? 420 : 700, true); return grp;
 }
 function waterMesh(g) {
   const pos = [], uv = [], idx = []; let n = 0;
@@ -419,27 +422,35 @@ function spearMesh(ch) {
 }
 
 // ---------- terep ----------
+// tájak: füves, havas, sivatagos
+const TH = {
+  grass: { h: 80, s: 46, l: 41, p1: 'rgba(80,125,45,.09)', p2: 'rgba(200,180,95,.08)', s1: 'rgba(150,200,90,.16)', s2: 'rgba(30,70,25,.14)', dirt: '150,120,70', rim: '#6f9a45', sky: '#a9c4cf', ground: '#8a9a70', tree: null, tuft: 1, tuftC: '#ffffff', flowers: true, mini: '#4d6b36', w: null },
+  snow: { h: 208, s: 16, l: 84, p1: 'rgba(170,190,215,.14)', p2: 'rgba(255,255,255,.2)', s1: 'rgba(255,255,255,.25)', s2: 'rgba(120,140,170,.12)', dirt: '120,110,100', rim: '#d5dee6', sky: '#c3d0dc', ground: '#b8c4d0', tree: '#cfe0ea', tuft: 0.25, tuftC: '#c9d4c4', flowers: false, mini: '#c8d2da', w: 'flake' },
+  desert: { h: 40, s: 50, l: 62, p1: 'rgba(190,140,70,.12)', p2: 'rgba(255,235,170,.14)', s1: 'rgba(255,240,190,.16)', s2: 'rgba(150,105,50,.12)', dirt: '170,125,70', rim: '#d6b877', sky: '#e3d2ab', ground: '#c9ab72', tree: '#d8cf86', tuft: 0.3, tuftC: '#e3cf7a', flowers: false, mini: '#c9a968', w: 'sand' },
+};
+const theme = g => TH[g.theme] || TH.grass;
 function terrainTexture(g) {
+  const T = theme(g);
   const P = 16, cv = document.createElement('canvas'); cv.width = MW * P; cv.height = MH * P;
   const c = cv.getContext('2d'), sm = document.createElement('canvas'); sm.width = MW * 2; sm.height = MH * 2;
   const sc = sm.getContext('2d');
   // kis felbontásban festve, simítva felnagyítva: nincs sakktábla
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const i = y * MW + x, t = g.tvar[i], n = Math.sin(x * 0.31) * Math.cos(y * 0.27) + Math.sin((x + y) * 0.13);
-    sc.fillStyle = g.water[i] ? `hsl(${199 + t % 6},58%,${41 + t % 4}%)` : `hsl(${80 + n * 6 + t % 5},${46 + t % 6}%,${41 + n * 2.5 + t % 3}%)`; sc.fillRect(x * 2, y * 2, 2, 2);
+    sc.fillStyle = g.water[i] ? `hsl(${199 + t % 6},58%,${41 + t % 4}%)` : `hsl(${T.h + n * 6 + t % 5},${T.s + t % 6}%,${T.l + n * 2.5 + t % 3}%)`; sc.fillRect(x * 2, y * 2, 2, 2);
   }
   c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(sm, 0, 0, cv.width, cv.height);
   // foltok, hogy ne látsszon a rács
   let s = 12345; const rnd = () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
   for (let k = 0; k < 2600; k++) {
     const x = rnd() * cv.width, y = rnd() * cv.height, r = 6 + rnd() * 26, i = (y / P | 0) * MW + (x / P | 0); if (g.water[i]) continue;
-    c.fillStyle = k % 3 ? `rgba(${60 + rnd() * 50 | 0},${105 + rnd() * 40 | 0},45,.09)` : `rgba(200,180,95,.08)`; c.beginPath(); c.ellipse(x, y, r, r * 0.7, rnd() * 3, 0, 6.2832); c.fill();
+    c.fillStyle = k % 3 ? T.p1 : T.p2; c.beginPath(); c.ellipse(x, y, r, r * 0.7, rnd() * 3, 0, 6.2832); c.fill();
   }
   for (let k = 0; k < 16000; k++) {
     const x = rnd() * cv.width, y = rnd() * cv.height; if (g.water[(y / P | 0) * MW + (x / P | 0)]) continue;
-    c.fillStyle = k % 2 ? 'rgba(150,200,90,.16)' : 'rgba(30,70,25,.14)'; c.fillRect(x, y, 1.5, 3 + rnd() * 3);
+    c.fillStyle = k % 2 ? T.s1 : T.s2; c.fillRect(x, y, 1.5, 3 + rnd() * 3);
   }
-  for (const b of g.bases) { const gr = c.createRadialGradient(b[0] * P, b[1] * P, P, b[0] * P, b[1] * P, P * 7); gr.addColorStop(0, 'rgba(150,120,70,.5)'); gr.addColorStop(1, 'rgba(150,120,70,0)'); c.fillStyle = gr; c.fillRect((b[0] - 7) * P, (b[1] - 7) * P, 14 * P, 14 * P); }
+  for (const b of g.bases) { const gr = c.createRadialGradient(b[0] * P, b[1] * P, P, b[0] * P, b[1] * P, P * 7); gr.addColorStop(0, `rgba(${T.dirt},.5)`); gr.addColorStop(1, `rgba(${T.dirt},0)`); c.fillStyle = gr; c.fillRect((b[0] - 7) * P, (b[1] - 7) * P, 14 * P, 14 * P); }
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     if (!g.water[y * MW + x]) continue; c.fillStyle = 'rgba(232,218,160,.85)';
     if (y > 0 && !g.water[(y - 1) * MW + x]) c.fillRect(x * P, y * P, P, 3);
@@ -492,10 +503,10 @@ export function buildTerrain(g) {
   if (R.ground) { R.scene.remove(R.ground, R.rim); R.ground.material.map.dispose(); R.ground.material.dispose(); }
   const gm = new THREE.Mesh(new THREE.PlaneGeometry(MW, MH).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: terrainTexture(g) }));
   gm.position.set(MW / 2, 0, MH / 2); gm.receiveShadow = true; R.ground = gm;
-  R.rim = new THREE.Mesh(new THREE.PlaneGeometry(MW * 6, MH * 6).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#6f9a45' })); R.rim.position.set(MW / 2, -0.05, MH / 2);
+  R.rim = new THREE.Mesh(new THREE.PlaneGeometry(MW * 6, MH * 6).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: theme(g).rim })); R.rim.position.set(MW / 2, -0.05, MH / 2);
   R.scene.add(gm, R.rim); R.resCopy = null;
   if (R.water) { R.scene.remove(R.water); R.water.material.map.dispose(); R.water.geometry.dispose(); } R.water = waterMesh(g); if (R.water) R.scene.add(R.water);
-  R.parts.p.length = 0; R.fow.expl.fill(0); updFow(g, true);
+  R.parts.p.length = 0; R.fow.expl.fill(0); updFow(g, true); R.th = theme(g); R.thSky = new THREE.Color(R.th.sky); R.hemi.groundColor.set(R.th.ground);
   if (R.grass) { R.scene.remove(R.grass); for (const m of R.grass.children) { m.geometry.dispose(); m.dispose(); } } R.grass = groundDecor(g); R.scene.add(R.grass);
   for (const o of R.gone) R.world.remove(o.obj); R.gone.length = 0; for (const m of R.rubble) R.scene.remove(m); R.rubble.length = 0;
   if (R.decor) R.scene.remove(R.decor); R.decor = new THREE.Group(); R.scene.add(R.decor);
@@ -503,7 +514,7 @@ export function buildTerrain(g) {
     let s = 777; const rnd = () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
     const kinds = ['trees_A_medium', 'trees_B_medium', 'tree_single_A', 'tree_single_B', 'trees_A_medium', 'rock_single_B', 'rock_single_D'];
     for (let k = 0; k < 260; k++) {
-      const side = k % 4, t = rnd() * (MW + 24) - 12, off = 1.2 + rnd() * rnd() * 16, n = kinds[(rnd() * kinds.length) | 0], m = stMesh(n, 0, false); if (!m) continue;
+      const side = k % 4, t = rnd() * (MW + 24) - 12, off = 1.2 + rnd() * rnd() * 16, n = kinds[(rnd() * kinds.length) | 0], m = stMesh(n, 0, false, n.startsWith('rock') ? null : theme(g).tree); if (!m) continue;
       m.scale.setScalar(n.startsWith('rock') ? 3 + rnd() * 4 : n.startsWith('trees') ? 1.5 + rnd() * 0.8 : 1.3 + rnd() * 0.7); m.rotation.y = rnd() * 6.28;
       m.position.set(side === 0 ? -off : side === 1 ? MW + off : t, 0, side === 2 ? -off : side === 3 ? MH + off : t); m.receiveShadow = false; R.decor.add(m);
     }
@@ -518,7 +529,8 @@ function syncRes(g) {
   for (let t = 1; t <= 4; t++) {
     if (!cnt[t]) continue;
     const tm = t === 1 && M.ready && M.st.tree_single_A ? M.st.tree_single_A : null;
-    const im = new THREE.InstancedMesh(tm ? tm.geo : R.resGeo[t], tm ? M.hexMat : R.mat, cnt[t]); let k = 0;
+    const tt = tm && theme(g).tree ? stMesh('tree_single_A', 0, false, theme(g).tree).material : M.hexMat;
+    const im = new THREE.InstancedMesh(tm ? tm.geo : R.resGeo[t], tm ? tt : R.mat, cnt[t]); let k = 0;
     for (let i = 0; i < g.resT.length; i++) if (g.resT[i] === t) {
       const v = g.tvar[i], x = i % MW, y = i / MW | 0, sc = (t === 1 ? 0.95 + (v % 7) * 0.07 : 0.9 + (v % 5) * 0.06) * (tm ? 1.35 : 1);
       o.position.set(x + 0.5 + ((v % 5) - 2) * 0.05, 0, y + 0.5 + ((v * 3 % 5) - 2) * 0.05); o.rotation.y = v * 1.7; o.scale.set(sc, sc * (t === 1 ? 0.9 + (v % 4) * 0.1 : 1), sc); o.updateMatrix(); im.setMatrixAt(k++, o.matrix);
@@ -617,12 +629,13 @@ export function render(g, v) {
   R.scene.fog.near = R.dist * 1.6; R.scene.fog.far = R.dist * 4.5 + 40;
   // nappal–éjszaka: 6 perces kör, az első éjszaka a 4. perc táján
   const ph = (g.time % 360) / 360, nt = sstep(0.55, 0.68, ph) - sstep(0.9, 1, ph), dk = 4 * nt * (1 - nt), dt = v.dt || 0;
-  R.scene.background.copy(C_DAY).lerp(C_NIGHT, nt).lerp(C_DUSK, dk * 0.5); R.scene.fog.color.copy(R.scene.background);
+  R.scene.background.copy(R.thSky || C_DAY).lerp(C_NIGHT, nt).lerp(C_DUSK, dk * 0.5); R.scene.fog.color.copy(R.scene.background);
   R.sun.color.copy(S_DAY).lerp(S_NIGHT, nt).lerp(S_DUSK, dk * 0.6); R.sun.intensity = 2.1 * (1 - 0.62 * nt); R.hemi.color.copy(H_DAY).lerp(H_NIGHT, nt);
   if (R.water) R.water.material.map.offset.set(time * 0.035, Math.sin(time * 0.4) * 0.04);
   if (R.frame % 6 === 0) updFow(g, false);
   R.clouds.material.opacity = 0.2 * (1 - nt); R.clouds.material.map.offset.set(time * 0.004, time * 0.0022);
   for (let i = 0; i < R.birds.length; i++) { const m = R.birds[i], ang = time * (0.16 + i * 0.013) + i * 2.1, rad = 7 + i * 2.2; m.visible = nt < 0.4 && R.q < 3; m.position.set(tx + Math.cos(ang) * rad + Math.sin(i * 3) * 6, 6.5 + i * 0.35, tz - 4 + Math.sin(ang) * rad * 0.6); m.rotation.y = -ang - Math.PI / 2; m.scale.set(0.9, 1, 0.9 * (0.35 + 0.65 * Math.abs(Math.sin(time * 7 + i)))); }
+  if (R.th && R.th.w && R.q < 2 && dt > 0) for (let i = burst((R.th.w === 'flake' ? 42 : 7) * dt); i-- > 0;) emit(R.th.w, tx + (rn() - 0.5) * sr * 2.4 - 2, R.th.w === 'flake' ? 6 + rn() * 4 : 0.3 + rn() * 1.2, tz + (rn() - 0.5) * sr * 2.2);
   const fx = R.q < 3, near = (x, y) => Math.abs(x - tx) < sr + 8 && Math.abs(y - tz) < sr + 8;
   R.ringN = 0;
   const seen = new Set();
@@ -836,5 +849,5 @@ export function drawMinimap(g, mc, corners, pings, time, base) {
 export function buildMiniBase(g, base) {
   const c = base.getContext('2d'), s = base.width / MW;
   const col = [null, '#234d22', '#9c9c96', '#e8c33c', '#c2405a'];
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = y * MW + x; c.fillStyle = g.water[i] ? '#2c6a96' : g.resT[i] ? col[g.resT[i]] : '#4d6b36'; c.fillRect(x * s, y * s, s + 0.5, s + 0.5); }
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = y * MW + x; c.fillStyle = g.water[i] ? '#2c6a96' : g.resT[i] ? col[g.resT[i]] : theme(g).mini; c.fillRect(x * s, y * s, s + 0.5, s + 0.5); }
 }
