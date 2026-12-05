@@ -254,7 +254,14 @@ function freeNear(x, y) {
   }
   return null;
 }
+// egyszeri, helyzethez kötött tippek érintőképernyőn
+function tip(id, text) {
+  const st = Save.data.settings;
+  if (!IN.touch || G.custom || G.state !== 'play' || (st.tips && st.tips[id])) return;
+  (st.tips || (st.tips = {}))[id] = 1; Save.store(); setTimeout(() => { if (G.state === 'play') { msg(text); G.msgT = 4.5; } }, 2800);
+}
 function alertEnemy(e) {
+  if (!e.alert) tip('dodge', 'Tipp: dupla koppintás a bal oldalon = kitérés');
   if (e.alert || e.state === 'dead') return;
   e.alert = true; e.cool = 0.4 + Math.random() * 0.6;
   sfxAt({ drone: 'aDrone', guard: 'aGuard', mech: 'aMech', spider: 'aSpider', turret: 'aTurret', boss: 'aBoss', warden: 'aBoss' }[e.type], e.x, e.y);
@@ -715,12 +722,12 @@ function pickup(it) {
     case 'armor': if (p.armor >= 100) return; p.armor = Math.min(100, p.armor + 50); msg('Pajzs +50'); SFX.play('pick'); break;
     case 'keyR': p.keyR = true; msg('Piros kulcskártya'); SFX.play('key'); radio('keyR'); it.gone = true; checkpoint(); break;
     case 'keyB': p.keyB = true; msg('Kék kulcskártya'); SFX.play('key'); radio('keyB'); it.gone = true; checkpoint(); break;
-    case 'rifle': p.weapons[2] = true; p.cur = 2; p.ammo = Math.min(MAX_AMMO, p.ammo + 20); msg('Impulzuskarabély!'); SFX.play('weapon'); break;
+    case 'rifle': tip('slots', 'Tipp: fegyvert a lenti számsávon válthatsz – koppints vagy húzd'); p.weapons[2] = true; p.cur = 2; p.ammo = Math.min(MAX_AMMO, p.ammo + 20); msg('Impulzuskarabély!'); SFX.play('weapon'); break;
     case 'plasma': p.weapons[3] = true; p.cur = 3; p.ammo = Math.min(MAX_AMMO, p.ammo + 20); msg('Plazmaágyú!'); SFX.play('weapon'); break;
     case 'chip': p.score += 500; p.chips += 3; msg('Adatchip +3'); SFX.play('pick'); break;
     case 'rail': p.weapons[5] = true; p.cur = 5; p.ammo = Math.min(MAX_AMMO, p.ammo + 24); msg('Sínágyú! Átüt mindenen, fejre célozva többet sebez.'); SFX.play('weapon'); break;
     case 'scatter': p.weapons[4] = true; p.cur = 4; p.ammo = Math.min(MAX_AMMO, p.ammo + 20); msg('Szórólövő!'); SFX.play('weapon'); break;
-    case 'grenade': if (p.gren >= maxGren()) return; p.gren++; msg('Gránát +1'); SFX.play('pick'); break;
+    case 'grenade': tip('gren', 'Tipp: tartsd nyomva a gránát gombot a célzáshoz, engedd el a dobáshoz'); if (p.gren >= maxGren()) return; p.gren++; msg('Gránát +1'); SFX.play('pick'); break;
     default: return;
   }
   it.gone = true; p.pickT = 0.25;

@@ -761,7 +761,7 @@ function sync(dt) {
     if (!l) { pl.intensity = 0; continue; }
     pl.position.set(l[0], l[1], l[2]); pl.color.setRGB(l[3], l[4], l[5]); pl.intensity = 1; pl.distance = l[6];
   }
-  flashlight.intensity = dead || G.state === 'menu' ? 0 : 3.2;
+  flashlight.intensity = dead || G.state === 'menu' ? 0 : 3.2 + (p.fireT > 0 && p.cur > 0 ? 3 : 0); // torkolattűz fénye
   // vészvilágítás: a főellenség utolsó fázisában vörösen lüktet a terem
   hemi.color.copy(baseHemi);
   if (b && b.phase === 3 && b.state !== 'dead') hemi.color.lerp(ALARM, 0.45 + 0.4 * Math.sin(t * 5));
