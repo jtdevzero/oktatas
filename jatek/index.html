@@ -21,6 +21,8 @@
   <div id="flash"></div>
   <div id="dmgdir"><i></i></div>
   <div id="msg"></div>
+  <div id="fps" class="hidden"></div>
+  <ul id="tutbar" class="hidden"></ul>
   <div id="radio" class="hidden"><b>VERA</b><span id="radio-text"></span></div>
 
   <div id="vig"></div>
@@ -104,7 +106,7 @@
           <button id="b-settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h12M20 17h0M16 5v4M9 10v4M18 15v4"/></svg>Beállítások</button>
           <button id="b-help"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4 3c-1 .6-1 1.300-1 2.500M12 18h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg>Irányítás</button>
         </div>
-        <a class="verlink" href="../jatek-verziok/">v16 · korábbi verziók</a>
+        <a class="verlink" href="../jatek-verziok/">v17 · korábbi verziók</a>
       </div>
     </section>
 
@@ -125,34 +127,48 @@
     <!-- Beállítások -->
     <section class="screen hidden" id="s-settings">
       <h2>Beállítások</h2>
-      <div class="form">
-        <label>Hangerő <input type="range" id="set-vol" min="0" max="100" step="5"></label>
-        <label>Zene <input type="range" id="set-mus" min="0" max="100" step="5"></label>
-        <label>Forgási érzékenység <input type="range" id="set-sens" min="30" max="250" step="10"></label>
-        <label>Grafika
-          <select id="set-gfx">
-            <option value="ultra">Ultra (térbeli árnyékolás is; erős géphez)</option>
-            <option value="high">Magas (árnyék, ragyogás, élsimítás)</option>
-            <option value="low">Alacsony (gyorsabb)</option>
-          </select>
-        </label>
-        <label class="row"><input type="checkbox" id="set-map"> Minitérkép mutatása</label>
-        <label class="row"><input type="checkbox" id="set-shake"> Képernyőrázás</label>
-        <label class="row"><input type="checkbox" id="set-sub"> Nagy feliratok</label>
-        <label class="row"><input type="checkbox" id="set-auto"> Automata tűz érintőképernyőn</label>
-        <label class="row"><input type="checkbox" id="set-assist"> Célzássegítés (érintés, kontroller)</label>
-        <label>Érintőgombok
-          <select id="set-tlay">
-            <option value="simple">Egyszerű (tűz, másodlagos, gránát)</option>
-            <option value="full">Teljes (kitérés és bal oldali tűz is)</option>
-          </select>
-        </label>
-        <label>Látószög <span id="set-fov-v"></span> <input type="range" id="set-fov" min="55" max="95" step="1"></label>
-        <label>Érintőgombok mérete <input type="range" id="set-tbs" min="70" max="150" step="5"></label>
-        <label>Érintéses forgás érzékenysége <input type="range" id="set-tsens" min="40" max="250" step="10"></label>
-        <label class="row"><input type="checkbox" id="set-gyro"> Giroszkópos célzás (kísérleti)</label>
-        <label class="row"><input type="checkbox" id="set-dmgnum"> Sebzésszámok</label>
-        <button class="ghost" id="b-layout" type="button">Gombok elrendezése</button>
+      <div class="tabs" role="tablist">
+        <button type="button" data-tab="game" class="sel">Játék</button>
+        <button type="button" data-tab="av">Kép és hang</button>
+        <button type="button" data-tab="touch">Érintés</button>
+      </div>
+      <div class="form" data-show="game">
+        <div data-tab="game">
+          <label>Forgási érzékenység <input type="range" id="set-sens" min="30" max="250" step="10"></label>
+          <label>Látószög <span id="set-fov-v"></span> <input type="range" id="set-fov" min="55" max="95" step="1"></label>
+          <label class="row"><input type="checkbox" id="set-map"> Minitérkép mutatása</label>
+          <label class="row"><input type="checkbox" id="set-dmgnum"> Sebzésszámok</label>
+          <label class="row"><input type="checkbox" id="set-sub"> Nagy feliratok</label>
+          <label class="row"><input type="checkbox" id="set-assist"> Célzássegítés (érintés, kontroller)</label>
+        </div>
+        <div data-tab="av">
+          <label>Hangerő <input type="range" id="set-vol" min="0" max="100" step="5"></label>
+          <label>Zene <input type="range" id="set-mus" min="0" max="100" step="5"></label>
+          <label>Grafika
+            <select id="set-gfx">
+              <option value="ultra">Ultra (térbeli árnyékolás is; erős géphez)</option>
+              <option value="high">Magas (árnyék, ragyogás, élsimítás)</option>
+              <option value="low">Alacsony (gyorsabb)</option>
+            </select>
+          </label>
+          <label class="row"><input type="checkbox" id="set-shake"> Képernyőrázás és áramingadozás</label>
+          <label class="row"><input type="checkbox" id="set-fps"> Képkocka-számláló</label>
+          <button class="ghost" id="b-bench" type="button">Teljesítményteszt</button>
+          <p class="hint" id="bench-out"></p>
+        </div>
+        <div data-tab="touch">
+          <label class="row"><input type="checkbox" id="set-auto"> Automata tűz érintőképernyőn</label>
+          <label>Érintőgombok
+            <select id="set-tlay">
+              <option value="simple">Egyszerű (tűz, másodlagos, gránát)</option>
+              <option value="full">Teljes (kitérés és bal oldali tűz is)</option>
+            </select>
+          </label>
+          <label>Érintőgombok mérete <input type="range" id="set-tbs" min="70" max="150" step="5"></label>
+          <label>Érintéses forgás érzékenysége <input type="range" id="set-tsens" min="40" max="250" step="10"></label>
+          <label class="row"><input type="checkbox" id="set-gyro"> Giroszkópos célzás (kísérleti)</label>
+          <button class="ghost" id="b-layout" type="button">Gombok elrendezése</button>
+        </div>
       </div>
       <div class="menu">
         <button id="b-keys">Billentyűk kiosztása</button>
