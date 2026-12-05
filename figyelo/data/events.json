@@ -1,6 +1,18 @@
 {
  "events": [
   {
+   "time": "2026-12-05T20:53:57+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 1018 (Ryanair, induló, Edinburgh): 89 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3501557033-FR1018.html"
+  },
+  {
+   "time": "2026-12-05T20:53:57+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2377 (Wizz Air, induló, Barcelona): 90 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3501549820-W62377.html"
+  },
+  {
    "time": "2026-12-05T12:51:20+01:00",
    "type": "légi késés ≥60 perc",
    "text": "W6 2202 (Wizz Air, érkező, London LTN): 67 perc várható késés",

@@ -321,5 +321,13 @@
   "result": "a PDF szövegében nem találtunk fkm-értéket",
   "fkm": [],
   "checked_at": "2026-12-04T22:31:09+01:00"
+ },
+ "094/Du/2026|2026-08-25T13:15:15+02:00": {
+  "result": "hely a PDF szövegében ellenőrizve",
+  "fkm": [
+   1526.0,
+   1527.0
+  ],
+  "checked_at": "2026-12-05T20:51:44+01:00"
  }
 }
