@@ -221,3 +221,8 @@ Minden szakasz végén játszható, élesíthető változat van.
 - Érintőgombok: üveghatású körök ikonokkal a feliratok helyett (az elrendezés-szerkesztőben a név is látszik).
 - Torkolattűz megvilágítja a környezetet; egyszeri, helyzethez kötött tippek érintőképernyőn (kitérés, gránát, fegyverváltás).
 - Nem készült el a tervezett csomagból: új zene (a rétegzett, harcra erősödő zene már megvolt), ellenfélmodellek újrarajzolása (a drón, pók, torony már lekerekített, animált), pályahangulat-effektek, látványosabb eredményképernyő, iránymutató nyíl, darabokra eső robotok.
+
+## 17. v14 – látószög (kész)
+
+- Beállítások → Látószög csúszka (55–95°, alap 68°); álló tartásban a vízszintes látótér megtartásához arányosan igazodik.
+- Kitéréskor a látószög rövid időre 8°-kal kitágul (sebességérzet).

@@ -1801,6 +1801,7 @@ function setupMenus() {
   $('set-mus').addEventListener('input', e => { Save.data.settings.mus = e.target.value / 100; SFX.setMusicVolume(Save.data.settings.mus); Save.store(); });
   $('set-assist').addEventListener('change', e => { Save.data.settings.assist = e.target.checked; Save.store(); });
   $('set-tbs').addEventListener('input', e => { Save.data.settings.tbs = e.target.value / 100; applyLayout(); Save.store(); });
+  $('set-fov').addEventListener('input', e => { Save.data.settings.fov = +e.target.value; Save.store(); Render.setFov(+e.target.value); $('set-fov-v').textContent = e.target.value + '°'; if (G.L && G.state !== 'play') Render.draw(); });
   $('set-tsens').addEventListener('input', e => { Save.data.settings.tsens = e.target.value / 100; Save.store(); });
   $('set-tlay').addEventListener('change', e => { Save.data.settings.tlay = e.target.value; Save.store(); applyLayout(); });
   $('set-gyro').addEventListener('change', e => setGyro(e.target.checked));
@@ -1883,6 +1884,7 @@ function showSettings(over) {
   $('set-assist').checked = s.assist !== false;
   $('set-tbs').value = Math.round((s.tbs || 1) * 100);
   $('set-tsens').value = Math.round((s.tsens || 1) * 100);
+  $('set-fov').value = s.fov || 68; $('set-fov-v').textContent = (s.fov || 68) + '°';
   $('set-gyro').checked = !!s.gyro;
   $('set-tlay').value = s.tlay === 'full' ? 'full' : 'simple';
   $('set-dmgnum').checked = s.dmgnum !== false;
@@ -1940,7 +1942,7 @@ async function boot() {
     try { ok = await Render.init($('view'), IN.touch, v => { $('load-bar').style.width = Math.round(v * 100) + '%'; }); } catch (e) { console.error(e); ok = false; }
   } else $('nogl').textContent = 'A játék moduljai nem töltődtek be. Webszerverről (http/https címről) kell megnyitni, nem fájlként.';
   if (!ok) { $('nogl').classList.remove('hidden'); showScreen(null); return; }
-  Render.setQuality(Save.data.settings.gfx);
+  Render.setQuality(Save.data.settings.gfx); Render.setFov(Save.data.settings.fov || 68);
   addEventListener('resize', resize);
   mainMenu();
   requestAnimationFrame(frame);
