@@ -74,6 +74,7 @@ const SFX = (function () {
     return true;
   }
   const defs = {
+    flame() { noise(0.12, 0.13, 1400, 300); },
     step() { noise(0.05, 0.05, 500, 150); },
     zap() { tone('square', 300, 90, 0.12, 0.2); noise(0.1, 0.15, 4000, 800); },
     pistol() { tone('sawtooth', 1100, 180, 0.14, 0.22); noise(0.05, 0.08, 6000, 2000); },

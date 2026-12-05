@@ -226,3 +226,11 @@ Minden szakasz végén játszható, élesíthető változat van.
 
 - Beállítások → Látószög csúszka (55–95°, alap 68°); álló tartásban a vízszintes látótér megtartásához arányosan igazodik.
 - Kitéréskor a látószög rövid időre 8°-kal kitágul (sebességérzet).
+
+## 18. v15 – vegyes nagy csomag (kész, részben)
+
+- Tartalom: lángszóró (7. fegyver, a Szellőzőkben; rövid hatótáv, kúpban mindenkit sebez, a pajzson is áthat), rajdrón (önrobbantó), javítórobot (a társait gyógyítja); mindkettő a Behatolásban a 3–4. szinttől, a szerkesztőben is.
+- Behatolás: két kockázatos jutalom (Túlhajtás, Zsoldos alku).
+- Felület: célmutató nyíl a kulcshoz/kijárathoz 40 mp eseménytelenség után; csillagos értékelés a pálya végén; egységes csúszkák és jelölőnégyzetek.
+- Látvány: füstölgő roncsok, vastagabb és tovább látszó sínágyú-sugár.
+- Nem készült el: villódzó lámpák, gőz és por (a világítás előre számolt, ez nagyobb átalakítás); darabokra eső robotok; a beállítások/pályaválasztó/érmek fülekre bontása; álló tartás átnézése; színtévesztő mód; titkos és bolt-szobák a Behatolásban; oktatópálya; naplók; ranglista és kétjátékos mód (szerver kell). Az ablakok mögötti csillagos égbolt és bolygó már korábban megvolt.

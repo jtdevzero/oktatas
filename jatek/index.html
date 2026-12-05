@@ -24,6 +24,7 @@
   <div id="radio" class="hidden"><b>VERA</b><span id="radio-text"></span></div>
 
   <div id="vig"></div>
+  <div id="objarrow" class="hidden" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 16-7-4-7 4z"/></svg><span id="objtxt"></span></div>
   <div id="bossbar" class="hidden"><span id="bossname">A MAG</span><div><i id="bossfill"></i></div></div>
 
   <div id="hud-top" class="hidden"><span>PONT <b id="h-sc">0</b></span><span>CHIP <b id="h-ch">0</b></span><span id="h-wave"></span></div>
@@ -103,7 +104,7 @@
           <button id="b-settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h12M20 17h0M16 5v4M9 10v4M18 15v4"/></svg>Beállítások</button>
           <button id="b-help"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4 3c-1 .6-1 1.300-1 2.500M12 18h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg>Irányítás</button>
         </div>
-        <a class="verlink" href="../jatek-verziok/">v14 · korábbi verziók</a>
+        <a class="verlink" href="../jatek-verziok/">v15 · korábbi verziók</a>
       </div>
     </section>
 
@@ -264,6 +265,7 @@
     <!-- Pálya vége -->
     <section class="screen hidden" id="s-stats">
       <h2>Pálya teljesítve</h2>
+      <div id="stats-stars" aria-hidden="true"></div>
       <table class="stats" id="stats-table"></table>
       <div class="menu"><button id="b-next">Tovább</button></div>
     </section>

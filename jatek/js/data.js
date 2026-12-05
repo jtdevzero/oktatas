@@ -8,10 +8,10 @@ const SAVE_VERSION = 1;
 const T_EXIT = 5, T_DOOR = 10, T_DOOR_R = 11, T_DOOR_B = 12, T_SECRET = 13, T_DOOR_T = 14, T_DOOR_G = 15;
 
 const WALL_CH = { '#': 1, '%': 2, '=': 3, '&': 4, 'X': T_EXIT, 'D': T_DOOR, 'R': T_DOOR_R, 'B': T_DOOR_B, 'S': T_SECRET, 'M': T_DOOR_T, 'N': T_DOOR_G };
-const ENEMY_CH = { a: 'drone', b: 'guard', c: 'mech', d: 'spider', e: 'turret', Z: 'boss', W: 'warden', f: 'shield', n: 'sniper' };
+const ENEMY_CH = { a: 'drone', b: 'guard', c: 'mech', d: 'spider', e: 'turret', Z: 'boss', W: 'warden', f: 'shield', n: 'sniper', i: 'kami', j: 'healer' };
 const ITEM_CH = {
   h: 'medkit', m: 'ammo', s: 'armor', r: 'keyR', k: 'keyB', '1': 'rifle', '2': 'plasma',
-  '3': 'scatter', '4': 'rail', J: 'gate', g: 'grenade',
+  '3': 'scatter', '4': 'rail', '5': 'flame', J: 'gate', g: 'grenade',
   '$': 'chip', o: 'canister', t: 'crate', l: 'pillar', T: 'terminal', w: 'switch', C: 'console', p: 'plant', q: 'bunk', L: 'locker'
 };
 const START_CH = { '>': 0, 'v': Math.PI / 2, '<': Math.PI, '^': -Math.PI / 2 };
@@ -32,6 +32,8 @@ const ENEMIES = {
   warden: { name: 'AZ ŐR', hp: 2000, speed: 1.5, r: 0.5, kind: 'warden', dmg: 15, range: 15, keep: 2.5, cool: 1.5, atk: 0.7, pain: 0, score: 8000, tall: true },
   shield: { name: 'Pajzsos', hp: 110, speed: 1.2, r: 0.34, kind: 'hit', dmg: 10, range: 9, keep: 3.5, cool: 1.7, atk: 0.8, pain: 0.15, score: 400 },
   sniper: { name: 'Mesterlövész', hp: 45, speed: 1.1, r: 0.3, kind: 'hit', dmg: 32, range: 20, keep: 10, cool: 3.2, atk: 1.3, pain: 0.6, score: 450 },
+  kami: { name: 'Rajdrón', hp: 14, speed: 3.4, r: 0.22, kind: 'kami', dmg: 26, range: 0.95, keep: 0, cool: 0.1, atk: 0.22, pain: 0, score: 80 },
+  healer: { name: 'Javítórobot', hp: 55, speed: 1.5, r: 0.32, kind: 'heal', dmg: 6, range: 8, keep: 5, cool: 2.6, atk: 0.7, pain: 0.5, score: 350 },
   boss: { name: 'A MAG', hp: 1400, speed: 1.3, r: 0.45, kind: 'boss', dmg: 14, range: 16, keep: 4, cool: 1.1, atk: 0.4, pain: 0, score: 5000 }
 };
 
@@ -42,9 +44,10 @@ const WEAPONS = [
   { name: 'Impulzuskarabély', kind: 'hit', dmg: [9, 15], rate: 0.11, ammo: 1, spread: 0.06, sfx: 'rifle', alt: { name: 'Pontos sorozat', ammo: 5, cool: 0.9, sfx: 'charged' } },
   { name: 'Plazmaágyú', kind: 'proj', dmg: [70, 90], rate: 0.8, ammo: 5, spread: 0, sfx: 'plasma', alt: { name: 'Túltöltés', ammo: 15, cool: 2, sfx: 'plasma' } },
   { name: 'Szórólövő', kind: 'hit', dmg: [7, 11], rate: 0.75, ammo: 4, spread: 0.24, pellets: 7, sfx: 'shotgun', alt: { name: 'Dupla lövés', ammo: 8, cool: 1.5, sfx: 'shotgun' } },
-  { name: 'Sínágyú', kind: 'hit', dmg: [75, 105], rate: 1.15, ammo: 6, spread: 0, pierce: true, sfx: 'charged', alt: { name: 'Túlfeszítés', ammo: 14, cool: 3, sfx: 'plasma' } }
+  { name: 'Sínágyú', kind: 'hit', dmg: [75, 105], rate: 1.15, ammo: 6, spread: 0, pierce: true, sfx: 'charged', alt: { name: 'Túlfeszítés', ammo: 14, cool: 3, sfx: 'plasma' } },
+  { name: 'Lángszóró', kind: 'flame', dmg: [6, 9], rate: 0.09, ammo: 1, spread: 0, sfx: 'flame', alt: { name: 'Tűzgolyó', ammo: 12, cool: 2.5, sfx: 'plasma' } }
 ];
-const KICK = [0.5, 0.8, 0.45, 1.6, 1.9, 2.4];
+const KICK = [0.5, 0.8, 0.45, 1.6, 1.9, 2.4, 0.12];
 
 // Fejlesztések: [azonosító, név, leírás, árak szintenként (adatchip)]
 const UPGRADES = [
@@ -68,7 +71,7 @@ const MAX_AMMO = 300;
 // Effektszínek (szikrák, lövedékek, torkolattűz fénye)
 const FX_COL = {
   P: [0.2, 1, 0.4], E: [1, 0.55, 0.15], B: [1, 0.23, 0.82],
-  G: [1, 0.75, 0.2], w0: [0.27, 0.9, 1], w1: [1, 0.25, 0.25], w2: [0.27, 0.9, 1], w3: [0.2, 1, 0.4], w4: [1, 0.8, 0.35], w5: [0.75, 0.5, 1],
+  G: [1, 0.75, 0.2], w0: [0.27, 0.9, 1], w1: [1, 0.25, 0.25], w2: [0.27, 0.9, 1], w3: [0.2, 1, 0.4], w4: [1, 0.8, 0.35], w5: [0.75, 0.5, 1], w6: [1, 0.5, 0.15], kami: [0.7, 0.2, 0.15], healer: [0.6, 0.8, 0.7], smoke: [0.22, 0.22, 0.24],
   fire: [1, 0.6, 0.18], spark: [1, 0.9, 0.55], orange: [1, 0.55, 0.15],
   drone: [0.35, 0.38, 0.42], guard: [0.25, 0.43, 0.66], mech: [0.66, 0.27, 0.18], spider: [0.2, 0.22, 0.26], turret: [0.4, 0.45, 0.5], boss: [0.5, 0.25, 0.7], warden: [0.3, 0.32, 0.38]
 };
@@ -305,7 +308,7 @@ const LEVELS = [
     par: 320,
     rows: [
       '############################',
-      '#>.....#......d.....#.....$#',
+      '#>.....#......d.....#.....5#',
       '#.####.#.####.#####.#.###..#',
       '#.#..a...#..#.....#...#.#.##',
       '#.#.####.#.##.###.#####.#..#',
@@ -469,6 +472,8 @@ const EDITOR_TILES = [
   ['e', 'Torony (helyhez kötött)', '#7a2323', 'Ellenfelek'],
   ['f', 'Pajzsos robot', '#2f7a5c', 'Ellenfelek'],
   ['n', 'Mesterlövész', '#6a3f8f', 'Ellenfelek'],
+  ['i', 'Rajdrón (önrobbantó)', '#8f2f2f', 'Ellenfelek'],
+  ['j', 'Javítórobot', '#4f8f7a', 'Ellenfelek'],
   ['Z', 'A MAG (főellenség)', '#7a1f6a', 'Ellenfelek'],
   ['W', 'Az Őr (főellenség)', '#7a1f6a', 'Ellenfelek'],
   ['h', 'Elsősegély', '#1f5a33', 'Tárgyak'],
@@ -480,6 +485,7 @@ const EDITOR_TILES = [
   ['2', 'Plazmaágyú', '#1f5a33', 'Tárgyak'],
   ['3', 'Szórólövő', '#1f5a33', 'Tárgyak'],
   ['4', 'Sínágyú', '#5a3f8f', 'Tárgyak'],
+  ['5', 'Lángszóró', '#8f4a1f', 'Tárgyak'],
   ['w', 'Kapcsoló (időzített ajtóhoz)', '#8f7a1f', 'Tárgyak'],
   ['J', 'Lézerkapu', '#8f1f1f', 'Tárgyak'],
   ['g', 'Gránát', '#1f5a33', 'Tárgyak'],

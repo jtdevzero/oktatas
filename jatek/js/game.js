@@ -76,12 +76,12 @@ const maxGren = () => 3 + upLv('gren');
 function bind(id) { const k = Save.data.settings.keys; return (k && k[id]) || BINDS.find(b => b[0] === id)[2]; }
 function held(id) { return !!IN.keys[bind(id)]; }
 function freshInv(idx) {
-  return { hp: 100, armor: 0, ammo: idx > 0 ? 60 : 40, weapons: [true, true, idx >= 3, idx >= 5, idx >= 2, idx >= 10], cur: 1, score: 0, chips: 0, up: {}, gren: 1 };
+  return { hp: 100, armor: 0, ammo: idx > 0 ? 60 : 40, weapons: [true, true, idx >= 3, idx >= 5, idx >= 2, idx >= 10, idx >= 8], cur: 1, score: 0, chips: 0, up: {}, gren: 1 };
 }
 function beginLevel(def) {
   G.L = parseLevel(def);
   const s = G.snap, st = G.L.start;
-  G.p = { x: st.x, y: st.y, a: st.a, hp: s.hp, armor: s.armor, ammo: s.ammo, weapons: [0, 1, 2, 3, 4, 5].map(k => !!s.weapons[k]), cur: s.cur, score: s.score, chips: s.chips || 0, up: Object.assign({}, s.up), gren: s.gren === undefined ? 1 : s.gren, altCool: 0, altMax: 1, grenT: 0, keyR: false, keyB: false, cool: 0, fireT: 0, bob: 0, hurtT: 0, pickT: 0 };
+  G.p = { x: st.x, y: st.y, a: st.a, hp: s.hp, armor: s.armor, ammo: s.ammo, weapons: [0, 1, 2, 3, 4, 5, 6].map(k => !!s.weapons[k]), cur: s.cur, score: s.score, chips: s.chips || 0, up: Object.assign({}, s.up), gren: s.gren === undefined ? 1 : s.gren, altCool: 0, altMax: 1, grenT: 0, keyR: false, keyB: false, cool: 0, fireT: 0, bob: 0, hurtT: 0, pickT: 0 };
   G.time = 0; G.par = def.par || 240; G.msgT = 0; G.tracerT = 0; G.def = def; G.menuScene = false; G.hudSig = null;
   G.shake = G.kick = G.swapT = G.hitT = G.dmgT = G.radioT = 0; G.radioQ = []; G.said = {}; G.noDmg = true; G.lowT = 0;
   $('msg').textContent = ''; $('radio').classList.add('hidden');
@@ -89,9 +89,10 @@ function beginLevel(def) {
   if (G.rogue) for (const e of G.L.enemies) {
     let k = 1 + 0.07 * (G.rogue.depth - 1);
     if (e === G.L.boss) k *= 0.75; // a kör közbeni főellenség gyengébb, mint a kampányban
-    else if (G.rogue.depth >= 3 && e.type !== 'turret' && Math.random() < Math.min(0.35, 0.05 * G.rogue.depth)) { e.elite = 1 + ((Math.random() * 3) | 0); if (e.elite === 2) k *= 2.2; }
+    else if (e.type !== 'turret' && e.type !== 'kami' && (G.rogue.allElite === G.rogue.depth || (G.rogue.depth >= 3 && Math.random() < Math.min(0.35, 0.05 * G.rogue.depth)))) { e.elite = 1 + ((Math.random() * 3) | 0); if (e.elite === 2) k *= 2.2; }
     e.hp *= k; e.max *= k;
   }
+  G.objT = 0; G.objSig = null;
   computeFlow();
   Render.buildLevel(G.L, def.theme);
 }
@@ -320,7 +321,7 @@ function damageEnemy(e, d, src) {
     if (e.elite === 3) { const ex = e.x, ey = e.y; e.elite = 0; explode(ex, ey, 2.2, 45, 0.7); }
     if (e.elite && Math.random() < 0.5) L.items.push({ type: Math.random() < 0.5 ? 'medkit' : 'ammo', x: e.x, y: e.y, gone: false, fuse: -1, small: true });
     if (G.rogue && e === L.boss) G.rogue.bosses = (G.rogue.bosses || 0) + 1;
-    sfxAt(e.type === 'spider' ? 'squish' : e.type === 'drone' || e.type === 'guard' ? 'die' : 'boom', e.x, e.y);
+    sfxAt(e.type === 'spider' ? 'squish' : e.type === 'drone' || e.type === 'guard' || e.type === 'healer' ? 'die' : 'boom', e.x, e.y);
     if (e.type === 'mech' || e === L.boss) shake(e === L.boss ? 1.2 : 0.5);
     if (e.type === 'guard' && Math.random() < 0.4) L.items.push({ type: 'ammo', x: e.x, y: e.y, gone: false, fuse: -1, small: true });
     burst(e.x, 0.5, e.y, e === L.boss ? 40 : 16, 3.2, FX_COL[e.type], 0.045, 0.3, 0.9);
@@ -387,7 +388,7 @@ function explode(x, y, rad, dmg, playerMul) {
 }
 // függőleges célzás: a lövés a szemmagasságból (EYE) indul és a nézés dőlését követi
 const EYE = 0.56, VTOL = 0.12;
-const SPAN = { drone: [0.25, 0.85], guard: [0, 1.0], mech: [0, 1.3], spider: [0, 0.35], turret: [0, 0.7], warden: [0, 1.7], boss: [0.1, 1.7] };
+const SPAN = { kami: [0.3, 0.75], healer: [0, 0.9], drone: [0.25, 0.85], guard: [0, 1.0], mech: [0, 1.3], spider: [0, 0.35], turret: [0, 0.7], warden: [0, 1.7], boss: [0.1, 1.7] };
 function enemySpan(e) { return e.type === 'spider' && e.hang > 0.5 ? [0.6, 1.02] : SPAN[e.type] || [0, 1]; }
 // egér, érintés és kontroller mellett számít a magasság; csak billentyűzettel a lövés magától igazodik
 function aimSlope() {
@@ -434,10 +435,10 @@ function selectWeapon(n) {
   const p = G.p;
   if (p.weapons[n] && p.cur !== n) { G.slotT = 3; $('app').classList.remove('slotsoff'); p.cur = n; p.cool = Math.max(p.cool, 0.22); G.swapT = 0.2; SFX.play('swap'); }
 }
-const WORDER = [0, 1, 4, 2, 3, 5]; // váltási sorrend és számgombok: a szórólövő a pisztoly után jön
+const WORDER = [0, 1, 4, 2, 6, 3, 5]; // váltási sorrend és számgombok: a szórólövő a pisztoly után jön
 function nextWeapon(dir) {
   const p = G.p, at = WORDER.indexOf(p.cur);
-  for (let k = 1; k <= 6; k++) { const n = WORDER[(at + dir * k + 12) % 6]; if (p.weapons[n]) { selectWeapon(n); return; } }
+  for (let k = 1; k <= 7; k++) { const n = WORDER[(at + dir * k + 14) % 7]; if (p.weapons[n]) { selectWeapon(n); return; } }
 }
 // egy sugárlövés; pierce: a vonalban álló összes ellenfelet eltalálja
 // lövésnyom a falon: a megjelenítő rajzolja ki, a legrégebbiek eltűnnek
@@ -498,7 +499,7 @@ function fire(alt) {
     if (alt) { msg('Kevés az energia a másodlagos tüzeléshez!'); p.altCool = p.altMax = 0.6; return; }
     msg('Elfogyott az energia!');
     let n = 0;
-    for (const k of [3, 5, 2, 4, 1]) if (p.weapons[k] && WEAPONS[k].ammo <= p.ammo) { n = k; break; }
+    for (const k of [3, 5, 2, 6, 4, 1]) if (p.weapons[k] && WEAPONS[k].ammo <= p.ammo) { n = k; break; }
     p.cur = n; p.cool = 0.3; G.swapT = 0.2;
     return;
   }
@@ -528,6 +529,25 @@ function fire(alt) {
     }
     return;
   }
+  if (w.kind === 'flame') {
+    if (alt) { const pr = spawnProj(p.x, p.y, p.a, 8, 75 * mul, true, 'P'); pr.big = true; noiseAlert(11); return; }
+    const c = Math.cos(p.a), s = Math.sin(p.a);
+    for (const d of [0.8, 1.6, 2.4, 3.1]) burst(p.x + c * d, 0.45 + Math.tan(p.pitch || 0) * d, p.y + s * d, 2, 1.2 + d * 0.4, FX_COL.fire, 0.03 + d * 0.012, 2.6, 0.28);
+    for (const e of L.enemies) {
+      if (e.state === 'dead') continue;
+      const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
+      if (d > 3.5) continue;
+      let da = Math.atan2(dy, dx) - p.a; da = Math.atan2(Math.sin(da), Math.cos(da));
+      if (Math.abs(da) < 0.36 + 0.25 / Math.max(d, 0.5) && los(p.x, p.y, e.x, e.y)) damageEnemy(e, roll(), e.type === 'shield' ? 'blast' : undefined);
+    }
+    for (const it of L.items) {
+      if (it.type !== 'canister' || it.gone || it.fuse >= 0 || Math.hypot(it.x - p.x, it.y - p.y) > 3) continue;
+      let da = Math.atan2(it.y - p.y, it.x - p.x) - p.a; da = Math.atan2(Math.sin(da), Math.cos(da));
+      if (Math.abs(da) < 0.3) it.fuse = 0.4;
+    }
+    noiseAlert(7);
+    return;
+  }
   if (w.kind === 'hit') {
     let n = w.pellets || 1, spread = w.spread, pierce = !!w.pierce, k = 1;
     if (alt) { if (p.cur === 5) k = 2.2; else if (p.cur === 1) { pierce = true; k = 3; spread = 0; } else if (p.cur === 2) { n = 5; spread = 0.02; } else { n *= 2; spread = 0.34; } }
@@ -535,7 +555,7 @@ function fire(alt) {
     if (p.cur === 4) { if (md === 1) spread *= 0.5; else if (md === 2) n += alt ? 6 : 3; }
     let d = 0, ang = p.a;
     for (let i = 0; i < n; i++) { ang = p.a + (Math.random() - 0.5) * spread; d = shootRay(ang, roll() * k, pierce); }
-    G.tracerT = alt ? 0.09 : 0.05; G.tracerDist = d; G.tracerAng = n > 1 ? p.a : ang;
+    G.tracerT = p.cur === 5 ? 0.16 : alt ? 0.09 : 0.05; G.tracerDist = d; G.tracerAng = n > 1 ? p.a : ang;
   } else { const pr = spawnProj(p.x, p.y, p.a, (alt ? 8 : 11) * (md === 1 ? 1.6 : 1), roll() * (alt ? 2.2 : 1), true, 'P'); pr.big = !!alt; }
   noiseAlert(11);
 }
@@ -570,6 +590,16 @@ function enemyAttack(e, def, dist) {
     }
     return;
   }
+  if (def.kind === 'kami') { // önrobbantó: a közeledben felrobban
+    const x = e.x, y = e.y; damageEnemy(e, 9999, 'blast'); explode(x, y, 1.7, def.dmg, 1); return;
+  }
+  if (def.kind === 'heal') { // a legsérültebb közeli társát javítja; ha nincs kit, gyengén lő
+    let best = null;
+    for (const o of G.L.enemies) if (o !== e && o.state !== 'dead' && o.hp < o.max * 0.95 && Math.hypot(o.x - e.x, o.y - e.y) < 7 && (!best || o.hp / o.max < best.hp / best.max)) best = o;
+    if (best) { best.hp = Math.min(best.max, best.hp + 35); sfxAt('power', best.x, best.y); burst(best.x, 0.6, best.y, 10, 1.6, FX_COL.healer, 0.03, 2.4, 0.6); burst(e.x, 0.7, e.y, 4, 1, FX_COL.healer, 0.02, 2.4, 0.4); }
+    else { sfxAt('eshot', e.x, e.y); if (e.see && Math.random() < 0.5) damagePlayer(dm, e.x, e.y); }
+    return;
+  }
   if (def.kind === 'melee') {
     sfxAt('zap', e.x, e.y);
     if (dist < def.range + 0.3) damagePlayer(dm, e.x, e.y);
@@ -593,7 +623,7 @@ function enemyAttack(e, def, dist) {
 }
 function updateEnemy(e, dt) {
   const L = G.L, p = G.p, def = ENEMIES[e.type];
-  if (e.state === 'dead') { e.t += dt; return; }
+  if (e.state === 'dead') { e.t += dt; if (e.t < 7 && e.type !== 'spider' && e.type !== 'kami' && Math.random() < dt * 4) burst(e.x + (Math.random() - 0.5) * 0.3, 0.25, e.y + (Math.random() - 0.5) * 0.3, 1, 0.5, FX_COL.smoke, 0.05, 0.2, 1.1); return; }
   e.moving = false;
   if (e.hitT > 0) e.hitT -= dt;
   if (e.type === 'turret' && L.turretsOff) return;
@@ -612,6 +642,7 @@ function updateEnemy(e, dt) {
   if (e.state === 'atk') {
     e.t -= dt;
     if (!e.fired && e.t <= def.atk * 0.5) { e.fired = true; enemyAttack(e, def, dist); }
+    if (e.state === 'dead') return;
     if (e.t <= 0) { e.state = 'walk'; if (e.type === 'guard') { e.sideT = 0.5; e.strafe = Math.random() < 0.5 ? -1 : 1; } }
     return;
   }
@@ -725,6 +756,7 @@ function pickup(it) {
     case 'rifle': tip('slots', 'Tipp: fegyvert a lenti számsávon válthatsz – koppints vagy húzd'); p.weapons[2] = true; p.cur = 2; p.ammo = Math.min(MAX_AMMO, p.ammo + 20); msg('Impulzuskarabély!'); SFX.play('weapon'); break;
     case 'plasma': p.weapons[3] = true; p.cur = 3; p.ammo = Math.min(MAX_AMMO, p.ammo + 20); msg('Plazmaágyú!'); SFX.play('weapon'); break;
     case 'chip': p.score += 500; p.chips += 3; msg('Adatchip +3'); SFX.play('pick'); break;
+    case 'flame': p.weapons[6] = true; p.cur = 6; p.ammo = Math.min(MAX_AMMO, p.ammo + 40); msg('Lángszóró! Közelről mindent felperzsel, ami előtted van.'); SFX.play('weapon'); break;
     case 'rail': p.weapons[5] = true; p.cur = 5; p.ammo = Math.min(MAX_AMMO, p.ammo + 24); msg('Sínágyú! Átüt mindenen, fejre célozva többet sebez.'); SFX.play('weapon'); break;
     case 'scatter': p.weapons[4] = true; p.cur = 4; p.ammo = Math.min(MAX_AMMO, p.ammo + 20); msg('Szórólövő!'); SFX.play('weapon'); break;
     case 'grenade': tip('gren', 'Tipp: tartsd nyomva a gránát gombot a célzáshoz, engedd el a dobáshoz'); if (p.gren >= maxGren()) return; p.gren++; msg('Gránát +1'); SFX.play('pick'); break;
@@ -1013,7 +1045,7 @@ function checkpoint() {
 function restoreCheckpoint(c) {
   const L = G.L, p = G.p;
   try {
-    Object.assign(p, c.p); p.weapons = [0, 1, 2, 3, 4, 5].map(k => !!c.p.weapons[k]); p.up = Object.assign({}, c.p.up);
+    Object.assign(p, c.p); p.weapons = [0, 1, 2, 3, 4, 5, 6].map(k => !!c.p.weapons[k]); p.up = Object.assign({}, c.p.up);
     if (p.chips === undefined) p.chips = 0;
     if (p.gren === undefined) p.gren = 1;
     G.time = c.t; G.noDmg = c.noDmg; G.said = Object.assign({}, c.said);
@@ -1056,8 +1088,24 @@ function drawMinimap() {
   g.fillStyle = '#ffe27a'; g.beginPath(); g.moveTo(5, 0); g.lineTo(-4, -3.5); g.lineTo(-4, 3.5); g.fill();
   g.restore();
 }
+// ha sokáig nem történik semmi (nincs ölés, felvétel), nyíl mutatja a kulcsot vagy a kijáratot
+function objArrow() {
+  const p = G.p, L = G.L, el = $('objarrow');
+  const sig = L.kills * 1000 + L.items.reduce((n, it) => n + (it.gone ? 1 : 0), 0) + (p.keyR ? 7e5 : 0) + (p.keyB ? 9e5 : 0);
+  if (sig !== G.objSig) { G.objSig = sig; G.objT = G.time; }
+  if (G.state !== 'play' || G.survival || G.time - (G.objT || 0) < 40 || (L.boss && L.boss.state !== 'dead')) { el.classList.add('hidden'); return; }
+  let tx, ty, txt = 'KIJÁRAT';
+  const key = L.items.find(it => !it.gone && ((it.type === 'keyR' && !p.keyR) || (it.type === 'keyB' && !p.keyB)));
+  if (key) { tx = key.x; ty = key.y; txt = 'KULCSKÁRTYA'; }
+  else { if (L.exitI === undefined) L.exitI = L.map.indexOf(T_EXIT); if (L.exitI < 0) { el.classList.add('hidden'); return; } tx = L.exitI % L.w + 0.5; ty = ((L.exitI / L.w) | 0) + 0.5; }
+  let a = Math.atan2(ty - p.y, tx - p.x) - p.a; a = Math.atan2(Math.sin(a), Math.cos(a));
+  el.style.setProperty('--rot', (a * 180 / Math.PI).toFixed(0) + 'deg');
+  $('objtxt').textContent = txt + ' · ' + Math.round(Math.hypot(tx - p.x, ty - p.y)) + ' m';
+  el.classList.remove('hidden');
+}
 function hud() {
   const p = G.p, L = G.L;
+  objArrow();
   $('h-hp').textContent = Math.max(0, Math.ceil(p.hp));
   $('hud').classList.toggle('low', p.hp <= 25);
   $('hb-hp').style.width = Math.max(0, Math.min(100, p.hp / maxHp() * 100)) + '%';
@@ -1115,6 +1163,7 @@ function showScreen(id, over) {
 }
 function setPlayUI(on) {
   $('hud').classList.toggle('hidden', !on);
+  if (!on) $('objarrow').classList.add('hidden');
   $('hud-top').classList.toggle('hidden', !on);
   if (!on) $('vig').style.opacity = 0;
   $('cross').classList.toggle('hidden', !on);
@@ -1200,7 +1249,7 @@ function newCampaign(idx, diffIdx) {
   G.cheated = G.god = false;
   G.snap = freshInv(idx); G.cp = null; G.resumeCp = false; G.survival = null;
   G.ngp = !!G.pendingNgp && !!Save.data.ngp;
-  if (G.ngp) { const n = Save.data.ngp; G.snap.weapons = [0, 1, 2, 3, 4, 5].map(k => !!n.weapons[k]); G.snap.up = Object.assign({}, n.up); G.snap.chips = n.chips || 0; G.snap.gren = 3; G.snap.ammo = 120; }
+  if (G.ngp) { const n = Save.data.ngp; G.snap.weapons = [0, 1, 2, 3, 4, 5, 6].map(k => !!n.weapons[k]); G.snap.up = Object.assign({}, n.up); G.snap.chips = n.chips || 0; G.snap.gren = 3; G.snap.ammo = 120; }
   G.pendingNgp = false; G.introNext = 0;
   if (idx === 0) { G.levelIdx = 0; $('intro-text').textContent = INTRO; showScreen('s-intro'); }
   else gotoBrief(idx);
@@ -1231,7 +1280,7 @@ function playDaily() {
   G.custom = Object.assign({}, base, { par: di.mod === 3 ? Math.round(base.par / 2) : base.par });
   G.daily = di; G.diffIdx = 1; G.diff = DIFFS[1]; G.survival = null; G.ngp = false;
   G.snap = freshInv(di.idx); G.snap.gren = 2;
-  if (di.mod === 1) G.snap.weapons = [true, true, true, true, true, true];
+  if (di.mod === 1) G.snap.weapons = [true, true, true, true, true, true, true];
   if (di.mod === 2) { G.snap.ammo = 25; G.snap.gren = 0; G.snap.armor = 0; }
   G.cp = null;
   startLevel();
@@ -1299,7 +1348,7 @@ function genLevel(depth, seed) {
     for (let c = 0; c < n; c++) { const k = ri(4); for (let i = 0; i < k; i++) put(c, 'tlotCL'[ri(6)], true); }
     if (depth >= 3) for (let i = 0; i < 1 + ri(2); i++) put(others[ri(others.length)], 'J', true);
     if (depth >= 2 && R() < 0.5) put(others[ri(others.length)], 'T', true);
-    const pool = ['a', 'b']; if (depth >= 2) pool.push('d', 'a'); if (depth >= 3) pool.push('c', 'e'); if (depth >= 4) pool.push('f', 'b'); if (depth >= 5) pool.push('n', 'f');
+    const pool = ['a', 'b']; if (depth >= 2) pool.push('d', 'a'); if (depth >= 3) pool.push('c', 'e'); if (depth >= 4) pool.push('f', 'b'); if (depth >= 5) pool.push('n', 'f'); if (depth >= 3) pool.push('i', 'i'); if (depth >= 4) pool.push('j');
     const foes = Math.min(26, 4 + depth * 2 + ri(3)) - (bossLv ? 5 : 0);
     for (let i = 0; i < foes; i++) put(i < 2 ? exit : (R() < 0.15 ? exit : others[ri(others.length)]), pool[ri(pool.length)]);
     for (let c = 0; c < n; c++) { if (R() < 0.55) put(c, 'm'); if (R() < 0.3) put(c, 'h'); if (R() < 0.25) put(c, '$'); if (R() < 0.12) put(c, 'g'); if (R() < 0.1) put(c, 's'); }
@@ -1311,7 +1360,7 @@ function genLevel(depth, seed) {
         if (ch === 'r') key = true; sn.add(id); q.push([nx, ny]); } } return { key, ex, sn }; };
     const a = reach(false), b = reach(true);
     if ((keyed && !a.key) || !b.ex) continue;
-    let ok = true; for (let y = 0; y < H && ok; y++) for (let x = 0; x < W; x++) if ('abcdefnmh$gsrJZW'.includes(rows[y][x]) && !b.sn.has(x + ',' + y)) { ok = false; break; }
+    let ok = true; for (let y = 0; y < H && ok; y++) for (let x = 0; x < W; x++) if ('abcdefnijmh$gsrJZW'.includes(rows[y][x]) && !b.sn.has(x + ',' + y)) { ok = false; break; }
     if (!ok) continue;
     const th = LEVELS[ri(LEVELS.length)].theme;
     return { name: ROGUE_NAMES[ri(ROGUE_NAMES.length)] + ' · ' + depth + '. szint', theme: { amb: th.amb, lamp: th.lamp, fog: th.fog }, par: 50 + n * 18, rows,
@@ -1357,7 +1406,9 @@ function roguePerks() {
   pool.push(['Energiacellák', '+70 energia', () => { sn.ammo = Math.min(MAX_AMMO, sn.ammo + 70); }]);
   pool.push(['Pajzs', '+50 pajzs', () => { sn.armor = Math.min(100, sn.armor + 50); }]);
   pool.push(['Gránátok', '+2 gránát', () => { sn.gren = Math.min(3 + (sn.up.gren || 0), sn.gren + 2); }]);
-  const nw = [4, 2, 3, 5].find(k => !sn.weapons[k]);
+  const nw = [4, 2, 6, 3, 5].find(k => !sn.weapons[k]);
+  if ((sn.up.dmg || 0) <= 1) pool.push(['Túlhajtás (kockázatos)', '+2 sebzésszint, de azonnal −30 életerő', () => { sn.up.dmg = (sn.up.dmg || 0) + 2; sn.hp = Math.max(10, sn.hp - 30); }]);
+  pool.push(['Zsoldos alku (kockázatos)', '+4 adatmag most, de a következő szinten minden ellenfél elit', () => { const m = Save.data.rogueMeta || (Save.data.rogueMeta = { cores: 0, up: {} }); m.cores += 4; G.rogue.allElite = G.rogue.depth + 1; Save.store(); }]);
   if (nw) { const f = () => { sn.weapons[nw] = true; sn.cur = nw; }; pool.push(['Új fegyver: ' + WEAPONS[nw].name, 'azonnal a kezedbe kerül', f], ['Új fegyver: ' + WEAPONS[nw].name + ' ', 'azonnal a kezedbe kerül', f]); }
   for (const [id, name, desc, cost] of UPGRADES) if ((sn.up[id] || 0) < cost.length) pool.push([name, desc, () => { sn.up[id] = (sn.up[id] || 0) + 1; if (id === 'hp') sn.hp += 20; }]);
   for (const k in MODS) if (sn.weapons[k] && !sn.up['m' + k]) MODS[k].forEach((m, j) => pool.push([WEAPONS[k].name + ': ' + m[0], m[1], () => { sn.up['m' + k] = j + 1; }]));
@@ -1448,6 +1499,7 @@ function submitCheat() {
 function levelDone() {
   const L = G.L, p = G.p;
   G.state = 'stats';
+  $('objarrow').classList.add('hidden');
   unlockPointer(); SFX.play('win'); SFX.intensity(0); G.cp = null;
   const bonus = Math.max(0, Math.round(G.par - G.time)) * (G.daily && G.daily.mod === 3 ? 30 : 10);
   p.score += bonus;
@@ -1465,6 +1517,7 @@ function levelDone() {
   let earn = 2;
   for (const g of goals) { if (g[1]) earn += 2; rows.push([(g[1] ? '✔ ' : '✘ ') + g[0], G.custom ? '' : g[1] ? '+2 chip' : '–']); }
   if (!G.custom) { p.chips += earn; rows.push(['Adatchip', p.chips + ' (+' + earn + ')']); }
+  { const st = 1 + Math.floor(2 * goals.filter(g => g[1]).length / goals.length); $('stats-stars').innerHTML = [1, 2, 3].map(k => '<i class="' + (k <= st ? 'on' : '') + '">★</i>').join(''); }
   $('stats-table').innerHTML = rows.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('');
   hud();
   if (G.daily) {
@@ -1572,7 +1625,7 @@ function setupInput() {
         else if (c === bind('gren')) G.grenAim = true;
         else if (c === bind('map')) toggleMap();
         else if (c === 'Escape' || c === 'KeyP') pause();
-        else if (/^Digit[1-6]$/.test(c)) selectWeapon(WORDER[+c[5] - 1]);
+        else if (/^Digit[1-7]$/.test(c)) selectWeapon(WORDER[+c[5] - 1]);
       }
       if (e.code.startsWith('Arrow') || e.code === 'Space' || e.code === 'Tab') e.preventDefault();
     } else if (G.state === 'pause' && (e.code === 'Escape' || e.code === 'KeyP') && performance.now() - G.pausedAt > 400) resume();
