@@ -56,6 +56,8 @@ A Lőpor korában mindenki megkapja a Földrengést, ami falat és épületet d�
 - **Hadjárat**: öt küldetés, kettőben a cél a kitartás megadott ideig.
 - **Építés telefonon**: a kiválasztott épület zöld (vagy piros) előnézete a legközelebbi szabad helyen jelenik meg; koppintással áthelyezhető, a Lerak gomb véglegesíti. **Várfal-gyűrű**: egy húzott téglalap kerületére fal épül, alul középen kapuval. A paliszád egy gombbal kőfalra cserélhető (8 kő / db), a lebontott épület árának fele visszajár, a tétlen munkás magától javít.
 - **Figurák**: kisebb fej, nyúlánkabb test, fényszegély a körvonalon; közelebbi nagyítás (2,4×).
+- **Tájak**: füves, havas (hóeséssel), sivatagos (homokfúvással) – saját talajjal, égszínnel és fákkal. **Pályatípusok**: vegyes, erdős, nyílt mező, folyó három gázlóval. A szabad csatában mindkettő választható, a küldetéseké rögzített.
+- **Ellenfél**: malmot és fogadót épít, a második hullámtól ostromtornyot is küld.
 - **Nincs még kész**: létra, vizesárok, felvett zene.
 
 ## Technika

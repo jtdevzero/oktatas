@@ -19,6 +19,7 @@ export function newGame(opts) {
     W, H, time: 0, nextId: 1, units: [], blds: [], byId: new Map(), proj: [], fx: [], events: [], over: null,
     water: new Uint8Array(N), resT: new Uint8Array(N), resA: new Uint16Array(N), occ: new Int32Array(N), tvar: new Uint8Array(N),
     rng: rng32(opts.seed || (Math.random() * 1e9) | 0), diff: DIFF[opts.diff] || DIFF.normal, players: [], resDirty: true, pathBudget: 0,
+    map: opts.map || 'mixed', theme: opts.theme || 'grass',
     bases: [[12, H - 13], [W - 13, 12]], aiT: 0, lastAlert: null, alertT: -99,
   };
   const pk = Object.keys(PANTH);
@@ -70,8 +71,11 @@ function genMap(g) {
     }
   };
   const rnd = () => [4 + (R() * (W - 8)) | 0, 4 + (R() * (H - 8)) | 0];
-  for (let k = 0; k < 5; k++) { const [x, y] = rnd(); if (!far(x, y, 20)) continue; blob(x, y, 2 + R() * 2.2, (a, b) => both(a, b, (p, q) => { if (inb(p, q)) g.water[q * W + p] = 1; })); }
-  for (let k = 0; k < 20; k++) { const [x, y] = rnd(); if (!far(x, y, 13)) continue; blob(x, y, 2 + R() * 2.5, (a, b) => both(a, b, (p, q) => set(p, q, 1, 80))); }
+  const MT = { mixed: [5, 20], forest: [3, 40], open: [0, 8], river: [0, 18] }[g.map] || [5, 20];
+  for (let k = 0; k < MT[0]; k++) { const [x, y] = rnd(); if (!far(x, y, 20)) continue; blob(x, y, 2 + R() * 2.2, (a, b) => both(a, b, (p, q) => { if (inb(p, q)) g.water[q * W + p] = 1; })); }
+  // folyó a két vár között, három gázlóval
+  if (g.map === 'river') for (let i = 3; i < W - 3; i++) { if ([16, 36, 55].some(f => Math.abs(i - f) <= 2)) continue; for (let w = -1; w <= 1; w++) { const x = i + w, y = i; if (inb(x, y)) g.water[y * W + x] = 1; } }
+  for (let k = 0; k < MT[1]; k++) { const [x, y] = rnd(); if (!far(x, y, 13)) continue; blob(x, y, 2 + R() * 2.5, (a, b) => both(a, b, (p, q) => set(p, q, 1, 80))); }
   for (let k = 0; k < 4; k++) { const [x, y] = rnd(); if (!far(x, y, 16)) continue; blob(x, y, 1.3, (a, b) => both(a, b, (p, q) => set(p, q, 2, 350))); }
   for (let k = 0; k < 4; k++) { const [x, y] = rnd(); if (!far(x, y, 16)) continue; blob(x, y, 1.3, (a, b) => both(a, b, (p, q) => set(p, q, 3, 350))); }
   // közép: nagy aranyér – érdemes érte harcolni

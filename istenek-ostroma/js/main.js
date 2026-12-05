@@ -8,11 +8,11 @@ function readSave() { try { const s = JSON.parse(localStorage.getItem(SAVE) || '
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
 window.addEventListener('pagehide', saveNow);
 const MISSIONS = [
-  { name: 'Trója falai', pantheon: 'greek', diff: 'easy', seed: 11, text: 'Zeusz parancsára Héraklész hadat vezet a tenger túlpartjára. Építs tábort, törd át a falat, és döntsd le az ellenség citadelláját!' },
-  { name: 'A szoros őrei', pantheon: 'greek', diff: 'normal', seed: 19, goal: 480, text: 'Túlerő közeleg, erősítés csak később jön. Húzz falat, állíts íjászokat a tornyokba, és tarts ki nyolc percig!' },
-  { name: 'Ragnarök hajnala', pantheon: 'norse', diff: 'normal', seed: 23, text: 'Odin hollói rossz hírt hoztak: idegen sereg közeleg. Sigurddal tartsd a várat, amíg megerősödsz, aztán vidd el hozzájuk a telet.' },
-  { name: 'A Nílus kapuja', pantheon: 'egypt', diff: 'hard', seed: 31, goal: 600, text: 'A fáraó sírját fosztogatók ostromolják. Tíz percig kell kitartanod a könyörtelen rohamok ellen, míg Ré serege megérkezik.' },
-  { name: 'Istenek alkonya', pantheon: 'norse', diff: 'hard', seed: 37, text: 'Az utolsó csata. Az ellenség gyors és erős – építs ostromtornyot és katapultot, és döntsd le a citadellát, mielőtt ő dönt le téged.' },
+  { name: 'Trója falai', pantheon: 'greek', diff: 'easy', seed: 11, map: 'mixed', theme: 'grass', text: 'Zeusz parancsára Héraklész hadat vezet a tenger túlpartjára. Építs tábort, törd át a falat, és döntsd le az ellenség citadelláját!' },
+  { name: 'A szoros őrei', pantheon: 'greek', diff: 'normal', seed: 19, map: 'river', theme: 'grass', goal: 480, text: 'Túlerő közeleg, erősítés csak később jön. Húzz falat, állíts íjászokat a tornyokba, és tarts ki nyolc percig!' },
+  { name: 'Ragnarök hajnala', pantheon: 'norse', diff: 'normal', seed: 23, map: 'forest', theme: 'snow', text: 'Odin hollói rossz hírt hoztak: idegen sereg közeleg. Sigurddal tartsd a várat, amíg megerősödsz, aztán vidd el hozzájuk a telet.' },
+  { name: 'A Nílus kapuja', pantheon: 'egypt', diff: 'hard', seed: 31, map: 'open', theme: 'desert', goal: 600, text: 'A fáraó sírját fosztogatók ostromolják. Tíz percig kell kitartanod a könyörtelen rohamok ellen, míg Ré serege megérkezik.' },
+  { name: 'Istenek alkonya', pantheon: 'norse', diff: 'hard', seed: 37, map: 'river', theme: 'snow', text: 'Az utolsó csata. Az ellenség gyors és erős – építs ostromtornyot és katapultot, és döntsd le a citadellát, mielőtt ő dönt le téged.' },
 ];
 import { loadModels } from './models.js';
 
@@ -20,7 +20,8 @@ const $ = id => document.getElementById(id);
 const cv = $('cv'), mini = $('mini'), miniBase = document.createElement('canvas');
 miniBase.width = miniBase.height = mini.width;
 init3d(cv, $('ov'));
-let g = null, ui = null, prefs = { pantheon: 'greek', diff: 'normal', mute: false, camp: 0 };
+let g = null, ui = null, prefs = { pantheon: 'greek', diff: 'normal', mute: false, camp: 0, map: 'mixed', theme: 'grass' };
+const MAPS = { mixed: 'Vegyes', forest: 'Erdős', open: 'Nyílt mező', river: 'Folyó gázlókkal' }, THEMES = { grass: 'Füves', snow: 'Havas', desert: 'Sivatag' };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem('istenek-ostroma-v1') || '{}')); } catch (e) { /* nincs mentés */ }
 const savePrefs = () => { try { localStorage.setItem('istenek-ostroma-v1', JSON.stringify(prefs)); } catch (e) { /* privát mód */ } };
 
@@ -104,9 +105,13 @@ function buildStart() {
       <span>Isteni erő: ${POWERS[p.power].name}</span><small>${p.bonus}</small></button>`).join('');
   { const sv = readSave(); $('cont').hidden = !sv; if (sv) { let t = 0; try { t = JSON.parse(sv.g).time; } catch (e) { /* sérült */ } $('cont').textContent = `Folytatás (${mmss(t)})`; } }
   $('camp').innerHTML = MISSIONS.map((m, i) => `<button class="card ${i > prefs.camp ? 'lock' : ''}" data-m="${i}"><b>${i + 1}. ${m.name}</b><em>${PANTH[m.pantheon].name} · ${DIFF[m.diff].name} · ${m.goal ? 'kitartás' : 'ostrom'}${i < prefs.camp ? ' · teljesítve' : i > prefs.camp ? ' · zárolva' : ''}</em><span>${m.text}</span></button>`).join('');
+  $('maps').innerHTML = Object.entries(MAPS).map(([k, n]) => `<button class="pill ${k === prefs.map ? 'on' : ''}" data-map="${k}">${n}</button>`).join('');
+  $('themes').innerHTML = Object.entries(THEMES).map(([k, n]) => `<button class="pill ${k === prefs.theme ? 'on' : ''}" data-th="${k}">${n}</button>`).join('');
   $('diffs').innerHTML = Object.entries(DIFF).map(([k, d]) => `<button class="pill ${k === prefs.diff ? 'on' : ''}" data-d="${k}">${d.name}</button>`).join('');
 }
 $('panths').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { prefs.pantheon = b.dataset.p; buildStart(); } });
+$('maps').addEventListener('click', e => { const b = e.target.closest('[data-map]'); if (b) { prefs.map = b.dataset.map; buildStart(); } });
+$('themes').addEventListener('click', e => { const b = e.target.closest('[data-th]'); if (b) { prefs.theme = b.dataset.th; buildStart(); } });
 $('diffs').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { prefs.diff = b.dataset.d; buildStart(); } });
 let modelsP = null;
 function preload() { if (!modelsP) modelsP = loadModels(k => { $('go').textContent = k < 1 ? `Betöltés… ${Math.round(k * 100)}%` : 'Csata indítása'; }).catch(() => {}); return modelsP; }
@@ -122,7 +127,7 @@ function startGame(mi, sv) {
   const seed = +new URLSearchParams(location.search).get('seed') || 0;
   const ms = mi != null ? MISSIONS[mi] : null;
   if (sv) try { g = loadGame(sv.g); } catch (e) { sv = null; }
-  if (!sv) g = newGame(ms ? { pantheon: ms.pantheon, diff: ms.diff, seed: ms.seed } : { pantheon: prefs.pantheon, diff: prefs.diff, seed });
+  if (!sv) g = newGame(ms ? { pantheon: ms.pantheon, diff: ms.diff, seed: ms.seed, map: ms.map, theme: ms.theme } : { pantheon: prefs.pantheon, diff: prefs.diff, seed, map: prefs.map, theme: prefs.theme });
   buildTerrain(g);
   ui = { sel: new Set(), mode: null, drag: null, mx: -1, my: -1, inside: false, cam: { x: 0, y: 0, z: 1 }, pings: [], paused: false, speed: 1, shake: 0, lastPanel: '', lastTop: '', keys: {}, lastClick: { t: 0, type: null }, wallLine: null, miniT: 0, hudT: 0, tp: new Map(), boxMode: false, lp: 0, hudA: 40, hudB: 190 };
   $('hud').hidden = false; refreshHud();
