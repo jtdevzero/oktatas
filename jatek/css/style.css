@@ -334,3 +334,24 @@ select, input[type=text], input[type=number], textarea { background: #071820; co
 #tutbar li { padding: 2px 0; } #tutbar li::before { content: "○ "; color: #6fb8c9; } #tutbar li.ok { color: #7dffb0; opacity: .7; } #tutbar li.ok::before { content: "✔ "; color: #7dffb0; }
 #tutbar b { display: block; color: #ffe27a; letter-spacing: 2px; font-size: 10px; margin-bottom: 3px; }
 @media (max-height: 500px) { #tutbar { top: 22%; font-size: 11px; padding: 5px 9px; } .form > div[data-tab] { gap: 8px; } .tabs { margin-bottom: 6px; } }
+
+/* v18: nagyítás tiltása, álló tartásban osztott képernyő (fent a kép, lent az irányítás) */
+html, body { touch-action: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+#ui, #ui * { touch-action: pan-y; }
+#app, #app * { -webkit-touch-callout: none; }
+@media (orientation: portrait) {
+  .touchon.playing { --split: 56%; }
+  .touchon.playing #view { height: var(--split); }
+  .touchon.playing #vig, .touchon.playing #flash, .touchon.playing #dmgnums { bottom: calc(100% - var(--split)); }
+  .touchon.playing #cross, .touchon.playing #dmgdir { top: calc(var(--split) / 2); }
+  .touchon.playing #objarrow { top: calc(var(--split) / 2 - 96px); }
+  .touchon.playing #msg { top: calc(var(--split) * .2); }
+  .touchon.playing #hud { bottom: calc(100% - var(--split)); padding-bottom: 6px; background: linear-gradient(0deg, #000000b0, #0000); }
+  .touchon.playing #tutbar { top: calc(var(--split) * .3); max-width: 60vw; }
+  .touchon.playing #touch::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(100% - var(--split)); border-top: 2px solid #35e0ff66; pointer-events: none;
+    background: linear-gradient(90deg, #35e0ff12 1px, #0000 1px) 0 0 / 28px 28px, linear-gradient(0deg, #35e0ff12 1px, #0000 1px) 0 0 / 28px 28px, linear-gradient(180deg, #0a1a22, #03080c); }
+  .touchon.playing #touch::after { content: "MOZGÁS                    NÉZÉS"; white-space: pre; position: absolute; left: 0; right: 0; bottom: calc(100% - var(--split) - 22px); text-align: center; font: 600 10px system-ui, sans-serif; letter-spacing: 3px; color: #6fb8c980; pointer-events: none; }
+  .touchon.playing #touch .tb { opacity: .8; }
+  .touchon.playing #t-fire2 { top: auto; bottom: calc(190px + env(safe-area-inset-bottom)); left: calc(18px + env(safe-area-inset-left)); }
+  .touchon.playing #t-pause { top: auto; bottom: calc(100% - var(--split) - 44px); left: 50%; }
+}

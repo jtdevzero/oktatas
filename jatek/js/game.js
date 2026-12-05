@@ -1184,6 +1184,7 @@ function showScreen(id, over) {
   }
 }
 function setPlayUI(on) {
+  if ($('app').classList.contains('playing') !== !!on) { $('app').classList.toggle('playing', !!on); resize(); }
   $('hud').classList.toggle('hidden', !on);
   if (!on) { $('objarrow').classList.add('hidden'); $('tutbar').classList.add('hidden'); } else if (G.tut) $('tutbar').classList.remove('hidden');
   $('fps').classList.toggle('hidden', !Save.data.settings.fps);
@@ -1668,6 +1669,14 @@ function setupInput() {
   addEventListener('mousemove', e => { if (document.pointerLockElement === app && G.state === 'play') { IN.mdx += e.movementX; IN.mdy = (IN.mdy || 0) + e.movementY; } });
   app.addEventListener('wheel', e => { if (G.state === 'play') nextWeapon(e.deltaY > 0 ? 1 : -1); }, { passive: true });
   app.addEventListener('contextmenu', e => { if (G.state === 'play') e.preventDefault(); });
+  // véletlen nagyítás tiltása: csippentés, dupla koppintás (iOS-en a viewport tiltása önmagában nem elég)
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+  document.addEventListener('touchstart', e => { if (e.touches.length > 1 || G.state === 'play') e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 || G.state === 'play' || e.scale && e.scale !== 1) e.preventDefault(); }, { passive: false });
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', e => { const n = Date.now(); if (n - lastTouchEnd < 350 && G.state === 'play') e.preventDefault(); lastTouchEnd = n; }, { passive: false });
+  document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+  window.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
   document.addEventListener('pointerlockchange', () => {
     const locked = document.pointerLockElement === app;
     if (!locked && G.hadLock && G.state === 'play') pause();
@@ -2067,6 +2076,7 @@ async function boot() {
   if (!ok) { $('nogl').classList.remove('hidden'); showScreen(null); return; }
   Render.setQuality(Save.data.settings.gfx); Render.setFov(Save.data.settings.fov || 68);
   addEventListener('resize', resize);
+  addEventListener('orientationchange', () => setTimeout(resize, 250));
   mainMenu();
   requestAnimationFrame(frame);
   // telepíthető változat: a fájlok gyorsítótárból is betöltődnek (offline is fut)

@@ -251,3 +251,10 @@ Minden szakasz végén játszható, élesíthető változat van.
 - Behatolás: minden 3. szint után ellátóállomás (öt jutalomból kettő választható).
 - Álló tartás: a főmenü és a játék képen ellenőrizve, használható; külön elrendezés nem készült.
 - Nem készült el: titkos szobák a Behatolásban, színtévesztő mód, kiegyensúlyozás (valódi próbajáték kell hozzá).
+
+## 21. v18 – első valódi visszajelzés javítása (kész)
+
+- Visszajelzés telefonról: álló nézetben fura az irányítás, és játék közben véletlenül belenagyít a képbe.
+- Nagyítás tiltása: csippentés, dupla koppintás és a böngésző saját nagyító gesztusai játék közben le vannak tiltva (iOS-en a viewport-beállítás önmagában nem elég).
+- Álló tartás: osztott képernyő – a kép a felső 56%-ban, alatta külön irányítópanel a gomboknak és a hüvelykujjaknak, így nem takarják a képet. A HUD a kép aljára került.
+- Nem volt valódi telefonon ellenőrizve; az alkalmazásba ágyazott előnézetben a külső keret nagyítását az oldal nem tudja tiltani.
