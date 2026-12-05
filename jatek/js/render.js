@@ -343,7 +343,8 @@ function setQuality(q) {
   if (gtao) gtao.enabled = quality === 'ultra';
   resize();
 }
-let resScale = 1;
+let resScale = 1, fovSet = 68, fovBase = 68, fovKick = 0;
+function setFov(v) { fovSet = Math.max(55, Math.min(95, +v || 68)); resize(); }
 function setScale(s) { s = Math.max(0.55, Math.min(1, s)); if (s === resScale) return; resScale = s; resize(); }
 function resize() {
   if (!renderer) return;
@@ -356,7 +357,8 @@ function resize() {
   fxaa.material.uniforms.resolution.value.set(1 / (w * dpr), 1 / (h * dpr));
   const asp = w / h;
   camera.aspect = asp;
-  camera.fov = asp < 1.2 ? THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(0.6) * 1.2 / asp)) : 68;
+  fovBase = asp < 1.2 ? THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(fovSet * Math.PI / 360) * 1.2 / asp)) : fovSet;
+  camera.fov = fovBase + fovKick;
   camera.updateProjectionMatrix();
 }
 
@@ -770,9 +772,13 @@ function draw() {
   if (!renderer || !levelGroup || !G.L) return;
   const dt = Math.max(0, Math.min(0.05, G.time - lastTime));
   lastTime = G.time;
+  { // kitéréskor rövid időre kitágul a látószög: sebességérzet
+    const want = G.p && G.p.dashT > 0 && G.state === 'play' ? 8 : 0, k = fovKick + (want - fovKick) * Math.min(1, dt * 12);
+    if (Math.abs(k - fovKick) > 0.02) { fovKick = k; camera.fov = fovBase + fovKick; camera.updateProjectionMatrix(); }
+  }
   sync(dt);
   if (quality !== 'low') composer.render(); else renderer.render(scene, camera);
 }
 
-window.Render = { init, resize, setQuality, setScale, get scale() { return resScale; }, buildLevel, draw, get quality() { return quality; }, get ok() { return !!renderer; } };
+window.Render = { init, resize, setQuality, setScale, setFov, get scale() { return resScale; }, buildLevel, draw, get quality() { return quality; }, get ok() { return !!renderer; } };
 window.dispatchEvent(new Event('render-ready'));
