@@ -15,7 +15,7 @@
     "nodes" : [
         {
             "mesh" : 0,
-            "name" : "hill_single_A"
+            "name" : "crate_open"
         }
     ],
     "materials" : [
@@ -32,7 +32,7 @@
     ],
     "meshes" : [
         {
-            "name" : "hill_single_A",
+            "name" : "crate_open",
             "primitives" : [
                 {
                     "attributes" : {
@@ -63,61 +63,61 @@
         {
             "bufferView" : 0,
             "componentType" : 5126,
-            "count" : 89,
+            "count" : 328,
             "max" : [
-                0.5911246538162231,
-                0.3072676658630371,
-                0.4076184034347534
+                0.23156796395778656,
+                0.20000101625919342,
+                0.10000000894069672
             ],
             "min" : [
-                -0.5187833905220032,
-                0,
-                -0.40169641375541687
+                -0.10000000149011612,
+                -0.005638472735881805,
+                -0.10000000894069672
             ],
             "type" : "VEC3"
         },
         {
             "bufferView" : 1,
             "componentType" : 5126,
-            "count" : 89,
+            "count" : 328,
             "type" : "VEC2"
         },
         {
             "bufferView" : 2,
             "componentType" : 5126,
-            "count" : 89,
+            "count" : 328,
             "type" : "VEC3"
         },
         {
             "bufferView" : 3,
             "componentType" : 5123,
-            "count" : 180,
+            "count" : 780,
             "type" : "SCALAR"
         }
     ],
     "bufferViews" : [
         {
             "buffer" : 0,
-            "byteLength" : 1068,
+            "byteLength" : 3936,
             "byteOffset" : 0,
             "target" : 34962
         },
         {
             "buffer" : 0,
-            "byteLength" : 712,
-            "byteOffset" : 1068,
+            "byteLength" : 2624,
+            "byteOffset" : 3936,
             "target" : 34962
         },
         {
             "buffer" : 0,
-            "byteLength" : 1068,
-            "byteOffset" : 1780,
+            "byteLength" : 3936,
+            "byteOffset" : 6560,
             "target" : 34962
         },
         {
             "buffer" : 0,
-            "byteLength" : 360,
-            "byteOffset" : 2848,
+            "byteLength" : 1560,
+            "byteOffset" : 10496,
             "target" : 34963
         }
     ],
@@ -129,8 +129,8 @@
     ],
     "buffers" : [
         {
-            "byteLength" : 3208,
-            "uri" : "hill_single_A.bin"
+            "byteLength" : 12056,
+            "uri" : "crate_open.bin"
         }
     ]
 }

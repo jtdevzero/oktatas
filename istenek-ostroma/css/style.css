@@ -3,6 +3,7 @@ html, body { height: 100%; overflow: hidden; background: #0d120c; color: #efe6cf
 [hidden] { display: none !important; }
 #cv, #ov { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #ov { pointer-events: none; }
+#vig { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(6,8,18,.4) 100%); }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
 
 /* ---------- HUD ---------- */
@@ -120,14 +121,14 @@ html, body { overscroll-behavior: none; }
   .tk { min-height: 46px; } .pw { justify-content: center; min-height: 46px; }
   #panel { flex-direction: column; gap: 6px; padding: 8px; min-height: 0; max-width: none; }
   .info { width: auto; } .info h3 { font-size: 16px; display: inline; margin-right: 8px; } .info p { display: inline; font-size: 12px; } .info p:nth-of-type(n+2) { display: none; }
-  .grid { grid-template-columns: repeat(4, 1fr); } .btn b { font-size: 12px; } .btn span { font-size: 11px; }
+  .grid { grid-template-columns: repeat(4, 1fr); } .btn b { font-size: 12px; } .btn span { font-size: 11px; } .grid { max-height: 168px; overflow-y: auto; overscroll-behavior: contain; }
 }
 /* fekvő telefon: alacsony panel */
 @media (max-height: 480px) and (orientation: landscape) {
   #panel { flex-direction: column; gap: 4px; min-height: 0; padding: 6px; }
   .info { width: auto; } .info h3 { font-size: 15px; display: inline; margin-right: 8px; } .info p { display: inline; font-size: 12px; } .info p:nth-of-type(n+2) { display: none; }
   #mini { width: 96px; height: 96px; } #side { flex-direction: row; align-items: flex-end; } #tbar, #powers { width: 100px; }
-  body.touch .btn { min-height: 40px; } .grid { grid-template-columns: repeat(6, 1fr); gap: 4px; } .btn b { font-size: 12px; } .btn span { font-size: 11px; }
+  body.touch .btn { min-height: 40px; } .grid { grid-template-columns: repeat(6, 1fr); gap: 4px; } .btn b { font-size: 12px; } .btn span { font-size: 11px; } .grid { max-height: 104px; overflow-y: auto; overscroll-behavior: contain; }
   .tk { min-height: 36px; } #toasts { bottom: calc(100% - 52vh); }
 }
 .grid > * { min-width: 0; }
