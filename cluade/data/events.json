@@ -1,6 +1,62 @@
 {
  "events": [
   {
+   "time": "2026-12-05T12:14:34+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 3292 (Wizz Air, Budapest → Bukarest BBU): 106 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3500899263-W63292.html"
+  },
+  {
+   "time": "2026-12-05T12:14:34+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 3291 (Wizz Air, Bukarest BBU → Budapest): 78 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3501152916-W63291.html"
+  },
+  {
+   "time": "2026-12-05T12:14:34+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2202 (Wizz Air, London LTN → Budapest): 61 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3501053263-W62202.html"
+  },
+  {
+   "time": "2026-12-05T12:14:34+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2242 (Wizz Air, Oslo → Budapest): 55 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3506556521-W62242.html"
+  },
+  {
+   "time": "2026-12-05T12:14:34+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 6240 (Ryanair, Budapest → Newcastle): 44 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3500934011-FR6240.html"
+  },
+  {
+   "time": "2026-12-05T12:14:34+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 9934 (Ryanair, Budapest → Birmingham): 36 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3500931791-FR9934.html"
+  },
+  {
+   "time": "2026-12-05T12:14:34+01:00",
+   "group": "news",
+   "kind": "forrás",
+   "level": "warn",
+   "text": "Friss címek: a forrás nem érhető el – a legutóbbi megbízható adat maradt kint. (HTTP 403 – https://telex.hu/rss)",
+   "url": null
+  },
+  {
    "time": "2026-12-04T22:05:39+01:00",
    "group": "closures",
    "kind": "új tétel",
@@ -121,5 +177,5 @@
    "url": null
   }
  ],
- "updated_at": "2026-12-04T22:05:39+01:00"
+ "updated_at": "2026-12-05T12:14:34+01:00"
 }
