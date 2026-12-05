@@ -1,6 +1,6 @@
 // Istenek Ostroma – kezelőfelület, bevitel, hang, fő ciklus
 import { TS, MW, MH, RES, RES_NAME, RES_TILE_NAME, AGES, PANTH, POWERS, UNITS, BLDS, BUILD_MENU, DIFF, UPS } from './data.js';
-import { newGame, step, cmdMove, cmdAttack, cmdGather, cmdFarm, cmdStop, canPlace, place, demolish, train, cancelTrain, trainList, ageUp, castPower, afford, research, cmdRepair, cmdGarrison, ungarrison, heroAbility, GAR_MAX, HERO_AB, saveGame, loadGame } from './sim.js';
+import { newGame, step, cmdMove, cmdAttack, cmdGather, cmdFarm, cmdStop, canPlace, place, demolish, train, cancelTrain, trainList, ageUp, castPower, afford, research, cmdRepair, cmdGarrison, ungarrison, heroAbility, GAR_MAX, HERO_AB, saveGame, loadGame, upgradeWalls } from './sim.js';
 import { init3d, render, buildTerrain, drawMinimap, buildMiniBase, setCam, groundAt, project, pickUnit, pickBld, fowState, setFow } from './render3d.js';
 const SAVE = 'istenek-ostroma-save';
 function saveNow() { if (!g || g.over || !ui) return; try { localStorage.setItem(SAVE, JSON.stringify({ v: 1, mi: ui.mission, cam: ui.cam, fow: fowState(), g: saveGame(g) })); } catch (e) { /* nincs hely vagy privát mód */ } }
@@ -187,21 +187,34 @@ function lineTiles(x0, y0, x1, y1) {
   for (let n = 0; n < 80; n++) { out.push([x0, y0]); if (x0 === x1 && y0 === y1) break; const e2 = 2 * err; if (e2 > -dy) { err -= dy; x0 += sx; } if (e2 < dx) { err += dx; y0 += sy; } }
   return out;
 }
+const isTouch = () => document.body.classList.contains('touch');
+// téglalap kerülete, alul középen kapuval
+function ringTiles(x0, y0, x1, y1) {
+  const ax = Math.min(x0, x1), bx = Math.max(x0, x1), ay = Math.min(y0, y1), by = Math.max(y0, y1);
+  if (bx - ax < 2 || by - ay < 2 || (bx - ax + by - ay) * 2 > 150) return lineTiles(x0, y0, x1, y1);
+  const out = [], gx = (ax + bx) >> 1;
+  for (let x = ax; x <= bx; x++) { out.push([x, ay]); out.push(x === gx ? [x, by, 'gate'] : [x, by]); }
+  for (let y = ay + 1; y < by; y++) { out.push([ax, y]); out.push([bx, y]); }
+  return out;
+}
 function ghostTiles() {
-  const d = BLDS[ui.mode.type], [wx, wy] = toW(ui.mx, ui.my);
-  const tx = Math.floor(wx - d.w / 2 + 0.5), ty = Math.floor(wy - d.h / 2 + 0.5);
-  const tiles = ui.drag && ui.drag.t === 'wall' ? lineTiles(ui.drag.tx, ui.drag.ty, tx, ty) : [[tx, ty]];
+  const d = BLDS[ui.mode.type], [wx, wy] = toW(ui.mx, ui.my), wd = ui.drag && ui.drag.t === 'wall';
+  let tx = Math.floor(wx - d.w / 2 + 0.5), ty = Math.floor(wy - d.h / 2 + 0.5);
+  if (ui.mode.at && !wd) [tx, ty] = ui.mode.at;
+  const tiles = wd ? (ui.mode.ring ? ringTiles(ui.drag.tx, ui.drag.ty, tx, ty) : lineTiles(ui.drag.tx, ui.drag.ty, tx, ty)) : [[tx, ty]];
   const p = g.players[0], res = { ...p.res };
-  return tiles.map(([x, y]) => {
-    let ok = canPlace(g, ui.mode.type, x, y, 0) && p.age >= d.age;
-    if (ok) for (const k in d.cost) { if (res[k] < d.cost[k]) ok = false; }
-    if (ok) for (const k in d.cost) res[k] -= d.cost[k];
-    return [x, y, ok];
+  return tiles.map(([x, y, tp]) => {
+    const type = tp || ui.mode.type, dd = BLDS[type];
+    let ok = canPlace(g, type, x, y, 0) && p.age >= dd.age;
+    if (ok) for (const k in dd.cost) { if (res[k] < dd.cost[k]) ok = false; }
+    if (ok) for (const k in dd.cost) res[k] -= dd.cost[k];
+    return [x, y, ok, type];
   });
 }
 function placeTiles(tiles, keep) {
   let err = null, n = 0;
-  for (const [x, y] of tiles) { const r = place(g, 0, ui.mode.type, x, y); if (r) err = err || r; else n++; }
+  for (const [x, y, , tp] of tiles) { const r = place(g, 0, tp || ui.mode.type, x, y); if (r) err = err || r; else n++; }
+  if (ui.mode.at) ui.mode.at = null;
   if (!n) fail(err); else if (!keep && !BLDS[ui.mode.type].wall && !BLDS[ui.mode.type].trap) setMode(null);
 }
 function setMode(m) { ui.mode = m; ui.drag = null; cv.style.cursor = m ? 'crosshair' : 'default'; ui.lastPanel = ''; }
@@ -209,7 +222,17 @@ function setMode(m) { ui.mode = m; ui.drag = null; cv.style.cursor = m ? 'crossh
 function doAct(act) {
   const [a, arg] = act.split(':'), p = g.players[0];
   sfx('click');
-  if (a === 'build') { const d = BLDS[arg]; if (p.age < d.age) return fail('Ehhez előbb korszakot kell lépned.'); setMode({ t: 'place', type: arg }); }
+  if (a === 'build' && arg === 'ring') { setMode({ t: 'place', type: p.age >= 1 ? 'swall' : 'pal', ring: true }); toast('Húzz egy téglalapot a vár köré: körben fal épül, alul középen kapuval.', 5000); }
+  else if (a === 'upwalls') fail(upgradeWalls(g, 0));
+  else if (a === 'placeok') { if (ui.mode && ui.mode.t === 'place' && ui.mode.at) placeTiles(ghostTiles(), true); }
+  else if (a === 'build' && isTouch() && !BLDS[arg].wall) {
+    const d = BLDS[arg]; if (p.age < d.age) return fail('Ehhez előbb korszakot kell lépned.');
+    syncCam(); const [wx, wy] = toW(vw() / 2, (ui.hudA + vh() - ui.hudB) / 2); let at = [Math.floor(wx - d.w / 2 + 0.5), Math.floor(wy - d.h / 2 + 0.5)];
+    find: for (let r = 0; r < 9; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) === r && canPlace(g, arg, at[0] + dx, at[1] + dy, 0)) { at = [at[0] + dx, at[1] + dy]; break find; }
+    setMode({ t: 'place', type: arg, at });
+    if (!ui.placeHint) { ui.placeHint = true; toast('Koppints oda, ahová építenél, aztán nyomd meg a Lerak gombot.', 5000); }
+  }
+  else if (a === 'build') { const d = BLDS[arg]; if (p.age < d.age) return fail('Ehhez előbb korszakot kell lépned.'); setMode({ t: 'place', type: arg }); }
   else if (a === 'train') { const b = selEnts().find(e => e.kind === 'b' && e.owner === 0); if (b) fail(train(g, b, arg)); }
   else if (a === 'cancel') { const b = selEnts().find(e => e.kind === 'b' && e.owner === 0); if (b) cancelTrain(g, b, +arg); }
   else if (a === 'age') fail(ageUp(g, 0));
@@ -299,7 +322,7 @@ function touchDown(e) {
 function pinchMove() {
   const [a, b] = [...ui.tp.values()]; if (!b) return;
   const d = ui.drag, c = ui.cam, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
-  c.z = Math.max(ZMIN, Math.min(1.8, d.z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / d.d0));
+  c.z = Math.max(ZMIN, Math.min(2.4, d.z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / d.d0));
   anchor(d.w0, mx, my);
 }
 function clickSelect(wx, wy, shift) {
@@ -313,7 +336,11 @@ function clickSelect(wx, wy, shift) {
 }
 function tap(wx, wy) {
   if (ui.mode) {
-    if (ui.mode.t === 'place') placeTiles(ghostTiles(), true);
+    if (ui.mode.t === 'place') {
+      const d = BLDS[ui.mode.type];
+      if (isTouch() && !d.wall) { const t = [Math.floor(wx - d.w / 2 + 0.5), Math.floor(wy - d.h / 2 + 0.5)]; if (ui.mode.at && ui.mode.at[0] === t[0] && ui.mode.at[1] === t[1]) placeTiles(ghostTiles(), true); else ui.mode.at = t; }
+      else placeTiles(ghostTiles(), true);
+    }
     else if (ui.mode.t === 'power') { if (fail(castPower(g, 0, ui.mode.key, wx, wy))) setMode(null); }
     else { command(wx, wy, true); setMode(null); }
     return;
@@ -327,7 +354,7 @@ function tap(wx, wy) {
 cv.addEventListener('wheel', e => {
   if (!g) return; e.preventDefault();
   const [wx, wy] = toW(e.offsetX, e.offsetY), c = ui.cam;
-  c.z = Math.max(ZMIN, Math.min(1.8, c.z * (e.deltaY < 0 ? 1.1 : 0.9)));
+  c.z = Math.max(ZMIN, Math.min(2.4, c.z * (e.deltaY < 0 ? 1.1 : 0.9)));
   anchor([wx, wy], e.offsetX, e.offsetY);
 }, { passive: false });
 function miniGo(e) { const r = mini.getBoundingClientRect(); centerOn((e.clientX - r.left) / r.width * MW, (e.clientY - r.top) / r.height * MH); }
@@ -364,8 +391,8 @@ function buildButtons() {
   const p = g.players[0];
   return BUILD_MENU.map((t, i) => {
     const d = BLDS[t], locked = p.age < d.age;
-    return btn('build:' + t, d.name, locked ? AGES[d.age].name : costHTML(d.cost), `${d.name} – ${d.desc} Ár: ${costTip(d.cost)}.`, locked || !afford(p, d.cost), (i + 1) % 10 > 0 && i < 9 ? i + 1 : i === 9 ? 0 : null, ui.mode && ui.mode.type === t ? 'on' : '');
-  }).join('');
+    return btn('build:' + t, d.name, locked ? AGES[d.age].name : costHTML(d.cost), `${d.name} – ${d.desc} Ár: ${costTip(d.cost)}.`, locked || !afford(p, d.cost), (i + 1) % 10 > 0 && i < 9 ? i + 1 : i === 9 ? 0 : null, ui.mode && ui.mode.type === t && !ui.mode.ring ? 'on' : '');
+  }).join('') + btn('build:ring', 'Várfal-gyűrű', 'húzd körbe', 'Húzz téglalapot: körben fal épül (kőfal, ha már Vaskorban vagy), alul középen kapuval.', false, null, ui.mode && ui.mode.ring ? 'on' : '');
 }
 function panelHTML() {
   const p = g.players[0], es = selEnts();
@@ -384,7 +411,7 @@ function panelHTML() {
     if (e.type === 'keep') {
       if (p.aging) h += btn('none', 'Korszaklépés…', `${Math.round(p.aging.t / p.aging.time * 100)}%`, 'Folyamatban.', true, null);
       else if (p.age < 3) { const a = AGES[p.age + 1]; h += btn('age', '→ ' + a.name, costHTML(a.cost), `Lépj a következő korba: új egységek, épületek, erősebb tornyok. Ár: ${costTip(a.cost)}.`, !afford(p, a.cost), key++, 'gold'); }
-    } else h += btn('demolish', 'Lebontás', '', 'Az épület lebontása (Delete).', false, null);
+    } else { if (e.type === 'pal') h += btn('upwalls', 'Kőfalra mind', '8 kő / db', 'Az összes kész paliszádot kőfalra cseréli, amennyire a kőből futja. (Vaskor)', p.age < 1, null); h += btn('demolish', 'Lebontás', 'fele vissza', 'Lebontja az épületet, az ár fele visszajár (sérülten kevesebb). (Delete)', false, null); }
     return h + '</div>';
   }
   const us = es.filter(x => x.kind === 'u'), types = {}; for (const u of us) types[u.type] = (types[u.type] || 0) + 1;
@@ -429,6 +456,7 @@ function refreshHud() {
   const vk = vw() + 'x' + vh(), hb = $('bottom').offsetHeight; if (ui.vk !== vk) { ui.vk = vk; ui.hudB = hb; } else if (hb > ui.hudB) ui.hudB = hb;
   ui.hudA = $('top').offsetHeight;
 }
+$('placeOk').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (g && ui) doAct('placeok'); });
 $('hud').addEventListener('pointerdown', e => {
   const b = e.target.closest('[data-act]'); if (!b || !g) return; e.preventDefault(); e.stopPropagation();
   if (b.dataset.act === 'helpx') { $('help').hidden = false; return; }
@@ -473,7 +501,8 @@ function frame(now) {
   if (ui.shake > 0) ui.shake -= el;
   for (const id of [...ui.sel]) if (!g.byId.has(id)) { ui.sel.delete(id); ui.lastPanel = ''; }
   const v = { cam: c, hudA: ui.hudA, hudB: ui.hudB, dt: ui.paused || g.over || !$('help').hidden ? 0 : el * ui.speed, sel: ui.sel, alpha: ui.paused ? 1 : acc / DT, time: now / 1000, shake: ui.shake, place: null, power: null, box: null };
-  if (ui.mode && ui.mode.t === 'place' && ui.inside) v.place = { type: ui.mode.type, tiles: ghostTiles() };
+  if (ui.mode && ui.mode.t === 'place' && (isTouch() ? (ui.mode.at || (ui.drag && ui.drag.t === 'wall')) : ui.inside)) v.place = { type: ui.mode.type, tiles: ghostTiles() };
+  { const ok = $('placeOk'), at = ui.mode && ui.mode.t === 'place' && ui.mode.at; ok.hidden = !at; if (at) { const d = BLDS[ui.mode.type], q = project(at[0] + d.w / 2, at[1] + d.h / 2, 0); ok.style.left = Math.max(50, Math.min(vw() - 50, q[0])) + 'px'; ok.style.top = Math.max(ui.hudA + 24, Math.min(vh() - ui.hudB - 24, q[1] + 34)) + 'px'; } }
   if (ui.mode && ui.mode.t === 'power' && ui.inside) { const [wx, wy] = toW(ui.mx, ui.my); v.power = { key: ui.mode.key, x: wx, y: wy }; }
   if (ui.drag && ui.drag.t === 'box') v.box = { x0: ui.drag.x0, y0: ui.drag.y0, x1: ui.mx, y1: ui.my };
   render(g, v);

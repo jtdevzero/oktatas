@@ -134,3 +134,6 @@ html, body { overscroll-behavior: none; }
 .grid > * { min-width: 0; }
 @media (max-width: 900px) { .btn b { white-space: normal; line-height: 1.1; } }
 .tb.off { opacity: .45; text-decoration: line-through; }
+
+#placeOk { position: fixed; transform: translate(-50%, 0); z-index: 6; padding: 10px 22px; font: 700 16px Georgia, serif; color: #1c1408; background: linear-gradient(#ffe27a, #d9a82e); border: 2px solid #fff3c0; border-radius: 22px; box-shadow: 0 3px 10px rgba(0,0,0,.6); }
+#placeOk[hidden] { display: none; }

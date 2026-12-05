@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Istenek Ostroma</title>
-<link rel="stylesheet" href="css/style.css?v=7">
+<link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body>
 <canvas id="cv"></canvas>
 <canvas id="ov"></canvas>
 <div id="vig"></div>
+<button id="placeOk" data-act="placeok" hidden>Lerak</button>
 
 <div id="hud" hidden>
   <div id="top"></div>
@@ -69,6 +70,8 @@
       <li>A falat <b>húzással</b> rakod. Hagyj rajta <b>kaput</b>, különben a sajátjaid sem jutnak ki.</li>
       <li>Az íjászok és tornyok <b>a fal fölött is átlőnek</b> – állítsd őket a fal mögé.</li>
       <li>A <b>faltörő kost</b> a nyilak alig sebzik: közelharcossal állítsd meg.</li>
+      <li><b>Építés telefonon:</b> koppints a helyére, a zöld épület mutatja, hová kerül; a <b>Lerak</b> gombbal véglegesíted. A <b>Várfal-gyűrűvel</b> egy húzással körbekeríted a várat, kapuval együtt.</li>
+      <li>A tétlen munkások maguktól javítják a közeli sérült épületet. A paliszádot egy gombbal kőfalra cserélheted, a lebontott épület árának fele visszajár.</li>
       <li>A <b>hősödnek</b> saját képessége van: jelöld ki, és nyomd meg az arany gombot.</li>
       <li><b>Íjászokat</b> küldhetsz az őrtoronyba és a citadellába, <b>munkással</b> pedig megjavíthatod a sérült épületet – koppints rá. A súlyosan sérült épület <b>ég</b>, amíg meg nem javítod.</li>
       <li>Csak azt látod, amit az embereid látnak: <b>derítsd fel</b> a térképet.</li>
@@ -89,6 +92,6 @@
 </div>
 
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js", "three/addons/": "./lib/addons/" } }</script>
-<script type="module" src="js/main.js?v=7"></script>
+<script type="module" src="js/main.js?v=8"></script>
 </body>
 </html>

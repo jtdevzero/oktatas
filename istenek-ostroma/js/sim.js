@@ -343,7 +343,20 @@ export function place(g, owner, type, tx, ty, free) {
   g.events.push({ s: 'build', x: b.x, y: b.y });
   return null;
 }
-export function demolish(g, id) { const e = g.byId.get(id); if (e && e.type !== 'keep') kill(g, e); }
+export function demolish(g, id) {
+  const e = g.byId.get(id); if (!e || e.kind !== 'b' || e.type === 'keep') return;
+  const c = BLDS[e.type].cost, p = g.players[e.owner]; if (c && !BLDS[e.type].trap) for (const k in c) p.res[k] += Math.floor(c[k] * 0.5 * e.hp / e.maxHp);
+  kill(g, e);
+}
+// minden paliszád kőfalra cserélése, amennyire a kőből futja
+export function upgradeWalls(g, owner) {
+  const p = g.players[owner]; if (p.age < 1) return 'Kőfalhoz előbb a Vaskorba kell lépned.'; let n = 0;
+  for (const b of g.blds) if (b.owner === owner && b.type === 'pal' && b.built) {
+    if (p.res.stone < 8) break; p.res.stone -= 8; const k = b.hp / b.maxHp;
+    b.type = 'swall'; b.maxHp = Math.round(BLDS.swall.hp * (p.pantheon === 'egypt' ? 1.2 : 1)); b.hp = Math.max(1, b.maxHp * k); n++;
+  }
+  return n ? null : 'Nincs elég kő (8 kő darabonként), vagy nincs kész paliszád.';
+}
 
 export function train(g, b, type) {
   const d = UNITS[type], p = g.players[b.owner];
@@ -552,6 +565,11 @@ function updUnit(g, u, dt) {
       u.tgt = 0; u.path = null; if (o.t === 'attack') u.order = { t: 'idle' };
     }
     return;
+  }
+  // a tétlen munkás magától megjavítja a közeli sérült épületet
+  if (o.t === 'idle' && u.type === 'villager') {
+    u.rt = (u.rt || 0) - dt;
+    if (u.rt <= 0) { u.rt = 2; let best = null, bd = 9; for (const b of g.blds) if (b.owner === u.owner && b.built && b.hp < b.maxHp * 0.9) { const dd = Math.hypot(b.x - u.x, b.y - u.y); if (dd < bd) { bd = dd; best = b; } } if (best) { u.order = { t: 'repair', id: best.id }; u.path = null; return; } }
   }
   switch (o.t) {
     case 'move': case 'amove': {
