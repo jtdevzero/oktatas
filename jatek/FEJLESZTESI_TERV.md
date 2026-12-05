@@ -204,3 +204,20 @@ Minden szakasz végén játszható, élesíthető változat van.
 - Fegyvermódosítások: fegyverenként kettő közül egy vehető (5 chip), a Behatolásban jutalomként is jöhet.
 - Nem készült el: új animált modellek (drón, pók, torony) – nem volt elérhető, stílusban illő szabad forrás; robbanó csövek (a robbanó tartály már megvan); a ranglista továbbra is szervercímre vár; kétjátékos mód (külön verzió, élő szerver kell hozzá).
 - A pályaszerkesztő palettájába az új ajtók és a kapcsoló nem kerültek be.
+
+## 15. v12 – a Behatolás mélyítése (kész)
+
+- Generátor: oszlopos, térelválasztós és blokkos szobák, összenyitott csarnokok, ablakok a külső falon.
+- Elit ellenfelek a 3. szinttől (Gyors, Páncélos, Robbanó), színes jelzővel a fejük fölött; dupla pont, néha ellátmányt ejtenek.
+- Minden 5. szinten főellenség őrzi a liftet (Őr, a 10.-en a MAG), a kampánybelinél gyengébb életerővel.
+- Adatmag: teljesített szintenként 1, főellenségenként 3; a körök között állandó fejlesztésekre költhető (kezdő élet, energia, karabély, négy jutalom).
+- A pályaszerkesztő palettájába bekerült az időzített ajtó, a riadózár, a kapcsoló, a lézerkapu, a sínágyú, a pajzsos robot és a mesterlövész.
+- Nem készült el: ranglista (szervercímre vár), kétjátékos mód, új animált modellek.
+
+## 16. v13 – új felület (kész)
+
+- Főmenü három részben: elsődleges gombok (Folytatás, Új játék), játékmód-kártyák ikonnal, alul ikonsor (Pályák, Szerkesztő, Érmek, Beállítások, Irányítás); fekvő telefonon görgetés nélkül kifér.
+- Egységes gombstílus minden képernyőn (kiemelt, sima, vissza, veszély), kétoszlopos bolt.
+- Érintőgombok: üveghatású körök ikonokkal a feliratok helyett (az elrendezés-szerkesztőben a név is látszik).
+- Torkolattűz megvilágítja a környezetet; egyszeri, helyzethez kötött tippek érintőképernyőn (kitérés, gránát, fegyverváltás).
+- Nem készült el a tervezett csomagból: új zene (a rétegzett, harcra erősödő zene már megvolt), ellenfélmodellek újrarajzolása (a drón, pók, torony már lekerekített, animált), pályahangulat-effektek, látványosabb eredményképernyő, iránymutató nyíl, darabokra eső robotok.
