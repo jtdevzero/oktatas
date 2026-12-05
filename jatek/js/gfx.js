@@ -195,6 +195,8 @@ const GFX = (function () {
       t[T_DOOR] = build(door('#3dff72'), 8);
       t[T_DOOR_R] = build(door('#ff3838'), 8);
       t[T_DOOR_B] = build(door('#4d8dff'), 8);
+      t[T_DOOR_T] = build(door('#ffd23a'), 8);
+      t[T_DOOR_G] = build(door('#ff7ad9'), 8);
       t[T_SECRET] = build((g, e) => panel(g, e, true), 10);
       t.floor = build(floorTex, 12);
       t.ceil = build(ceilTex, 8);
