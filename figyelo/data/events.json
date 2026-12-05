@@ -1,6 +1,24 @@
 {
  "events": [
   {
+   "time": "2026-12-05T12:51:20+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2202 (Wizz Air, érkező, London LTN): 67 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3501053263-W62202.html"
+  },
+  {
+   "time": "2026-12-05T12:51:20+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 3291 (Wizz Air, érkező, Bukarest BBU): 78 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3501152916-W63291.html"
+  },
+  {
+   "time": "2026-12-05T12:51:20+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 3292 (Wizz Air, induló, Bukarest BBU): 106 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3500899263-W63292.html"
+  },
+  {
    "time": "2026-12-05T04:06:56+01:00",
    "type": "törölt járat",
    "text": "W6 2242 (Wizz Air, érkező, Oslo) törölve",
