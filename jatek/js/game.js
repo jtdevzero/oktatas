@@ -63,6 +63,12 @@ function parseLevel(def) {
     L.hi[y * w + x] = ok;
   }
   // szikrázó vezetékek: a pályából számolt, mindig ugyanazokon a helyeken
+  // gőzölgő padlórácsok a folyosókon (a pályából számolva, mindig ugyanott)
+  L.vents = [];
+  for (let y = 1; y < h - 1 && L.vents.length < 6; y++) for (let x = 1; x < w - 1; x++) {
+    if (L.map[y * w + x] !== 0 || L.hi[y * w + x] || L.block[y * w + x] || (x * 13 + y * 29) % 37 !== 0) continue;
+    L.vents.push({ x: x + 0.5, y: y + 0.5, t: 0 });
+  }
   L.sparks = [];
   for (let y = 1; y < h - 1 && L.sparks.length < 7; y++) for (let x = 1; x < w - 1; x++) {
     if (L.map[y * w + x] !== 0 || L.hi[y * w + x] || (x * 31 + y * 17) % 29 !== 0) continue;
@@ -92,7 +98,7 @@ function beginLevel(def) {
     else if (e.type !== 'turret' && e.type !== 'kami' && (G.rogue.allElite === G.rogue.depth || (G.rogue.depth >= 3 && Math.random() < Math.min(0.35, 0.05 * G.rogue.depth)))) { e.elite = 1 + ((Math.random() * 3) | 0); if (e.elite === 2) k *= 2.2; }
     e.hp *= k; e.max *= k;
   }
-  G.objT = 0; G.objSig = null;
+  G.objT = 0; G.objSig = null; G.flickT = 0; G.flickNext = 10 + Math.random() * 15;
   computeFlow();
   Render.buildLevel(G.L, def.theme);
 }
@@ -321,6 +327,7 @@ function damageEnemy(e, d, src) {
     if (e.elite === 3) { const ex = e.x, ey = e.y; e.elite = 0; explode(ex, ey, 2.2, 45, 0.7); }
     if (e.elite && Math.random() < 0.5) L.items.push({ type: Math.random() < 0.5 ? 'medkit' : 'ammo', x: e.x, y: e.y, gone: false, fuse: -1, small: true });
     if (G.rogue && e === L.boss) G.rogue.bosses = (G.rogue.bosses || 0) + 1;
+    if (e.type !== 'spider' && e.type !== 'boss') burst(e.x, 0.55, e.y, e.type === 'mech' || e.type === 'warden' ? 12 : 7, 3.6, FX_COL.scrap, 0.085, 0.25, 1.3); // szétrepülő törmelék
     sfxAt(e.type === 'spider' ? 'squish' : e.type === 'drone' || e.type === 'guard' || e.type === 'healer' ? 'die' : 'boom', e.x, e.y);
     if (e.type === 'mech' || e === L.boss) shake(e === L.boss ? 1.2 : 0.5);
     if (e.type === 'guard' && Math.random() < 0.4) L.items.push({ type: 'ammo', x: e.x, y: e.y, gone: false, fuse: -1, small: true });
@@ -952,6 +959,15 @@ function update(dt) {
   if (G.hitT > 0) G.hitT -= dt;
   if (G.dmgT > 0) G.dmgT -= dt;
   if (G.p.hp < 30) radio('low');
+  for (const v of L.vents) {
+    v.t -= dt;
+    if (v.t > 0) continue;
+    v.t = 0.14;
+    if (Math.abs(v.x - G.p.x) + Math.abs(v.y - G.p.y) < 9) burst(v.x + (Math.random() - 0.5) * 0.3, 0.03, v.y + (Math.random() - 0.5) * 0.3, 1, 0.45, FX_COL.steam, 0.07, 0.25, 1.5);
+  }
+  // áramingadozás: időnként egy pillanatra megvillan-elsötétül a világítás
+  if (G.flickT > 0) G.flickT -= dt;
+  else if ((G.flickNext -= dt) <= 0) { G.flickNext = 14 + Math.random() * 22; if (Save.data.settings.shake !== false && !G.survival) { G.flickT = 0.3 + Math.random() * 0.25; SFX.play('spark', 0, 0.35); } }
   for (const sp of L.sparks) {
     sp.t -= dt;
     if (sp.t > 0) continue;

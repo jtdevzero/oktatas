@@ -778,6 +778,7 @@ function draw() {
   if (!renderer || !levelGroup || !G.L) return;
   const dt = Math.max(0, Math.min(0.05, G.time - lastTime));
   lastTime = G.time;
+  renderer.toneMappingExposure = 1.05 * (G.flickT > 0 && G.state === 'play' ? 0.5 + 0.5 * Math.abs(Math.sin(G.time * 38)) : 1);
   { // kitéréskor rövid időre kitágul a látószög: sebességérzet
     const want = G.p && G.p.dashT > 0 && G.state === 'play' ? 8 : 0, k = fovKick + (want - fovKick) * Math.min(1, dt * 12);
     if (Math.abs(k - fovKick) > 0.02) { fovKick = k; camera.fov = fovBase + fovKick; camera.updateProjectionMatrix(); }

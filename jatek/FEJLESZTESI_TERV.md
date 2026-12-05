@@ -234,3 +234,10 @@ Minden szakasz végén játszható, élesíthető változat van.
 - Felület: célmutató nyíl a kulcshoz/kijárathoz 40 mp eseménytelenség után; csillagos értékelés a pálya végén; egységes csúszkák és jelölőnégyzetek.
 - Látvány: füstölgő roncsok, vastagabb és tovább látszó sínágyú-sugár.
 - Nem készült el: villódzó lámpák, gőz és por (a világítás előre számolt, ez nagyobb átalakítás); darabokra eső robotok; a beállítások/pályaválasztó/érmek fülekre bontása; álló tartás átnézése; színtévesztő mód; titkos és bolt-szobák a Behatolásban; oktatópálya; naplók; ranglista és kétjátékos mód (szerver kell). Az ablakok mögötti csillagos égbolt és bolygó már korábban megvolt.
+
+## 19. v16 – hangulat (kész)
+
+- Gőzölgő padlórácsok a folyosókon (pályánként 3–6, a pályából számolva).
+- Áramingadozás: 14–36 másodpercenként egy pillanatra megvillan-elsötétül a kép (a „képernyőrázás" kapcsolóval együtt kikapcsolható, túlélő módban nincs).
+- Szétrepülő törmelék a legyőzött robotokból.
+- A lámpák egyenkénti villódzása nem készült el (előre számolt világítás).
