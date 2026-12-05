@@ -1,6 +1,6 @@
 /* Néma Állomás – szolgáltatási munkás: a játék fájljait gyorsítótárazza, hogy hálózat nélkül is induljon.
    Frissítés: először a gyorsítótárból válaszol, közben a háttérben letölti az új változatot (a következő indításkor már az fut). */
-const CACHE = 'nema-allomas-v9';
+const CACHE = 'nema-allomas-v10';
 const FILES = [
   "./",
   "./assets/env.hdr",
@@ -58,7 +58,8 @@ const FILES = [
   "./lib/addons/utils/BufferGeometryUtils.js",
   "./lib/addons/utils/SkeletonUtils.js",
   "./lib/three.module.min.js",
-  "./manifest.webmanifest"
+  "./manifest.webmanifest",
+  "./szerver/worker.js"
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

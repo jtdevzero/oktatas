@@ -185,3 +185,14 @@ Minden szakasz végén játszható, élesíthető változat van.
 - A célzássegítés és az automata tűz magasságban is működik.
 - Gránát: nyomva tartva látszik az ív, elengedve dob; felfelé nézve messzebbre, lefelé közelebbre repül.
 - A plazmalövedék és az ellenfelek lövései továbbra is vízszintesen repülnek.
+
+## 13. v10 – harmadik felvonás (kész)
+
+- Három új pálya (Külső burok, Hűtőszint, Parancsnoki híd), második közjáték az Őr után, új befejezés; a végső harcban a MAG másolata pajzsosokat és mesterlövészeket hív.
+- Új ellenfelek: pajzsos robot (szemből csak tüzelés közben vagy robbanással sebezhető), mesterlövész (látható célzólézer, nagy sebzés, kitéréssel elkerülhető).
+- Lézerkapu: ütemre ki-be kapcsol, a terminál ezt is leállítja.
+- Sínágyú (6. fegyver, mindenen átüt), fejlövés: a felső ötödbe célzott találat 1,6-szoros (csak ha a magasságot a játékos célozza).
+- Napi kihívás: naponta ugyanaz a pálya és módosító mindenkinek, helyi legjobb pontszámmal.
+- Automata felbontás: tartósan lassú képnél először a felbontást csökkenti lépcsőkben, csak utána a minőséget.
+- Ranglista: a kliens és a Cloudflare Worker (`szerver/`) megvan, de nincs telepítve – a `data.js`-ben az `LB_URL` üres, amíg nincs szervercím. Élő szerverrel nem volt tesztelve.
+- Nem készült el: kapcsolók/időzített ajtók, robbanó csövek, kétjátékos mód.
