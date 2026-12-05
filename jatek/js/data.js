@@ -8,10 +8,10 @@ const SAVE_VERSION = 1;
 const T_EXIT = 5, T_DOOR = 10, T_DOOR_R = 11, T_DOOR_B = 12, T_SECRET = 13;
 
 const WALL_CH = { '#': 1, '%': 2, '=': 3, '&': 4, 'X': T_EXIT, 'D': T_DOOR, 'R': T_DOOR_R, 'B': T_DOOR_B, 'S': T_SECRET };
-const ENEMY_CH = { a: 'drone', b: 'guard', c: 'mech', d: 'spider', e: 'turret', Z: 'boss', W: 'warden' };
+const ENEMY_CH = { a: 'drone', b: 'guard', c: 'mech', d: 'spider', e: 'turret', Z: 'boss', W: 'warden', f: 'shield', n: 'sniper' };
 const ITEM_CH = {
   h: 'medkit', m: 'ammo', s: 'armor', r: 'keyR', k: 'keyB', '1': 'rifle', '2': 'plasma',
-  '3': 'scatter', g: 'grenade',
+  '3': 'scatter', '4': 'rail', J: 'gate', g: 'grenade',
   '$': 'chip', o: 'canister', t: 'crate', l: 'pillar', T: 'terminal', C: 'console', p: 'plant', q: 'bunk', L: 'locker'
 };
 const START_CH = { '>': 0, 'v': Math.PI / 2, '<': Math.PI, '^': -Math.PI / 2 };
@@ -30,6 +30,8 @@ const ENEMIES = {
   spider: { name: 'Pók', hp: 40, speed: 3.1, r: 0.28, kind: 'melee', dmg: 11, range: 0.9, keep: 0, cool: 0.7, atk: 0.25, pain: 0.7, score: 150 },
   turret: { name: 'Torony', hp: 90, speed: 0, r: 0.3, kind: 'hit', dmg: 6, range: 10, keep: 99, cool: 0.55, atk: 0.3, pain: 0, score: 300, fixed: true },
   warden: { name: 'AZ ŐR', hp: 2000, speed: 1.5, r: 0.5, kind: 'warden', dmg: 15, range: 15, keep: 2.5, cool: 1.5, atk: 0.7, pain: 0, score: 8000, tall: true },
+  shield: { name: 'Pajzsos', hp: 110, speed: 1.2, r: 0.34, kind: 'hit', dmg: 10, range: 9, keep: 3.5, cool: 1.7, atk: 0.8, pain: 0.15, score: 400 },
+  sniper: { name: 'Mesterlövész', hp: 45, speed: 1.1, r: 0.3, kind: 'hit', dmg: 32, range: 20, keep: 10, cool: 3.2, atk: 1.3, pain: 0.6, score: 450 },
   boss: { name: 'A MAG', hp: 1400, speed: 1.3, r: 0.45, kind: 'boss', dmg: 14, range: 16, keep: 4, cool: 1.1, atk: 0.4, pain: 0, score: 5000 }
 };
 
@@ -39,9 +41,10 @@ const WEAPONS = [
   { name: 'Lézerpisztoly', kind: 'hit', dmg: [14, 24], rate: 0.33, ammo: 1, spread: 0.01, sfx: 'pistol', alt: { name: 'Töltött lövés', ammo: 4, cool: 1.1, sfx: 'charged' } },
   { name: 'Impulzuskarabély', kind: 'hit', dmg: [9, 15], rate: 0.11, ammo: 1, spread: 0.06, sfx: 'rifle', alt: { name: 'Pontos sorozat', ammo: 5, cool: 0.9, sfx: 'charged' } },
   { name: 'Plazmaágyú', kind: 'proj', dmg: [70, 90], rate: 0.8, ammo: 5, spread: 0, sfx: 'plasma', alt: { name: 'Túltöltés', ammo: 15, cool: 2, sfx: 'plasma' } },
-  { name: 'Szórólövő', kind: 'hit', dmg: [7, 11], rate: 0.75, ammo: 4, spread: 0.24, pellets: 7, sfx: 'shotgun', alt: { name: 'Dupla lövés', ammo: 8, cool: 1.5, sfx: 'shotgun' } }
+  { name: 'Szórólövő', kind: 'hit', dmg: [7, 11], rate: 0.75, ammo: 4, spread: 0.24, pellets: 7, sfx: 'shotgun', alt: { name: 'Dupla lövés', ammo: 8, cool: 1.5, sfx: 'shotgun' } },
+  { name: 'Sínágyú', kind: 'hit', dmg: [75, 105], rate: 1.15, ammo: 6, spread: 0, pierce: true, sfx: 'charged', alt: { name: 'Túlfeszítés', ammo: 14, cool: 3, sfx: 'plasma' } }
 ];
-const KICK = [0.5, 0.8, 0.45, 1.6, 1.9];
+const KICK = [0.5, 0.8, 0.45, 1.6, 1.9, 2.4];
 
 // Fejlesztések: [azonosító, név, leírás, árak szintenként (adatchip)]
 const UPGRADES = [
@@ -65,7 +68,7 @@ const MAX_AMMO = 300;
 // Effektszínek (szikrák, lövedékek, torkolattűz fénye)
 const FX_COL = {
   P: [0.2, 1, 0.4], E: [1, 0.55, 0.15], B: [1, 0.23, 0.82],
-  G: [1, 0.75, 0.2], w0: [0.27, 0.9, 1], w1: [1, 0.25, 0.25], w2: [0.27, 0.9, 1], w3: [0.2, 1, 0.4], w4: [1, 0.8, 0.35],
+  G: [1, 0.75, 0.2], w0: [0.27, 0.9, 1], w1: [1, 0.25, 0.25], w2: [0.27, 0.9, 1], w3: [0.2, 1, 0.4], w4: [1, 0.8, 0.35], w5: [0.75, 0.5, 1],
   fire: [1, 0.6, 0.18], spark: [1, 0.9, 0.55], orange: [1, 0.55, 0.15],
   drone: [0.35, 0.38, 0.42], guard: [0.25, 0.43, 0.66], mech: [0.66, 0.27, 0.18], spider: [0.2, 0.22, 0.26], turret: [0.4, 0.45, 0.5], boss: [0.5, 0.25, 0.7], warden: [0.3, 0.32, 0.38]
 };
@@ -90,7 +93,8 @@ const ACHS = [
 
 const INTRO = 'A Kepler-9 kutatóállomás hat hete nem válaszol. Egyedül érkezel a mentőkomppal. A dokkolás után recsegni kezd a rádió: valaki még él odabent. Vera, a karbantartó technikus a szellőzőkből figyel, és végigkísér az állomáson – ha eljutsz hozzá.';
 const MIDTRO = 'A MAG elhallgatott, de a lift nem a dokkhoz visz. Vera hangja remeg a rádióban: a MAG utolsó parancsa lezárta a dokkolót, és felébresztett valamit a hangárban. Az egyetlen kiút a kertészeten és a szellőzőkön át vezet – a hangárban álló teherkomphoz.';
-const OUTRO = 'Az Őr térdre rogy, a hangár elcsendesedik. A teherkomp rámpájánál ott áll Vera szkafanderben, kezében egy kiégett vezérlőkártyával. „Hat hét – mondja. – Azt hittem, senki nem jön." A hangárkapu lassan kinyílik a csillagokra. Együtt szálltok be.';
+const MIDTRO2 = 'Az Őr térdre rogy, a hangár elcsendesedik. A teherkomp rámpájánál ott áll Vera szkafanderben. „Hat hét – mondja. – Azt hittem, senki nem jön." A komp hajtóműve azonban néma: a parancsnoki hídról valami zárolta. Vera a műszerfalra néz: „A MAG biztonsági másolata. Odafent fut, a hídon. Amíg él, innen nem megyünk sehova." Az út a külső burkon és a hűtőszinten át vezet.';
+const OUTRO = 'A híd képernyői egyenként alszanak ki. A MAG utolsó másolata is elhallgat, a zárolás feloldódik. Vera hangja a rádióban: „Zöld a hajtómű. Gyere le, indulunk." A teherkomp kigördül a hangárból, mögöttetek a Kepler-9 lámpái lassan kihunynak. Hat hét csend után az állomás végre tényleg néma.';
 
 /* Jelmagyarázat a pályákhoz:
    # % = &  falak        D ajtó   R piros ajtó   B kék ajtó   S titkos fal   X lift (kijárat)
@@ -343,6 +347,79 @@ const LEVELS = [
       '#$..h.D....#.................#',
       '############&&&&&&XX&&&&&&####'
     ]
+  },
+  {
+    name: 'Külső burok',
+    radio: {"start": "A burkon vagy, az ablakokon túl már az űr van. Mesterlövészek őrzik a folyosót: ha rád vetül a piros lézer, térj ki!", "keyR": "Megvan a piros kártya. A zsilip a túloldalon nyílik vele.", "secret": "Egy elfelejtett szerelőfülke. Jó szemed van.", "low": "Kevés az életerőd. Ne állj a lézerkapuba!"},
+    theme: { amb: [0.13, 0.16, 0.26], lamp: [0.7, 0.82, 1], fog: [0.01, 0.015, 0.04] },
+    brief: 'A hídra a külső burkon át vezet az út. A folyosókat lézerkapuk és mesterlövészek őrzik; a középső raktárban sínágyú van. Keresd meg a piros kártyát.',
+    par: 240,
+    rows: [
+      '############################',
+      '#>..#....t.....=......n...$#',
+      '#...D..a.......=..t........#',
+      '#...#......J...D......b....#',
+      '##D##..t.......=...........#',
+      '#..m#====D======#######R####',
+      '#...#..........#....#......#',
+      '#.f.#...a..o...#.4..#..n...#',
+      '#...#..........D....#......#',
+      '##S##....J.....#....#....m.#',
+      '#$mh#..........#.b..#%%D%%%#',
+      '####%..t...t...#....#......#',
+      '#r.....b.......#....#..f..X#',
+      '#..t...........#..m.#..d...#',
+      '#g....h....a...#....#..h...#',
+      '############################'
+    ]
+  },
+  {
+    name: 'Hűtőszint',
+    radio: {"start": "Itt hűtik a reaktort. A pajzsos robotokat szemből hiába lövöd: akkor sebezhetők, amikor ők tüzelnek, vagy gránáttal.", "keyB": "Kék kártya. A felső zsilip mögött van a lift a hídra.", "spider": "Pókok a csövek között! Nézz fel!", "low": "Lassíts, és keress elsősegélyt a nyugati teremben."},
+    theme: { amb: [0.1, 0.2, 0.22], lamp: [0.55, 1, 0.9], fog: [0.01, 0.04, 0.045] },
+    brief: 'A hűtőszint csarnokaiban pajzsos robotok járőröznek. A kék kártya a délkeleti raktárban van, a lift a felső zsilip mögött.',
+    par: 260,
+    rows: [
+      '##########################',
+      '#>...%......J......%....$#',
+      '#....%..f..........D..n..#',
+      '#....D......t..t...%.....#',
+      '#....%.............%%%B%%#',
+      '%%D%%%..a.....J....%.....#',
+      '#....%.............%..f.X#',
+      '#.h..%%%%%%D%%%%%%%%.....#',
+      '#....#.......#.....%....m#',
+      '#..b.#..o.o..#..d..%%%%%%#',
+      '#....D.......D.....#k....#',
+      '#....#..c....#..h..D....$#',
+      '#.m..#.......#.....#..3..#',
+      '#....#...g...#.....#.....#',
+      '##########################'
+    ]
+  },
+  {
+    name: 'Parancsnoki híd',
+    radio: {"start": "Ez a híd. A MAG másolata ott fut középen – és nincs egyedül.", "boss": "Észrevett! A lézerkapukat kerüld, a mesterlövészek elől térj ki!", "phase2": "Pajzsosokat hív! Gránát, vagy várd ki, amíg lőnek!", "phase3": "Mesterlövészek! Már alig bírja – fejezd be!", "bossdead": "Leállt. Tényleg leállt. Zöld a hajtómű – gyere le, indulunk haza."},
+    theme: { amb: [0.2, 0.12, 0.2], lamp: [1, 0.75, 0.9], fog: [0.04, 0.015, 0.04], high: 2.2 },
+    brief: 'A parancsnoki hídon fut a MAG utolsó másolata. Pajzsos robotok és mesterlövészek védik. Ez az utolsó harc.',
+    par: 300,
+    rows: [
+      '########################',
+      '#>..#..................#',
+      '#...D...l.........l....#',
+      '#.h.#..................#',
+      '#...#.....f....n.......#',
+      '##D##..................#',
+      '#m.4#........Z.........#',
+      '#...#..................#',
+      '#.g.#....n.......f.....#',
+      '#...#..................#',
+      '#h..D...l.........l....#',
+      '#..m#.................X#',
+      '#...#..J...........J...#',
+      '#$..#..................#',
+      '########################'
+    ]
   }
 ];
 
@@ -409,3 +486,6 @@ const EDITOR_TILES = [
   ['q', 'Priccs', '#4a4a5a', 'Díszlet'],
   ['L', 'Szekrény', '#4a4a5a', 'Díszlet']
 ];
+
+// Napi ranglista szervere (Cloudflare Worker, lásd szerver/README.md). Üresen a ranglista ki van kapcsolva.
+const LB_URL = '';

@@ -1,6 +1,94 @@
 {
  "events": [
   {
+   "time": "2026-12-04T22:05:39+01:00",
+   "group": "closures",
+   "kind": "új tétel",
+   "level": "info",
+   "text": "BKK: Rövidített útvonalon jár vasárnap reggel az 50-es villamos",
+   "url": "https://bkk.hu/menetrend-utazastervezes/forgalmi-hirek/roviditett-utvonalon-jar-vasarnap-reggel-az-50-es-villamos.17676/"
+  },
+  {
+   "time": "2026-12-04T22:05:39+01:00",
+   "group": "closures",
+   "kind": "új tétel",
+   "level": "info",
+   "text": "police.hu (BRFK): Ideiglenes forgalomkorlátozás Budapest több kerületében",
+   "url": "https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/ideiglenes-forgalomkorlatozas-budapest-tobb-151"
+  },
+  {
+   "time": "2026-12-04T22:05:39+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 3717 (Ryanair, London STN → Budapest): 90 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3500309112-FR3717.html"
+  },
+  {
+   "time": "2026-12-04T22:05:39+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 8385 (Ryanair, Budapest → Barcelona): 78 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3500183864-FR8385.html"
+  },
+  {
+   "time": "2026-12-04T22:05:39+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 3718 (Ryanair, Budapest → London STN): 70 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3500310780-FR3718.html"
+  },
+  {
+   "time": "2026-12-04T22:05:39+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 7595 (Ryanair, Budapest → Athén): 60 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3500311335-FR7595.html"
+  },
+  {
+   "time": "2026-12-04T22:05:39+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 4090 (Ryanair, Budapest → Nápoly): 59 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3500308002-FR4090.html"
+  },
+  {
+   "time": "2026-12-04T22:05:39+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 7596 (Ryanair, Athén → Budapest): 57 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3500308557-FR7596.html"
+  },
+  {
+   "time": "2026-12-04T22:05:39+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 9944 (Ryanair, Tenerife TFS → Budapest): 54 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3500363588-FR9944.html"
+  },
+  {
+   "time": "2026-12-04T22:05:39+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 2518 (Ryanair, London STN → Budapest): 48 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3500320311-FR2518.html"
+  },
+  {
+   "time": "2026-12-04T22:05:39+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 1618 (Ryanair, Budapest → Torino): 32 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3500184974-FR1618.html"
+  },
+  {
    "time": "2026-12-04T14:12:08+01:00",
    "group": "weather",
    "kind": "forrás",
@@ -33,5 +121,5 @@
    "url": null
   }
  ],
- "updated_at": "2026-12-04T14:12:08+01:00"
+ "updated_at": "2026-12-04T22:05:39+01:00"
 }
