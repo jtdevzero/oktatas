@@ -405,7 +405,7 @@ function panelHTML() {
   if (ui.mode && ui.mode.t === 'amove') return `<div class="info"><h3>Támadó menet</h3><p>Kattints a célra: az egységek útközben mindenkit megtámadnak, és a falat is áttörik.</p></div><div class="grid">${btn('desel', 'Mégse', '', 'Visszalépés', false, null)}</div>`;
   if (!es.length) return `<div class="info"><h3>Építés</h3><p>Válassz épületet, majd kattints a térképre. A fal húzással rakható.</p></div><div class="grid">${buildButtons()}</div>`;
   const e = es[0];
-  if (e.owner !== 0) { const d = e.kind === 'u' ? UNITS[e.type] : BLDS[e.type]; return `<div class="info"><h3 class="foe">${d.name} <small>(ellenség)</small></h3><p>Életerő: ${Math.ceil(e.hp)} / ${e.maxHp}</p><p>${d.desc}</p></div><div class="grid">${btn('desel', 'Kijelölés törlése', '', 'Esc', false, null)}</div>`; }
+  if (e.owner !== 0) { const d = e.kind === 'u' ? UNITS[e.type] : BLDS[e.type]; return `<div class="info"><h3 class="foe">${d.name} <small>(${e.owner === 2 ? 'vad' : 'ellenség'})</small></h3><p>Életerő: ${Math.ceil(e.hp)} / ${e.maxHp}</p><p>${d.desc}</p></div><div class="grid">${btn('desel', 'Kijelölés törlése', '', 'Esc', false, null)}</div>`; }
   if (e.kind === 'b') {
     const d = BLDS[e.type]; let h = `<div class="info"><h3>${d.name}</h3><p>Életerő: ${Math.ceil(e.hp)} / ${e.maxHp}${e.built ? '' : ` · épül: ${Math.round(e.prog * 100)}%`}</p><p>${d.desc}</p>`;
     if (e.queue.length) h += `<div class="queue">${e.queue.map((q, i) => `<button class="q" data-act="cancel:${i}" data-tip="Kattints a visszavonáshoz (az ár visszajár).">${UNITS[q].name}${i === 0 ? ` ${Math.round(e.qt / UNITS[q].time * 100)}%` : ''}</button>`).join('')}</div>`;

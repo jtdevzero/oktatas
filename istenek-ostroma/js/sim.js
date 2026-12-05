@@ -35,6 +35,8 @@ export function newGame(opts) {
   for (let i = 0; i < 5; i++) addUnit(g, 'villager', 0, bx - 2 + i + 0.5, by - 2.5);
   spawnHero(g, g.players[0]);
   setupAI(g);
+  g.players.push(Object.assign(mkPlayer(2, 'greek', false), { wild: true }));
+  for (let k = 0; k < 4; k++) herd(g, 'deer', 3); for (let k = 0; k < 2; k++) herd(g, 'mammoth', 2); for (let k = 0; k < 2; k++) herd(g, 'boar', 1); for (let k = 0; k < 2; k++) herd(g, 'wolf', 2);
   return g;
 }
 
@@ -50,9 +52,35 @@ export function loadGame(s) {
   return g;
 }
 
+// ---------- vadon élő állatok ----------
+function herd(g, type, n) {
+  const R = g.rng, ok = (x, y) => x > 2 && y > 2 && x < W - 3 && y < H - 3 && !g.water[y * W + x] && !g.resT[y * W + x] && !g.occ[y * W + x] && g.bases.every(b => Math.hypot(x - b[0], y - b[1]) > 13);
+  for (let t = 0; t < 30; t++) {
+    const x = 4 + (R() * (W - 8)) | 0, y = 4 + (R() * (H - 8)) | 0; if (!ok(x, y)) continue;
+    for (const [cx, cy] of [[x, y], [W - 1 - x, H - 1 - y]]) for (let i = 0; i < n; i++) { const px = cx + (i % 2), py = cy + (i >> 1); if (ok(px, py)) addUnit(g, type, 2, px + 0.5, py + 0.5); }
+    return;
+  }
+}
+const tame = u => { const w = UNITS[u.type].wild; return !!w && w !== 'pred' && u.order.t !== 'attack'; };
+function wildReact(g, t, src) {
+  const w = UNITS[t.type].wild;
+  if (w === 'prey') { if (t.order.t !== 'move') { const dx = t.x - src.x, dy = t.y - src.y, l = Math.hypot(dx, dy) || 1, n = nearestFree(g, Math.max(2, Math.min(W - 3, (t.x + dx / l * 5) | 0)), Math.max(2, Math.min(H - 3, (t.y + dy / l * 5) | 0)), 2); if (n) { t.order = { t: 'move', dx: n[0], dy: n[1] }; t.path = null; } } }
+  else if (w === 'giant' && !t.tgt) cmdAttack(g, [t.id], src.id);
+}
+function carcass(g, e, meat) {
+  const cx = e.x | 0, cy = e.y | 0;
+  for (let r = 0; r < 4; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    const x = cx + dx, y = cy + dy; if (Math.max(Math.abs(dx), Math.abs(dy)) !== r || x < 1 || y < 1 || x >= W - 1 || y >= H - 1) continue;
+    const i = y * W + x; if (g.water[i] || g.resT[i] || g.occ[i]) continue;
+    g.resT[i] = 5; g.resA[i] = meat; g.resDirty = true;
+    for (const u of g.units) if (u.type === 'villager' && u.tgt === e.id) cmdGather(g, [u.id], x, y);
+    return;
+  }
+}
+
 function mkPlayer(id, pantheon, ai) {
   return {
-    id, pantheon, ai, age: 0, aging: null, pop: 0, cap: 10, keep: 0, heroT: 0, hero: 0,
+    id, pantheon, ai, age: -1, aging: null, pop: 0, cap: 10, keep: 0, heroT: 0, hero: 0,
     res: { food: 300, wood: 300, stone: 150, gold: 100, favor: 0 }, pcd: {}, up: { atk: 0, arm: 0, wall: 0 },
   };
 }
@@ -134,6 +162,7 @@ export function kill(g, e) {
     const i = g.units.indexOf(e); if (i >= 0) g.units.splice(i, 1);
     g.fx.push({ k: 'puff', x: e.x, y: e.y, t: 0, life: 0.6 });
     g.events.push({ s: 'death', x: e.x, y: e.y });
+    if (UNITS[e.type].meat) carcass(g, e, UNITS[e.type].meat);
     const p = g.players[e.owner];
     if (p.hero === e.id) { p.hero = 0; p.heroT = 45; if (!p.ai) g.events.push({ msg: 'A hősöd elesett! 45 másodperc múlva visszatér a Citadellába.' }); }
   } else {
@@ -428,6 +457,7 @@ function mult(ad, t) {
 }
 export function hurt(g, t, amt, src) {
   if (t.dead || amt <= 0) return;
+  if (t.kind === 'u' && UNITS[t.type].wild && src && src.kind === 'u' && !src.dead) wildReact(g, t, src);
   if (src && src.kind === 'u') amt *= 1 + 0.12 * g.players[src.owner].up.atk;
   amt *= 1 - (t.kind === 'u' ? 0.10 * g.players[t.owner].up.arm : 0.12 * g.players[t.owner].up.wall);
   t.hp -= amt; t.hitT = 0.15;
@@ -467,14 +497,15 @@ function doAttack(g, u, d, t) {
   strike(g, u, d, t, v);
 }
 function findTarget(g, u, d) {
-  const sight = Math.max(6.5, (d.rng || 0) + 1.5); let best = null, bs = 1e9;
+  if (d.wild && d.wild !== 'pred') return null;
+  const sight = d.wild ? 4.5 : Math.max(6.5, (d.rng || 0) + 1.5); let best = null, bs = 1e9;
   const ign = u.ignT > g.time ? u.ign : 0;
   if (!d.onlyBld) for (const e of g.units) {
-    if (e.owner === u.owner || e.id === ign) continue;
+    if (e.owner === u.owner || e.id === ign || tame(e)) continue;
     const dd = Math.hypot(e.x - u.x, e.y - u.y); if (dd > sight) continue;
     const s = dd + (d.cls === 'siege' ? 3 : 0); if (s < bs) { bs = s; best = e; }
   }
-  for (const e of g.blds) {
+  if (!d.wild) for (const e of g.blds) {
     if (e.owner === u.owner || e.id === ign) continue;
     const bd = BLDS[e.type]; if (bd.wall || bd.trap) continue;
     const dd = rectDist(u.x, u.y, e); if (dd > sight) continue;
@@ -570,6 +601,7 @@ function updUnit(g, u, dt) {
     }
     return;
   }
+  if (d.wild && o.t === 'idle' && !u.tgt) { u.wt = (u.wt || 3 + g.rng() * 8) - dt; if (u.wt <= 0) { u.wt = 7 + g.rng() * 10; const n = nearestFree(g, Math.max(2, Math.min(W - 3, (u.x + (g.rng() - 0.5) * 8) | 0)), Math.max(2, Math.min(H - 3, (u.y + (g.rng() - 0.5) * 8) | 0)), 2); if (n) { u.order = { t: 'move', dx: n[0], dy: n[1] }; u.path = null; } } }
   // a tétlen munkás magától megjavítja a közeli sérült épületet
   if (o.t === 'idle' && u.type === 'villager') {
     u.rt = (u.rt || 0) - dt;
@@ -648,7 +680,7 @@ function updBld(g, b, dt) {
     b.cd -= dt;
     if (b.cd <= 0) {
       const gn = b.gar ? b.gar.length : 0, rg = d.rng + (gn ? 1 : 0); let best = null, bd = rg;
-      for (const u of g.units) if (u.owner !== b.owner) { const dd = Math.hypot(u.x - b.x, u.y - b.y); if (dd < bd) { bd = dd; best = u; } }
+      for (const u of g.units) if (u.owner !== b.owner && !tame(u)) { const dd = Math.hypot(u.x - b.x, u.y - b.y); if (dd < bd) { bd = dd; best = u; } }
       if (best && gn) { const near = g.units.filter(u => u.owner !== b.owner && u !== best && Math.hypot(u.x - b.x, u.y - b.y) < rg).slice(0, gn); for (let i = 0; i < gn; i++) strike(g, b, d, near[i] || best, 7 * (1 + 0.3 * p.age)); }
       if (best) { strike(g, b, p.age >= 3 ? { ...d, pk: 'bullet', pspd: 26 } : d, best, d.atk * (1 + 0.35 * p.age)); b.cd = d.cd; } else b.cd = 0.3;
     }
@@ -680,11 +712,14 @@ function updBld(g, b, dt) {
 export function step(g, dt) {
   if (g.over) return;
   g.time += dt; g.pathBudget = 14;
+  // a vadállomány lassan pótlódik
+  if (g.players[2] && ((g.time / 100) | 0) !== (((g.time - dt) / 100) | 0) && g.units.filter(u => u.type === 'deer').length < 14) herd(g, 'deer', 3);
   for (const p of g.players) {
+    if (p.wild) continue;
     let pop = 0, houses = 0;
     for (const u of g.units) if (u.owner === p.id) pop += UNITS[u.type].pop;
     for (const b of g.blds) if (b.owner === p.id) { if (b.built && b.type === 'house') houses++; if (b.gar) for (const t of b.gar) pop += UNITS[t.type].pop; }
-    p.pop = pop; p.cap = p.ai ? 30 + 15 * p.age : Math.min(100, 10 + 5 * houses);
+    p.pop = pop; p.cap = p.ai ? 30 + 15 * Math.max(0, p.age) : Math.min(100, 10 + 5 * houses);
     if (p.aging) {
       p.aging.t += dt;
       if (p.aging.t >= p.aging.time) { p.aging = null; p.age++; g.events.push({ s: 'age', big: true, msg: p.ai ? `Az ellenség korszakot lépett: ${AGES[p.age].name}!` : `Új korszak: ${AGES[p.age].name}!` }); }

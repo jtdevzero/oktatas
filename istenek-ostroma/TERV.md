@@ -6,7 +6,7 @@ Valós idejű stratégia böngészőben: gazdaság és korszaklépés, mitológi
 
 1. **Gazdálkodik**: a munkások élelmet, fát, követ, aranyat gyűjtenek; a szentély kegyet termel.
 2. **Várat épít**: falat húz (paliszád, majd kőfal), kaput és őrtornyot rak, csapdát rejt el. Az íjászok és a tornyok átlőnek a fal fölött.
-3. **Korszakot lép**: Bronzkor → Vaskor → Lovagkor → Lőpor kora. Minden kor új egységet, ostromgépet és erősebb tornyot ad.
+3. **Korszakot lép**: Őskor → Bronzkor → Vaskor → Lovagkor → Lőpor kora. Minden kor új egységet, ostromgépet és erősebb tornyot ad.
 4. **Védekezik**: az ellenfél időzített ostromhullámokat küld (a felső sáv visszaszámol), kossal, katapulttal, később ágyúval.
 5. **Ostromol**: támadó menetben a sereg magától áttöri a falat. A győzelemhez az ellenséges Citadellát kell lerombolni.
 
@@ -58,6 +58,8 @@ A Lőpor korában mindenki megkapja a Földrengést, ami falat és épületet d�
 - **Figurák**: kisebb fej, nyúlánkabb test, fényszegély a körvonalon; közelebbi nagyítás (2,4×).
 - **Tájak**: füves, havas (hóeséssel), sivatagos (homokfúvással) – saját talajjal, égszínnel és fákkal. **Pályatípusok**: vegyes, erdős, nyílt mező, folyó három gázlóval. A szabad csatában mindkettő választható, a küldetéseké rögzített.
 - **Ellenfél**: malmot és fogadót épít, a második hullámtól ostromtornyot is küld.
+- **Őskor**: új első kor (belső sorszáma -1, így a többi kor sorszáma nem változott). Csak munkás, bunkós, parittyás, ház, raktár, laktanya, paliszád, kapu és csapda érhető el; a Bronzkorba 250 élelemért lehet lépni, farm csak onnan van.
+- **Vadon élő állatok** (a 2-es, „természet” játékos egységei): szarvas (menekül), vaddisznó és mamut (visszatámad), farkas (magától támad). Az elejtett vad helyén élelemmező marad, amit a vadászó munkások maguktól begyűjtenek. A szarvasállomány lassan pótlódik; a tornyok és a katonák a békés állatot nem bántják.
 - **Nincs még kész**: létra, vizesárok, felvett zene.
 
 ## Technika

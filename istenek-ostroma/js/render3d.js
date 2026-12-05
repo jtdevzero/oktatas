@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import { M, makeChar, play, attach, stMesh, stHeight } from './models.js';
 import { TS, MW, MH, UNITS, BLDS, PANTH, POWERS } from './data.js';
 
-export const TEAM = ['#3f83f0', '#e0453a'];
-const TEAM_D = ['#2a5cb0', '#a52d25'];
+export const TEAM = ['#3f83f0', '#e0453a', '#9a9274'];
+const TEAM_D = ['#2a5cb0', '#a52d25', '#6f694f'];
 const FOV = 34, PITCH = 43 * Math.PI / 180;
 const COARSE = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 
@@ -169,7 +169,7 @@ function man(G, o) {
 function unitGeo(type, tc, td, bare) {
   const d = UNITS[type], B = new Geo(), A = new Geo(), r = d.r || 0.28;
   let at = [0.04, 0.55, 0.21], h = 0.95, hasArm = true;
-  B.cyl(d.cls === 'hero' ? '#f0c63c' : td, 0, 0.005, 0, r * 1.02, r * 1.02, 0.02, 14).cyl(tc, 0, 0.015, 0, r * 0.85, r * 0.85, 0.02, 14);
+  if (!d.wild) B.cyl(d.cls === 'hero' ? '#f0c63c' : td, 0, 0.005, 0, r * 1.02, r * 1.02, 0.02, 14).cyl(tc, 0, 0.015, 0, r * 0.85, r * 0.85, 0.02, 14);
   const metal = '#d5d9dd', wood = '#5a4126';
   if (bare) {
     if (type === 'knight') {
@@ -209,6 +209,27 @@ function unitGeo(type, tc, td, bare) {
       for (const z of [-0.18, 0.18]) B.box('#59402a', 0.05, 0.26, z, 0.07, 0.5, 0.05);
       B.box('#59402a', 0.05, 0.72, 0, 0.07, 0.06, 0.42);
       A.box('#4a3520', -0.32, 0, 0, 0.75, 0.05, 0.06).box('#3a2c1c', -0.68, 0, 0, 0.14, 0.05, 0.14).sph('#8f8d85', -0.68, 0.11, 0, 0.08); at = [0.05, 0.6, 0]; h = 1.0; break;
+    case 'mammoth':
+      B.sph('#6b4a32', 0, 0.95, 0, 0.74, 0.5, 0.44).sph('#5a3d28', 0.22, 1.32, 0, 0.42, 0.3, 0.36).sph('#5a3d28', -0.5, 0.95, 0, 0.3, 0.36, 0.34).cyl('#3a281a', -0.82, 0.75, 0, 0.02, 0.04, 0.4, 5, 0, 0.5);
+      for (const [x, z] of [[-0.42, -0.24], [-0.42, 0.24], [0.4, -0.24], [0.4, 0.24]]) B.cyl('#5a3d28', x, 0, z, 0.13, 0.16, 0.72, 7).cyl('#d8cdb4', x, 0, z, 0.165, 0.165, 0.06, 7);
+      A.sph('#6b4a32', 0.1, 0.1, 0, 0.36, 0.38, 0.33).cyl('#5a3d28', 0.4, -0.78, 0, 0.1, 0.06, 0.8, 6).sph('#3a281a', 0.33, 0.2, 0.2, 0.035).sph('#3a281a', 0.33, 0.2, -0.2, 0.035);
+      for (const z of [-0.2, 0.2]) A.cyl('#f1ead2', 0.5, -0.28, z, 0.02, 0.075, 0.7, 6, 0, -1.15).sph('#5a3d28', -0.06, 0.14, z * 1.7, 0.08, 0.26, 0.2);
+      at = [0.72, 1.05, 0]; h = 1.8; break;
+    case 'deer':
+      B.sph('#b07a48', 0, 0.56, 0, 0.36, 0.19, 0.16).sph('#f1e6d0', -0.34, 0.62, 0, 0.06).cyl('#b07a48', 0.32, 0.8, 0, 0.07, 0.09, 0.38, 6, 0, -0.5).sph('#b07a48', 0.44, 1.0, 0, 0.13, 0.09, 0.08).sph('#2a2018', 0.56, 0.98, 0, 0.03);
+      for (const [x, z] of [[-0.22, -0.08], [-0.22, 0.08], [0.2, -0.08], [0.2, 0.08]]) B.cyl('#8d5f36', x, 0, z, 0.03, 0.04, 0.44, 5);
+      for (const z of [-0.06, 0.06]) B.cyl('#e8dcc0', 0.4, 1.18, z * 1.6, 0.012, 0.02, 0.3, 4, z * 5, -0.3).cyl('#e8dcc0', 0.32, 1.24, z * 2.4, 0.01, 0.014, 0.16, 4, z * 9, 0.6);
+      hasArm = false; h = 1.25; break;
+    case 'boar':
+      B.sph('#5a4334', 0, 0.4, 0, 0.4, 0.25, 0.22).sph('#4a362a', 0.38, 0.38, 0, 0.19, 0.18, 0.17).box('#3a2a20', 0.56, 0.3, 0, 0.1, 0.1, 0.12).sph('#3a2a20', -0.05, 0.62, 0, 0.3, 0.06, 0.05);
+      for (const z of [-0.08, 0.08]) B.cyl('#f1ead2', 0.56, 0.42, z, 0, 0.022, 0.12, 4);
+      for (const [x, z] of [[-0.24, -0.12], [-0.24, 0.12], [0.22, -0.12], [0.22, 0.12]]) B.cyl('#3a2a20', x, 0, z, 0.045, 0.05, 0.26, 5);
+      hasArm = false; h = 0.8; break;
+    case 'wolf':
+      B.sph('#7c7f86', 0, 0.42, 0, 0.36, 0.16, 0.14).sph('#8b8e95', 0.38, 0.54, 0, 0.14, 0.12, 0.1).box('#5d6067', 0.52, 0.47, 0, 0.14, 0.06, 0.07).sph('#17181a', 0.6, 0.52, 0, 0.025).cyl('#6c6f76', -0.42, 0.42, 0, 0.02, 0.05, 0.34, 5, 0, 1.1);
+      for (const z of [-0.06, 0.06]) B.cyl('#5d6067', 0.36, 0.62, z, 0, 0.035, 0.1, 4);
+      for (const [x, z] of [[-0.22, -0.08], [-0.22, 0.08], [0.2, -0.08], [0.2, 0.08]]) B.cyl('#5d6067', x, 0, z, 0.03, 0.035, 0.32, 5);
+      hasArm = false; h = 0.85; break;
     case 'stower':
       for (const [x, z] of [[-0.32, -0.36], [-0.32, 0.36], [0.32, -0.36], [0.32, 0.36]]) B.cyl('#2a2018', x, 0.16, z, 0.16, 0.16, 0.08, 10, Math.PI / 2);
       B.box('#59402a', 0, 0.18, 0, 0.92, 0.1, 0.7).box('#7d5c38', 0, 0.28, 0, 0.66, 1.12, 0.58).box('#59402a', 0, 1.4, 0, 0.84, 0.08, 0.74).box(tc, 0, 0.92, 0, 0.69, 0.14, 0.61).box('#2a1d10', 0.34, 0.5, 0, 0.02, 0.3, 0.2);
@@ -268,6 +289,8 @@ function bldModel(b, age) {
 }
 const UDEF = {
   villager: { m: 'rogue', s: 0.37, atk: 'Interact' },
+  club: { m: 'barbarian', s: 0.38, show: ['1H_Axe'], tint: '#d9b98f', atk: '1H_Melee_Attack_Chop' },
+  sling: { m: 'rogue', s: 0.36, show: [], tint: '#c9b08a', atk: 'Throw' },
   spear: { m: 'knight', s: 0.39, show: ['Knight_Helmet', 'Round_Shield'], team: ['Round_Shield'], atk: '1H_Melee_Attack_Stab', spear: 1 },
   archer: { m: 'rogue_hooded', s: 0.38, show: ['2H_Crossbow', 'Rogue_Cape'], team: ['Rogue_Cape'], atk: '2H_Ranged_Shoot' },
   sword: { m: 'knight', s: 0.41, show: ['Knight_Helmet', '1H_Sword', 'Rectangle_Shield', 'Knight_Cape'], team: ['Knight_Cape', 'Rectangle_Shield'], atk: '1H_Melee_Attack_Chop' },
@@ -467,7 +490,8 @@ function resGeos() {
   const gold = new Geo().sph('#7c7566', 0, 0.14, 0, 0.36, 0.26, 0.3).sph('#f5cf45', 0.12, 0.26, 0.08, 0.16, 0.18, 0.15).sph('#f5cf45', -0.16, 0.2, -0.06, 0.13).sph('#ffe680', 0.02, 0.2, 0.2, 0.1).build();
   const bush = new Geo().sph('#2f6a2c', 0, 0.2, 0, 0.34, 0.26, 0.34).sph('#3d8236', 0.1, 0.3, 0.06, 0.22);
   for (let k = 0; k < 7; k++) bush.sph('#d2334a', Math.cos(k * 2.4) * 0.26, 0.24 + (k % 3) * 0.09, Math.sin(k * 2.4) * 0.26, 0.05);
-  return [null, tree, stone, gold, bush.build()];
+  const meat = new Geo().sph('#b0423a', 0, 0.14, 0, 0.3, 0.16, 0.2).sph('#8a2f2a', 0.12, 0.2, 0.05, 0.16, 0.12, 0.12).cyl('#f1ead2', -0.2, 0.2, 0.1, 0.02, 0.02, 0.5, 5, 0, 1.2).cyl('#f1ead2', 0.05, 0.24, -0.12, 0.02, 0.02, 0.44, 5, 0.9, 0.4).sph('#f1ead2', -0.42, 0.29, 0.1, 0.045).build();
+  return [null, tree, stone, gold, bush.build(), meat];
 }
 
 // ---------- indulás ----------
@@ -524,9 +548,9 @@ function syncRes(g) {
   if (R.resCopy) { let same = true; const a = g.resT, b = R.resCopy; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) { same = false; break; } if (same) return; }
   R.resCopy = Uint8Array.from(g.resT);
   for (const m of R.resMesh) { R.scene.remove(m); m.dispose(); } R.resMesh = [];
-  const cnt = [0, 0, 0, 0, 0]; for (let i = 0; i < g.resT.length; i++) cnt[g.resT[i]]++;
+  const cnt = [0, 0, 0, 0, 0, 0]; for (let i = 0; i < g.resT.length; i++) cnt[g.resT[i]]++;
   const o = new THREE.Object3D();
-  for (let t = 1; t <= 4; t++) {
+  for (let t = 1; t <= 5; t++) {
     if (!cnt[t]) continue;
     const tm = t === 1 && M.ready && M.st.tree_single_A ? M.st.tree_single_A : null;
     const tt = tm && theme(g).tree ? stMesh('tree_single_A', 0, false, theme(g).tree).material : M.hexMat;
@@ -615,7 +639,7 @@ function unitObj(u) {
   R.world.add(obj);
   return { obj, mesh, arm, ch, def, G, kind: 'u', hd: u.owner ? Math.PI : 0, lx: u.x, ly: u.y, atkT: 0, hgt: def ? 2.75 * def.s + (def.y || 0) : G.h };
 }
-const ARM = { stower: [1.3, -1.3], spear: [0.1, -0.9], archer: [0, 0.25], sword: [0.5, -1.7], musket: [0, 0.12], knight: [0, -0.3], ram: [0, 0], catapult: [-0.5, 1.6], cannon: [0, 0], villager: [0.3, -1.3], pharaoh: [0, -0.25], troll: [0.4, -1.8], anubite: [0.15, -0.9] };
+const ARM = { mammoth: [0, -0.55], stower: [1.3, -1.3], spear: [0.1, -0.9], archer: [0, 0.25], sword: [0.5, -1.7], musket: [0, 0.12], knight: [0, -0.3], ram: [0, 0], catapult: [-0.5, 1.6], cannon: [0, 0], villager: [0.3, -1.3], pharaoh: [0, -0.25], troll: [0.4, -1.8], anubite: [0.15, -0.9] };
 
 export function render(g, v) {
   if (!R.ground) buildTerrain(g);
@@ -842,12 +866,12 @@ export function drawMinimap(g, mc, corners, pings, time, base) {
   c.drawImage(base, 0, 0);
   for (const b of g.blds) { if (b.owner !== 0 && (b.type === 'trap' || !explAt(b.x, b.y))) continue; c.fillStyle = TEAM[b.owner]; c.fillRect(b.tx * s, b.ty * s, b.w * s, b.h * s); }
   c.imageSmoothingEnabled = true; c.drawImage(R.fow.cv, 0, 0, mc.width, mc.height);
-  for (const u of g.units) { if (u.owner !== 0 && !seenAt(u.x, u.y)) continue; c.fillStyle = u.owner === 0 ? '#bfe0ff' : '#ffb3a8'; c.fillRect(u.x * s - 1, u.y * s - 1, 2.5, 2.5); }
+  for (const u of g.units) { if (u.owner !== 0 && !seenAt(u.x, u.y)) continue; c.fillStyle = u.owner === 0 ? '#bfe0ff' : u.owner === 2 ? '#e6dcae' : '#ffb3a8'; c.fillRect(u.x * s - 1, u.y * s - 1, 2.5, 2.5); }
   for (const p of pings) { const k = (time - p.t) / 3; if (k > 1) continue; c.strokeStyle = `rgba(255,70,50,${1 - k})`; c.lineWidth = 2; c.beginPath(); c.arc(p.x * s, p.y * s, 3 + ((k * 3) % 1) * 12, 0, 6.2832); c.stroke(); }
   c.strokeStyle = '#fff'; c.lineWidth = 1; c.beginPath(); corners.forEach((q, i) => i ? c.lineTo(q[0] * s, q[1] * s) : c.moveTo(q[0] * s, q[1] * s)); c.closePath(); c.stroke();
 }
 export function buildMiniBase(g, base) {
   const c = base.getContext('2d'), s = base.width / MW;
-  const col = [null, '#234d22', '#9c9c96', '#e8c33c', '#c2405a'];
+  const col = [null, '#234d22', '#9c9c96', '#e8c33c', '#c2405a', '#c2405a'];
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = y * MW + x; c.fillStyle = g.water[i] ? '#2c6a96' : g.resT[i] ? col[g.resT[i]] : theme(g).mini; c.fillRect(x * s, y * s, s + 0.5, s + 0.5); }
 }
