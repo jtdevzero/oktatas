@@ -1,6 +1,54 @@
 {
  "events": [
   {
+   "time": "2026-12-05T20:21:56+01:00",
+   "group": "danube",
+   "kind": "új hirdetmény",
+   "level": "info",
+   "text": "PannonRIS 094/Du/2026 (paks): 094/Du/2026 - A Paksi Atomerőmű üzembiztos működése érdekében tett – hajózási zárlattal járó – vízügyi tevékenységről a Duna 1527 fkm – 1526 fkm közötti szakaszán",
+   "url": "https://pannonris.hu/pdf/094_Du_2026"
+  },
+  {
+   "time": "2026-12-05T20:21:56+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 1018 (Ryanair, Budapest → Edinburgh): 89 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3501557033-FR1018.html"
+  },
+  {
+   "time": "2026-12-05T20:21:56+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W4 2335 (Wizz Air, Budapest → Milánó MXP): 59 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3501555923-W42335.html"
+  },
+  {
+   "time": "2026-12-05T20:21:56+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 1017 (Ryanair, Edinburgh → Budapest): 46 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3501554258-FR1017.html"
+  },
+  {
+   "time": "2026-12-05T20:21:56+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 3165 (Ryanair, Budapest → Milánó BGY): 38 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3501680303-FR3165.html"
+  },
+  {
+   "time": "2026-12-05T20:21:56+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 6515 (Ryanair, Budapest → Róma CIA): 33 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3501681967-FR6515.html"
+  },
+  {
    "time": "2026-12-05T12:14:34+01:00",
    "group": "flights",
    "kind": "késés",
@@ -177,5 +225,5 @@
    "url": null
   }
  ],
- "updated_at": "2026-12-05T12:14:34+01:00"
+ "updated_at": "2026-12-05T20:21:56+01:00"
 }

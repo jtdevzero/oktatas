@@ -552,5 +552,34 @@
   "excerpt": "Hajósoknak szóló hirdetmény Hajózási Engedélyezési és Ellenőrzési Osztály 1124 Budapest, Németvölgyi út 37-39. - 1525 Budapest, Pf.: 39. - Telefon: +36 1 474 1753 - KRID: 645240704 E-mail: heo@bfkh.gov.hu - Honlap: www.kormanyhivatal ok.hu Iktatószám: BP/0805/01441-2/2026. 077/Du/2026. számú Hajósoknak szóló hirdetmény Ideiglenes „virtuális” hajóút kitűzésről a Duna 1554,0 – 1555,0 fkm térségében Nachricht für Binnenschifffahrt Nr. 077/Du/2026. über vorläufige virtuelle Fahrrinnenbezeichnung an der Donau-Strecke zwischen Donau-km 1554,0 – 1555,0 A víziközlekedésről szóló 2000. évi XLII.…",
   "mentions_revocation": false,
   "budapest_words": []
+ },
+ "094/Du/2026|2026-08-25T13:15:15+02:00": {
+  "fkm": [
+   1526.0,
+   1527.0
+  ],
+  "checked": "2026-12-05T20:21:56+01:00",
+  "excerpt": "Hajósoknak szóló hirdetmény Hajózási Engedélyezési és Ellenőrzési Osztály 1124 Budapest, Németvölgyi út 37 -39. - 1525 Budapest, Pf.: 39. - telefon: +36 1 474 1753 - KRID: 645240704 E-mail: heo@bfkh.gov.hu - Honlap: www.kormanyhivatal ok.hu Iktatószám: BP/0805/01471-3/2026. 094/Du/2026. számú Hajósoknak szóló hirdetmény A Paksi Atomerőmű üzembiztos működése érdekében tett – hajózási zárlattal járó – vízügyi tevékenységről a Duna 1527 fkm – 1526 fkm közötti szakaszán Nachricht für die Binnenschifffahrt Nr. 094/Du/2026. über Tätigkeiten im Zusammenhang des sicheren Betriebs vom Atomkraftwerk…",
+  "mentions_revocation": true,
+  "budapest_words": []
+ },
+ "078/Du/2026|2026-09-11T16:34:30+02:00": {
+  "fkm": [
+   1710.75,
+   1711.25
+  ],
+  "checked": "2026-12-05T20:21:56+01:00",
+  "excerpt": "Hajósoknak szóló hirdetmény Hajózási Engedélyezési és Ellenőrzési Osztály 1124 Budapest, Németvölgyi út 37 -39. - 1525 Budapest, Pf.: 39. - Telefon: +36 1 468 0948 - KRID: 645240704 E-mail: heo@bfkh.gov.hu - Honlap: www.kormanyhivatal ok.hu Iktatószám: BP/0805/01359-2/2026. 078/Du/2026. számú Hajósoknak szóló hirdetmény A Duna 1711+250 fkm és 1710+750 fkm szelvényei közötti mederkotrással kapcsolatos hajózási tevékenységről Nachricht für die Binnenschifffahrt Nr. 078/Du/2026. über Wasserbauarbeiten (Baggerarbeiten) zwischen Donau km 1711+250 und 1710+750 A víziközlekedésről szóló 2000. évi…",
+  "mentions_revocation": false,
+  "budapest_words": []
+ },
+ "102/Du/2026|2026-10-07T10:25:55+02:00": {
+  "fkm": [
+   1621.9
+  ],
+  "checked": "2026-12-05T20:21:56+01:00",
+  "excerpt": "Hajósoknak szóló hirdetmény Hajózási Engedélyezési és Ellenőrzési Osztály 1124 Budapest, Németvölgyi út 37 -39. - 1525 Budapest, Pf: 39. - Telefon: +36 (1) 468 0948 - KRID: 645240704 E-mail: heo@bfkh.gov.hu - Honlap: www.kormanyhivatal ok.hu Iktatószám: BP/0805/01602-2/2026. 102/Du/2026. számú Hajósoknak szóló hirdetmény A Duna 1621+900 fkm szelvényében a jobb partból nyíló százhalombattai hidegvíz csatorna fenntartási kotrásával kapcsolatos munkálatokról Nachricht für die Binnenschifffahrt Nr. 102/Du/2026. über Baggerarbeiten im Kaltwasserkanal bei Donau-km 1621+900 neben dem rechten Ufer. A…",
+  "mentions_revocation": false,
+  "budapest_words": []
  }
 }
