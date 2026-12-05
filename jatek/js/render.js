@@ -228,6 +228,7 @@ const MODELS = {
   flash: [['i', 0, 0, 0, 0.035, 0, 0, WH, 3]]
 };
 Object.assign(MODELS, {
+  elite1: [['b', 0, 0, 0, 0.09, 0.09, 0.09, 0x4de8ff, 2.5]], elite2: [['b', 0, 0, 0, 0.09, 0.09, 0.09, 0xffd23a, 2.5]], elite3: [['b', 0, 0, 0, 0.09, 0.09, 0.09, 0xff5a2a, 2.5]],
   switch: [['b', 0, 0.35, 0, 0.3, 0.7, 0.24, 0x39424d], ['b', 0, 0.78, 0.02, 0.22, 0.18, 0.2, 0x1c2028], ['b', 0, 0.78, 0.125, 0.14, 0.1, 0.01, 0xffd23a, 2.2], ['b', 0, 0.5, 0.125, 0.05, 0.16, 0.02, 0xffd23a, 1.2]],
   shieldPlate: [['b', 0, 0.46, 0.36, 0.56, 0.7, 0.02, 0x3fbf8c, 0.45], ['b', 0, 0.46, 0.35, 0.64, 0.78, 0.02, 0x1d3a30], ['b', 0, 0.46, 0.372, 0.06, 0.44, 0.005, 0xbfffe2, 1.4]],
   sniperLaser: [['b', 0, 0.62, 5.2, 0.006, 0.006, 10, RED, 2.2]],
@@ -580,12 +581,14 @@ function makeEnemy(e) {
   }
   g.userData.body = body; g.userData.dead = false;
   dynGroup.add(g);
+  if (e.elite) { const mkr = mk('elite' + e.elite); mkr.position.y = enemySpan(e)[1] + 0.22; mkr.rotation.set(0.6, 0.6, 0); g.add(mkr); g.userData.elite = mkr; if (e.elite === 2) body.scale.multiplyScalar(1.15); }
   return g;
 }
 function syncEnemy(e, g, t, dt) {
   const u = g.userData, body = u.body, ry = Math.PI / 2 - e.face;
   g.position.set(e.x, 0, e.y);
   const dead = e.state === 'dead';
+  if (u.elite) { u.elite.visible = !dead; u.elite.rotation.y = t * 2; }
   if (body.userData.plate) body.userData.plate.visible = !dead && e.state !== 'atk' && e.state !== 'pain';
   if (body.userData.sl) body.userData.sl.visible = !dead && e.state === 'atk';
   if (body.userData.robot) {

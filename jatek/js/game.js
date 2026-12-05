@@ -86,7 +86,12 @@ function beginLevel(def) {
   G.shake = G.kick = G.swapT = G.hitT = G.dmgT = G.radioT = 0; G.radioQ = []; G.said = {}; G.noDmg = true; G.lowT = 0;
   $('msg').textContent = ''; $('radio').classList.add('hidden');
   if (G.daily && G.daily.mod === 1 && G.custom) for (const e of G.L.enemies) { e.hp *= 2; e.max *= 2; }
-  if (G.rogue) for (const e of G.L.enemies) { const k = 1 + 0.07 * (G.rogue.depth - 1); e.hp *= k; e.max *= k; }
+  if (G.rogue) for (const e of G.L.enemies) {
+    let k = 1 + 0.07 * (G.rogue.depth - 1);
+    if (e === G.L.boss) k *= 0.75; // a kör közbeni főellenség gyengébb, mint a kampányban
+    else if (G.rogue.depth >= 3 && e.type !== 'turret' && Math.random() < Math.min(0.35, 0.05 * G.rogue.depth)) { e.elite = 1 + ((Math.random() * 3) | 0); if (e.elite === 2) k *= 2.2; }
+    e.hp *= k; e.max *= k;
+  }
   computeFlow();
   Render.buildLevel(G.L, def.theme);
 }
@@ -304,7 +309,10 @@ function damageEnemy(e, d, src) {
   }
   if (e.hp <= 0) {
     if (crit) award('crit');
-    e.state = 'dead'; e.t = 0; L.kills++; G.p.score += def.score;
+    e.state = 'dead'; e.t = 0; L.kills++; G.p.score += def.score * (e.elite ? 2 : 1);
+    if (e.elite === 3) { const ex = e.x, ey = e.y; e.elite = 0; explode(ex, ey, 2.2, 45, 0.7); }
+    if (e.elite && Math.random() < 0.5) L.items.push({ type: Math.random() < 0.5 ? 'medkit' : 'ammo', x: e.x, y: e.y, gone: false, fuse: -1, small: true });
+    if (G.rogue && e === L.boss) G.rogue.bosses = (G.rogue.bosses || 0) + 1;
     sfxAt(e.type === 'spider' ? 'squish' : e.type === 'drone' || e.type === 'guard' ? 'die' : 'boom', e.x, e.y);
     if (e.type === 'mech' || e === L.boss) shake(e === L.boss ? 1.2 : 0.5);
     if (e.type === 'guard' && Math.random() < 0.4) L.items.push({ type: 'ammo', x: e.x, y: e.y, gone: false, fuse: -1, small: true });
@@ -313,7 +321,7 @@ function damageEnemy(e, d, src) {
     flash(e.x, e.y, e.type !== 'mech' && e !== L.boss, FX_COL.orange);
     if (e === L.boss) {
       msg((e.type === 'boss' ? 'A MAG megsemmisült!' : 'Az Őr elesett!') + ' Irány a lift!'); radio('bossdead'); award(e.type === 'boss' ? 'mag' : 'warden');
-      if (e.type === 'warden') { // Vera előjön a lift mellé
+      if (e.type === 'warden' && !G.custom) { // Vera előjön a lift mellé
         for (let i = 0; i < L.map.length && !L.vera; i++) if (L.map[i] === T_EXIT) for (const o of [-L.w, L.w, -1, 1]) if (L.map[i + o] === 0) { L.vera = { x: (i + o) % L.w + 0.5 + (o === -L.w || o === L.w ? 1.2 : 0), y: ((i + o) / L.w | 0) + 0.5 }; break; }
       }
     }
@@ -339,7 +347,7 @@ function damagePlayer(d, sx, sy) {
     unlockPointer(); hud(); Render.draw(); SFX.intensity(0);
     $('b-cp').classList.toggle('hidden', !G.cp || !!G.survival || !!G.rogue);
     let txt = 'Az állomás téged is elnyelt.';
-    if (G.rogue) { rogueRecord(); txt = 'Behatolás vége: a(z) ' + G.rogue.depth + '. szintig jutottál, ' + p.score + ' ponttal. Legjobb: ' + rogueBest(); }
+    if (G.rogue) { rogueRecord(); txt = 'Behatolás vége: a(z) ' + G.rogue.depth + '. szintig jutottál, ' + p.score + ' ponttal. Legjobb: ' + rogueBest() + ' · Szerzett adatmag: ' + (G.rogue.paid || 0); }
     if (G.survival) {
       const sv = Save.data.surv;
       if (!G.cheated) sv.push({ w: G.survival.wave, s: p.score });
@@ -611,7 +619,7 @@ function updateEnemy(e, dt) {
   const px = -dy / Math.max(dist, 0.01), py = dx / Math.max(dist, 0.01); // oldalirány a játékoshoz képest
   if (e.sideT > 0) { // az őrrobot lövés után oldalra lép
     e.sideT -= dt;
-    const sp = def.speed * 1.5 * dt * e.strafe;
+    const sp = def.speed * 1.5 * dt * e.strafe * (e.elite === 1 ? 1.5 : 1);
     if (canStand(e.x + px * sp, e.y + py * sp, def.r)) { e.x += px * sp; e.y += py * sp; e.moving = true; e.walkT += dt; }
     else e.strafe = -e.strafe;
     return;
@@ -645,7 +653,7 @@ function updateEnemy(e, dt) {
     mx += px * 0.9 * e.strafe; my += py * 0.9 * e.strafe;
     ml = Math.hypot(mx, my); mx /= ml; my /= ml;
   }
-  const sp = def.speed * (e.phase === 3 ? 1.5 : 1) * dt, vx = mx * sp, vy = my * sp;
+  const sp = def.speed * (e.phase === 3 ? 1.5 : 1) * (e.elite === 1 ? 1.5 : 1) * dt, vx = mx * sp, vy = my * sp;
   // a magas ellenfél csak magas mennyezet alatt jár
   if (canStand(e.x + vx, e.y, def.r) && (!def.tall || L.hi[(e.y | 0) * L.w + ((e.x + vx) | 0)])) { e.x += vx; e.moving = true; }
   if (canStand(e.x, e.y + vy, def.r) && (!def.tall || L.hi[((e.y + vy) | 0) * L.w + (e.x | 0)])) { e.y += vy; e.moving = true; }
@@ -1241,18 +1249,22 @@ function lbSend(di, score) {
 function rng32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const ROGUE_NAMES = ['Raktársor', 'Szervizszint', 'Gépház', 'Laborfolyosó', 'Rakodó', 'Elosztó', 'Tárolók', 'Legénységi szárny'];
 function genLevel(depth, seed) {
-  for (let tryN = 0; tryN < 20; tryN++) {
+  for (let tryN = 0; tryN < 60; tryN++) {
     const R = rng32(seed + tryN * 7919), ri = n => (R() * n) | 0;
     const cols = depth > 4 ? 4 : 3, rws = depth > 1 ? 3 : 2, CW = 8, CH = 7, W = cols * CW + 1, H = rws * CH + 1;
     const g = []; for (let y = 0; y < H; y++) g.push(new Array(W).fill('.'));
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x % CW === 0 || y % CH === 0) g[y][x] = (x === 0 || y === 0 || x === W - 1 || y === H - 1) ? '#' : (R() < 0.75 ? '#' : '%');
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x % CW === 0 || y % CH === 0) g[y][x] = (x === 0 || y === 0 || x === W - 1 || y === H - 1) ? (R() < 0.12 && (x % CW !== 0 || y % CH !== 0) ? '=' : '#') : (R() < 0.75 ? '#' : '%');
     // feszítőfa a szobák között
     const n = cols * rws, par = new Array(n).fill(-1), dep = new Array(n).fill(0), seen = new Array(n).fill(false), edges = [];
     const start = ri(n), st = [start]; seen[start] = true;
     const nb = c => { const x = c % cols, y = (c / cols) | 0, o = []; if (x > 0) o.push(c - 1); if (x < cols - 1) o.push(c + 1); if (y > 0) o.push(c - cols); if (y < rws - 1) o.push(c + cols); return o; };
     while (st.length) { const c = st[st.length - 1], o = nb(c).filter(k => !seen[k]); if (!o.length) { st.pop(); continue; } const k = o[ri(o.length)]; seen[k] = true; par[k] = c; dep[k] = dep[c] + 1; edges.push([c, k]); st.push(k); }
     let exit = start; for (let c = 0; c < n; c++) if (dep[c] > dep[exit]) exit = c;
-    for (let k = 0; k < 2; k++) { const c = ri(n), o = nb(c).filter(q => q !== exit && c !== exit && par[q] !== c && par[c] !== q); if (o.length) edges.push([c, o[ri(o.length)]]); }
+    const halls = [];
+    for (let k = 0; k < 3; k++) { const c = ri(n), o = nb(c).filter(q => q !== exit && c !== exit && par[q] !== c && par[c] !== q); if (o.length) { const q = o[ri(o.length)]; if (R() < 0.5) halls.push([c, q]); else edges.push([c, q]); } }
+    // összenyitott csarnok: a két szoba közti fal nagy része eltűnik
+    for (const [a, b] of halls) { const ax = a % cols, ay = (a / cols) | 0, bx = b % cols, by = (b / cols) | 0;
+      if (ay === by) { for (let f = 1; f < CH - 2; f++) g[ay * CH + 1 + f][Math.max(ax, bx) * CW] = '.'; } else for (let f = 1; f < CW - 2; f++) g[Math.max(ay, by) * CH][ax * CW + 1 + f] = '.'; }
     const keyed = depth >= 2;
     for (const [a, b] of edges) {
       const ax = a % cols, ay = (a / cols) | 0, bx = b % cols, by = (b / cols) | 0;
@@ -1262,8 +1274,18 @@ function genLevel(depth, seed) {
     const cell = (c, fx, fy) => [(c % cols) * CW + 1 + fx, ((c / cols) | 0) * CH + 1 + fy]; // szobán belül 7×6 mező
     const free = (c, inner) => { for (let k = 0; k < 40; k++) { const [x, y] = inner ? cell(c, 1 + ri(5), 1 + ri(4)) : cell(c, ri(7), ri(6)); if (g[y][x] === '.') return [x, y]; } return null; };
     const put = (c, ch, inner) => { const q = free(c, inner); if (q) g[q[1]][q[0]] = ch; return q; };
+    // szobaformák: oszlopok, térelválasztó fal, levágott sarkok
+    for (let c = 0; c < n; c++) {
+      const v = c === start ? 0 : ri(6), w = (fx, fy) => { const [x, y] = cell(c, fx, fy); g[y][x] = '%'; };
+      if (v === 1) { w(1, 1); w(5, 1); w(1, 4); w(5, 4); }
+      else if (v === 2) { const top = R() < 0.5; for (let f = 0; f < 3; f++) w(3, top ? 1 + f : 4 - f); }
+      else if (v === 3) { for (let f = 0; f < 3; f++) w(2 + f, c === exit ? 4 : 1 + ri(4)); }
+      else if (v === 4 && c !== exit) { w(2, 2); w(3, 2); w(4, 2); w(2, 3); w(4, 3); }
+    }
     { const [x, y] = cell(start, 3, 3); g[y][x] = '>'; }
     { const [x, y] = cell(exit, 3, 2); g[y][x] = 'X'; }
+    const bossLv = depth % 5 === 0;
+    if (bossLv) { const [x, y] = cell(exit, 3, 4); g[y][x] = depth % 10 === 0 ? 'Z' : 'W'; }
     const others = []; for (let c = 0; c < n; c++) if (c !== start && c !== exit) others.push(c);
     if (keyed) put(others[ri(others.length)], 'r');
     // díszlet és akadályok (csak a szobák belsejében, hogy ajtót ne zárjanak el)
@@ -1271,41 +1293,60 @@ function genLevel(depth, seed) {
     if (depth >= 3) for (let i = 0; i < 1 + ri(2); i++) put(others[ri(others.length)], 'J', true);
     if (depth >= 2 && R() < 0.5) put(others[ri(others.length)], 'T', true);
     const pool = ['a', 'b']; if (depth >= 2) pool.push('d', 'a'); if (depth >= 3) pool.push('c', 'e'); if (depth >= 4) pool.push('f', 'b'); if (depth >= 5) pool.push('n', 'f');
-    const foes = Math.min(26, 4 + depth * 2 + ri(3));
+    const foes = Math.min(26, 4 + depth * 2 + ri(3)) - (bossLv ? 5 : 0);
     for (let i = 0; i < foes; i++) put(i < 2 ? exit : (R() < 0.15 ? exit : others[ri(others.length)]), pool[ri(pool.length)]);
     for (let c = 0; c < n; c++) { if (R() < 0.55) put(c, 'm'); if (R() < 0.3) put(c, 'h'); if (R() < 0.25) put(c, '$'); if (R() < 0.12) put(c, 'g'); if (R() < 0.1) put(c, 's'); }
     const rows = g.map(r => r.join(''));
     // ellenőrzés: a kulcs kulcsos ajtó nélkül, a kijárat kulccsal elérhető; különben új próbálkozás
     const reach = (useKey) => { const sn = new Set(), q = [cell(start, 3, 3)]; sn.add(q[0].join()); let key = false, ex = false;
       while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, ch = rows[ny][nx], id = nx + ',' + ny; if (sn.has(id)) continue;
-        if (ch === 'X') { ex = true; continue; } if (ch === '#' || ch === '%') continue; if (ch === 'R' && !useKey) continue; if ('tloTCL'.includes(ch)) continue;
+        if (ch === 'X') { ex = true; continue; } if (ch === '#' || ch === '%' || ch === '=') continue; if (ch === 'R' && !useKey) continue; if ('tloTCL'.includes(ch)) continue;
         if (ch === 'r') key = true; sn.add(id); q.push([nx, ny]); } } return { key, ex, sn }; };
     const a = reach(false), b = reach(true);
     if ((keyed && !a.key) || !b.ex) continue;
-    let ok = true; for (let y = 0; y < H && ok; y++) for (let x = 0; x < W; x++) if ('abcdefnmh$gsrJ'.includes(rows[y][x]) && !b.sn.has(x + ',' + y)) { ok = false; break; }
+    let ok = true; for (let y = 0; y < H && ok; y++) for (let x = 0; x < W; x++) if ('abcdefnmh$gsrJZW'.includes(rows[y][x]) && !b.sn.has(x + ',' + y)) { ok = false; break; }
     if (!ok) continue;
     const th = LEVELS[ri(LEVELS.length)].theme;
     return { name: ROGUE_NAMES[ri(ROGUE_NAMES.length)] + ' · ' + depth + '. szint', theme: { amb: th.amb, lamp: th.lamp, fog: th.fog }, par: 50 + n * 18, rows,
-      radio: { start: depth === 1 ? 'Behatolás: nincs visszaút és nincs mentés. Minden szint után választhatsz egy jutalmat.' : '', low: 'Kevés az életerőd – itt nincs második esély.' } };
+      radio: { start: depth === 1 ? 'Behatolás: nincs visszaút és nincs mentés. Minden szint után választhatsz egy jutalmat.' : bossLv ? 'Erős jelet fogok a kijáratnál. Valami nagy vár ott.' : '', boss: 'Észrevett! Amíg él, a lift zárva marad.', bossdead: 'Szép munka. A lift szabad.', low: 'Kevés az életerőd – itt nincs második esély.' } };
   }
   return LEVELS[0];
+}
+function metaLv(id) { const m = Save.data.rogueMeta; return (m && m.up && m.up[id]) || 0; }
+function roguePrep() {
+  const m = Save.data.rogueMeta || (Save.data.rogueMeta = { cores: 0, up: {} });
+  if (!m.cores && !Object.keys(m.up).length) { startRogue(); return; }
+  $('shop-title').textContent = 'Behatolás – felkészülés'; $('shop-chips').textContent = 'Adatmag: ' + m.cores + ' · legjobb: ' + rogueBest();
+  $('b-shop-go').classList.remove('hidden'); $('b-shop-go').textContent = 'Indulás'; G.shopGo = startRogue;
+  const box = $('shop-list'); box.innerHTML = '';
+  for (const [id, name, desc, cost] of META) {
+    const lv = m.up[id] || 0, max = cost.length, b = document.createElement('button');
+    b.innerHTML = name + ' <em>' + '■'.repeat(lv) + '□'.repeat(max - lv) + '</em><small>' + desc + (lv < max ? ' · ára: ' + cost[lv] + ' adatmag' : ' · kész') + '</small>';
+    b.disabled = lv >= max || m.cores < cost[lv];
+    b.addEventListener('click', () => { m.cores -= cost[lv]; m.up[id] = lv + 1; SFX.play('weapon'); Save.store(); roguePrep(); });
+    box.appendChild(b);
+  }
+  showScreen('s-shop', true);
 }
 function startRogue() {
   G.cheated = G.god = false; G.daily = null; G.survival = null; G.ngp = false; G.diffIdx = 1; G.diff = DIFFS[1];
   G.rogue = { depth: 1, seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0 };
-  G.snap = { hp: 100, armor: 0, ammo: 60, weapons: [true, true, false, false, false, false], cur: 1, score: 0, chips: 0, up: {}, gren: 2 };
+  G.snap = { hp: 100 + 15 * metaLv('hp'), armor: 0, ammo: 60 + 30 * metaLv('ammo'), weapons: [true, true, !!metaLv('rifle'), false, false, false], cur: 1, score: 0, chips: 0, up: {}, gren: 2 };
   rogueLevel();
 }
 function rogueLevel() { G.custom = genLevel(G.rogue.depth, G.rogue.seed + G.rogue.depth * 104729); G.cp = null; startLevel(); }
 function rogueBest() { const r = Save.data.rogue; return r ? r.depth + '. szint (' + r.score + ' pont)' : '–'; }
 function rogueRecord() {
   if (G.cheated) return; const r = Save.data.rogue, d = G.rogue.depth, s = G.p.score;
+  // adatmag: teljesített szintenként egy, főellenségenként három – csak az új részt írja jóvá
+  const m = Save.data.rogueMeta || (Save.data.rogueMeta = { cores: 0, up: {} }), earn = (d - 1) + 3 * (G.rogue.bosses || 0);
+  if (earn > (G.rogue.paid || 0)) { m.cores += earn - (G.rogue.paid || 0); G.rogue.paid = earn; Save.store(); }
   if (!r || d > r.depth || (d === r.depth && s > r.score)) { Save.data.rogue = { depth: d, score: s }; Save.store(); }
 }
 // szint után három véletlen jutalom közül egy
 function roguePerks() {
   const sn = G.snap, pool = [];
-  pool.push(['Elsősegély', '+45 életerő', () => { sn.hp = Math.min(100 + 20 * (sn.up.hp || 0), sn.hp + 45); }]);
+  pool.push(['Elsősegély', '+45 életerő', () => { sn.hp = Math.max(sn.hp, Math.min(100 + 20 * (sn.up.hp || 0), sn.hp + 45)); }]);
   pool.push(['Energiacellák', '+70 energia', () => { sn.ammo = Math.min(MAX_AMMO, sn.ammo + 70); }]);
   pool.push(['Pajzs', '+50 pajzs', () => { sn.armor = Math.min(100, sn.armor + 50); }]);
   pool.push(['Gránátok', '+2 gránát', () => { sn.gren = Math.min(3 + (sn.up.gren || 0), sn.gren + 2); }]);
@@ -1314,7 +1355,7 @@ function roguePerks() {
   for (const [id, name, desc, cost] of UPGRADES) if ((sn.up[id] || 0) < cost.length) pool.push([name, desc, () => { sn.up[id] = (sn.up[id] || 0) + 1; if (id === 'hp') sn.hp += 20; }]);
   for (const k in MODS) if (sn.weapons[k] && !sn.up['m' + k]) MODS[k].forEach((m, j) => pool.push([WEAPONS[k].name + ': ' + m[0], m[1], () => { sn.up['m' + k] = j + 1; }]));
   const pick = [];
-  while (pick.length < 3 && pool.length) { const c = pool.splice((Math.random() * pool.length) | 0, 1)[0]; if (!pick.some(q => q[0].trim() === c[0].trim())) pick.push(c); }
+  while (pick.length < 3 + metaLv('pick') && pool.length) { const c = pool.splice((Math.random() * pool.length) | 0, 1)[0]; if (!pick.some(q => q[0].trim() === c[0].trim())) pick.push(c); }
   $('shop-title').textContent = 'Válassz jutalmat'; $('shop-chips').textContent = 'Behatolás · ' + G.rogue.depth + '. szint teljesítve';
   $('b-shop-go').classList.add('hidden');
   const box = $('shop-list'); box.innerHTML = '';
@@ -1450,7 +1491,7 @@ function afterStats() {
 function openShop() {
   const sn = G.snap;
   sn.up = sn.up || {}; sn.chips = sn.chips || 0;
-  $('shop-title').textContent = 'Fejlesztések'; $('b-shop-go').classList.remove('hidden');
+  $('shop-title').textContent = 'Fejlesztések'; $('b-shop-go').classList.remove('hidden'); $('b-shop-go').textContent = 'Tovább'; G.shopGo = null;
   $('shop-chips').textContent = 'Adatchip: ' + sn.chips;
   const box = $('shop-list');
   box.innerHTML = '';
@@ -1699,8 +1740,8 @@ function setupMenus() {
   on('b-ngp', () => { G.pendingLevel = 0; G.pendingNgp = true; showDiff(); });
   on('b-surv', startSurvival);
   on('b-daily', playDaily);
-  on('b-rogue', startRogue);
-  on('b-shop-go', afterShop);
+  on('b-rogue', roguePrep);
+  on('b-shop-go', () => { const f = G.shopGo; G.shopGo = null; (f || afterShop)(); });
   on('b-keys', showKeys);
   on('b-keys-reset', () => { Save.data.settings.keys = {}; Save.store(); showKeys(); });
   on('b-keys-back', () => { G.rebind = null; showSettings(G.setBack === 's-pause'); });
