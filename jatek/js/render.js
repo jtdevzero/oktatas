@@ -509,7 +509,8 @@ const ROBOT = {
   warden: { h: 1.5, wide: 1.2, tint: 0x3a3f4a, eye: 0xffd23a },
   shield: { h: 0.9, wide: 1.2, tint: 0x2f7a5c, eye: 0x7affc1 },
   sniper: { h: 0.88, wide: 0.82, tint: 0x6a3f8f, eye: 0xff2a6a },
-  healer: { h: 0.8, wide: 0.95, tint: 0xcfe8dc, eye: 0x3dff9a }
+  healer: { h: 0.8, wide: 0.95, tint: 0xcfe8dc, eye: 0x3dff9a },
+  mate: { h: 0.84, wide: 0.9, tint: 0x18c9b0, eye: 0x9affff } // a társ (kétjátékos mód)
 };
 function makeRobot(type) {
   const cfg = ROBOT[type], g = new THREE.Group();
@@ -682,6 +683,12 @@ function sync(dt) {
   }
   stamp++;
   for (const e of L.enemies) {
+    let g = vis.get(e);
+    if (!g) { g = makeEnemy(e); vis.set(e, g); }
+    g.userData.stamp = stamp;
+    syncEnemy(e, g, t, dt);
+  }
+  if (L.mates) for (const e of L.mates) {
     let g = vis.get(e);
     if (!g) { g = makeEnemy(e); vis.set(e, g); }
     g.userData.stamp = stamp;

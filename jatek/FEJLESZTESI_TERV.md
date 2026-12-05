@@ -258,3 +258,14 @@ Minden szakasz végén játszható, élesíthető változat van.
 - Nagyítás tiltása: csippentés, dupla koppintás és a böngésző saját nagyító gesztusai játék közben le vannak tiltva (iOS-en a viewport-beállítás önmagában nem elég).
 - Álló tartás: osztott képernyő – a kép a felső 56%-ban, alatta külön irányítópanel a gomboknak és a hüvelykujjaknak, így nem takarják a képet. A HUD a kép aljára került.
 - Nem volt valódi telefonon ellenőrizve; az alkalmazásba ágyazott előnézetben a külső keret nagyítását az oldal nem tudja tiltani.
+
+## 22. v19 – kétjátékos mód (kísérleti, kész)
+
+- Főmenü → Kétjátékos: az egyik játékos szobát nyit (négy karakteres kód), a másik beírja. Közvetlen kapcsolat a két böngésző között (WebRTC, PeerJS nyilvános közvetítővel), fiók és saját szerver nélkül.
+- Közös Behatolás: ugyanaz a véletlen pálya, közös ellenfelek (a házigazda gépe számolja őket, 40%-kal szívósabbak), közös ajtók, tárgyak, kulcsok; a talált fegyvert mindketten megkapják. Jutalmat mindenki magának választ, a következő szint akkor indul, ha mindketten készen vannak.
+- Elesés és felélesztés: aki elesik, azt a társa 2,5 másodperc alatt felélesztheti, ha mellé áll. Ha mindketten elesnek, vége a körnek; a házigazda új kört indíthat.
+- Kapcsolatjelző a képen: a társ életereje és a késleltetés; akadozásnál pirosra vált. Ha a kapcsolat megszakad, mindkét játékos egyedül folytatja.
+- Szünet kétjátékos módban nem állítja meg a világot, csak a saját irányítást.
+- Új fájl: `js/net.js`; könyvtár: `lib/peerjs.min.js` (MIT, csak a Kétjátékos képernyő megnyitásakor töltődik be). Az egyjátékos módok útjai változatlanok.
+- Ellenőrzés: két böngészőlappal, helyi tesztcsatornán (`?nettest`) minden fenti lépés; az egyjátékos regressziók hibátlanok. A valódi hálózati út (PeerJS közvetítő, két telefon) innen nem volt kipróbálható.
+- Ismert korlátok: csak Behatolás; a pontszám közelítőleg közös; ha a házigazda telefonja háttérbe kerül, az ellenfelek megállnak; újracsatlakozás nincs; szigorú hálózatok (pl. egyes mobilnetek) között a közvetlen kapcsolat nem mindig épül fel.

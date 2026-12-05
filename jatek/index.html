@@ -30,6 +30,7 @@
   <div id="bossbar" class="hidden"><span id="bossname">A MAG</span><div><i id="bossfill"></i></div></div>
 
   <div id="hud-top" class="hidden"><span>PONT <b id="h-sc">0</b></span><span>CHIP <b id="h-ch">0</b></span><span id="h-wave"></span></div>
+  <div id="nethud" class="hidden"></div>
   <div id="hud" class="hidden">
     <div class="hud-l">
       <div class="bar hp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/></svg><div class="track"><i id="hb-hp"></i></div><b id="h-hp">100</b></div>
@@ -95,6 +96,7 @@
         <p class="mm-h">Játékmódok</p>
         <div class="mm-modes">
           <button id="b-rogue" class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v6c0 5 4 8 9 9 5-1 9-4 9-9V7zM12 6v12M7 11h10"/></svg><b>Behatolás</b><small></small></button>
+          <button id="b-coop" class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15.500c.6-.3 1.300-.5 2-.5 3 0 6 2 6 5"/></svg><b>Kétjátékos <i class="tag">kísérleti</i></b><small>közös Behatolás egy társsal, szobakóddal</small></button>
           <button id="b-daily" class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM5 9h14M9 2v4M15 2v4M9 14l2 2 4-4"/></svg><b>Napi kihívás</b><small></small></button>
           <button id="b-surv" class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a7 7 0 0 0-4 12.7V19h8v-3.300A7 7 0 0 0 12 3zM9 11h.01M15 11h.01M10 22h4"/></svg><b>Túlélő mód</b><small>végtelen hullámok az arénában</small></button>
           <button id="b-ngp" class="card hidden"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16M18 4l2 2-2 2"/></svg><b>Új játék+</b><small>megtartott fegyverekkel, erősebb ellenfelek</small></button>
@@ -106,7 +108,7 @@
           <button id="b-settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h12M20 17h0M16 5v4M9 10v4M18 15v4"/></svg>Beállítások</button>
           <button id="b-help"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4 3c-1 .6-1 1.300-1 2.500M12 18h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg>Irányítás</button>
         </div>
-        <a class="verlink" href="../jatek-verziok/">v18 · korábbi verziók</a>
+        <a class="verlink" href="../jatek-verziok/">v19 · korábbi verziók</a>
       </div>
     </section>
 
@@ -175,6 +177,19 @@
         <button class="ghost" id="b-set-back">Vissza</button>
         <button class="danger" id="b-reset">Mentés törlése</button>
       </div>
+    </section>
+
+    <!-- Kétjátékos mód -->
+    <section class="screen hidden" id="s-coop">
+      <h2>Kétjátékos <span class="tag">kísérleti</span></h2>
+      <p class="text">Közös Behatolás két eszközön. Az egyikőtök szobát nyit, a másik beírja a négy karakteres kódot. Mindkét eszközön internet kell.</p>
+      <div id="coop-code" class="hidden"></div>
+      <p class="text" id="coop-status"></p>
+      <div id="coop-lobby">
+        <div class="menu"><button id="b-coop-host" class="pri">Szoba nyitása</button></div>
+        <div class="coop-join"><input id="coop-in" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KÓD" aria-label="Szobakód"><button id="b-coop-join">Csatlakozás</button></div>
+      </div>
+      <div class="menu"><button id="b-coop-start" class="pri hidden">Kör indítása</button><button class="ghost" id="b-coop-back">Vissza</button></div>
     </section>
 
     <!-- Irányítás -->
@@ -348,6 +363,7 @@
 <script src="js/data.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/gfx.js"></script>
+<script src="js/net.js"></script>
 <script src="js/game.js"></script>
 <script src="js/editor.js"></script>
 <script type="module" src="js/render.js"></script>

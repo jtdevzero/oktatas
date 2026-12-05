@@ -1,6 +1,6 @@
 /* Néma Állomás – szolgáltatási munkás: a játék fájljait gyorsítótárazza, hogy hálózat nélkül is induljon.
    Frissítés: először a gyorsítótárból válaszol, közben a háttérben letölti az új változatot (a következő indításkor már az fut). */
-const CACHE = 'nema-allomas-v18';
+const CACHE = 'nema-allomas-v19';
 const FILES = [
   "./",
   "./assets/env.hdr",
@@ -37,6 +37,7 @@ const FILES = [
   "./js/editor.js",
   "./js/game.js",
   "./js/gfx.js",
+  "./js/net.js",
   "./js/render.js",
   "./lib/addons/loaders/GLTFLoader.js",
   "./lib/addons/loaders/RGBELoader.js",
@@ -57,6 +58,7 @@ const FILES = [
   "./lib/addons/shaders/PoissonDenoiseShader.js",
   "./lib/addons/utils/BufferGeometryUtils.js",
   "./lib/addons/utils/SkeletonUtils.js",
+  "./lib/peerjs.min.js",
   "./lib/three.module.min.js",
   "./manifest.webmanifest",
   "./szerver/worker.js"
