@@ -1,6 +1,6 @@
 /* Néma Állomás – szolgáltatási munkás: a játék fájljait gyorsítótárazza, hogy hálózat nélkül is induljon.
    Frissítés: először a gyorsítótárból válaszol, közben a háttérben letölti az új változatot (a következő indításkor már az fut). */
-const CACHE = 'nema-allomas-v15';
+const CACHE = 'nema-allomas-v16';
 const FILES = [
   "./",
   "./assets/env.hdr",
