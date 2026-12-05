@@ -452,6 +452,8 @@ const EDITOR_TILES = [
   ['=', 'Fal: ablak', '#27407a', 'Alap'],
   ['&', 'Fal: sávos', '#8a7a2a', 'Alap'],
   ['D', 'Ajtó', '#3f8f5a', 'Alap'],
+  ['M', 'Időzített ajtó (kapcsolóval nyílik)', '#b89a2a', 'Alap'],
+  ['N', 'Riadózár (harc alatt zárva)', '#b0559a', 'Alap'],
   ['R', 'Piros ajtó', '#a83232', 'Alap'],
   ['B', 'Kék ajtó', '#2f55b8', 'Alap'],
   ['S', 'Titkos fal', '#6b5b7a', 'Alap'],
@@ -465,6 +467,8 @@ const EDITOR_TILES = [
   ['c', 'Nehézgép', '#7a2323', 'Ellenfelek'],
   ['d', 'Pók (mennyezeten les)', '#7a2323', 'Ellenfelek'],
   ['e', 'Torony (helyhez kötött)', '#7a2323', 'Ellenfelek'],
+  ['f', 'Pajzsos robot', '#2f7a5c', 'Ellenfelek'],
+  ['n', 'Mesterlövész', '#6a3f8f', 'Ellenfelek'],
   ['Z', 'A MAG (főellenség)', '#7a1f6a', 'Ellenfelek'],
   ['W', 'Az Őr (főellenség)', '#7a1f6a', 'Ellenfelek'],
   ['h', 'Elsősegély', '#1f5a33', 'Tárgyak'],
@@ -475,6 +479,9 @@ const EDITOR_TILES = [
   ['1', 'Karabély', '#1f5a33', 'Tárgyak'],
   ['2', 'Plazmaágyú', '#1f5a33', 'Tárgyak'],
   ['3', 'Szórólövő', '#1f5a33', 'Tárgyak'],
+  ['4', 'Sínágyú', '#5a3f8f', 'Tárgyak'],
+  ['w', 'Kapcsoló (időzített ajtóhoz)', '#8f7a1f', 'Tárgyak'],
+  ['J', 'Lézerkapu', '#8f1f1f', 'Tárgyak'],
   ['g', 'Gránát', '#1f5a33', 'Tárgyak'],
   ['$', 'Adatchip (pont)', '#1f5a33', 'Tárgyak'],
   ['o', 'Robbanótartály', '#5a3a1f', 'Díszlet'],
@@ -499,3 +506,12 @@ const MODS = {
   5: [['Gyorstöltő', '35%-kal gyorsabb tüzelés'], ['Kondenzátor', '4 energia lövésenként 6 helyett']]
 };
 const MOD_COST = 5;
+
+// Behatolás: állandó fejlesztések, a körökben szerzett adatmagokért
+const META = [
+  ['hp', 'Kiképzés', '+15 kezdő életerő szintenként', [3, 5, 8]],
+  ['ammo', 'Tartalék cellák', '+30 kezdő energia szintenként', [2, 4, 6]],
+  ['rifle', 'Fegyverszekrény', 'Impulzuskarabéllyal indulsz', [6]],
+  ['pick', 'Bővített ellátmány', 'Négy jutalomból választhatsz három helyett', [10]]
+];
+const ELITE = [null, ['Gyors', 0x4de8ff], ['Páncélos', 0xffd23a], ['Robbanó', 0xff5a2a]];

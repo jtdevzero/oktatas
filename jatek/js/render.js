@@ -228,6 +228,7 @@ const MODELS = {
   flash: [['i', 0, 0, 0, 0.035, 0, 0, WH, 3]]
 };
 Object.assign(MODELS, {
+  elite1: [['b', 0, 0, 0, 0.09, 0.09, 0.09, 0x4de8ff, 2.5]], elite2: [['b', 0, 0, 0, 0.09, 0.09, 0.09, 0xffd23a, 2.5]], elite3: [['b', 0, 0, 0, 0.09, 0.09, 0.09, 0xff5a2a, 2.5]],
   switch: [['b', 0, 0.35, 0, 0.3, 0.7, 0.24, 0x39424d], ['b', 0, 0.78, 0.02, 0.22, 0.18, 0.2, 0x1c2028], ['b', 0, 0.78, 0.125, 0.14, 0.1, 0.01, 0xffd23a, 2.2], ['b', 0, 0.5, 0.125, 0.05, 0.16, 0.02, 0xffd23a, 1.2]],
   shieldPlate: [['b', 0, 0.46, 0.36, 0.56, 0.7, 0.02, 0x3fbf8c, 0.45], ['b', 0, 0.46, 0.35, 0.64, 0.78, 0.02, 0x1d3a30], ['b', 0, 0.46, 0.372, 0.06, 0.44, 0.005, 0xbfffe2, 1.4]],
   sniperLaser: [['b', 0, 0.62, 5.2, 0.006, 0.006, 10, RED, 2.2]],
@@ -342,7 +343,8 @@ function setQuality(q) {
   if (gtao) gtao.enabled = quality === 'ultra';
   resize();
 }
-let resScale = 1;
+let resScale = 1, fovSet = 68, fovBase = 68, fovKick = 0;
+function setFov(v) { fovSet = Math.max(55, Math.min(95, +v || 68)); resize(); }
 function setScale(s) { s = Math.max(0.55, Math.min(1, s)); if (s === resScale) return; resScale = s; resize(); }
 function resize() {
   if (!renderer) return;
@@ -355,7 +357,8 @@ function resize() {
   fxaa.material.uniforms.resolution.value.set(1 / (w * dpr), 1 / (h * dpr));
   const asp = w / h;
   camera.aspect = asp;
-  camera.fov = asp < 1.2 ? THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(0.6) * 1.2 / asp)) : 68;
+  fovBase = asp < 1.2 ? THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(fovSet * Math.PI / 360) * 1.2 / asp)) : fovSet;
+  camera.fov = fovBase + fovKick;
   camera.updateProjectionMatrix();
 }
 
@@ -580,12 +583,14 @@ function makeEnemy(e) {
   }
   g.userData.body = body; g.userData.dead = false;
   dynGroup.add(g);
+  if (e.elite) { const mkr = mk('elite' + e.elite); mkr.position.y = enemySpan(e)[1] + 0.22; mkr.rotation.set(0.6, 0.6, 0); g.add(mkr); g.userData.elite = mkr; if (e.elite === 2) body.scale.multiplyScalar(1.15); }
   return g;
 }
 function syncEnemy(e, g, t, dt) {
   const u = g.userData, body = u.body, ry = Math.PI / 2 - e.face;
   g.position.set(e.x, 0, e.y);
   const dead = e.state === 'dead';
+  if (u.elite) { u.elite.visible = !dead; u.elite.rotation.y = t * 2; }
   if (body.userData.plate) body.userData.plate.visible = !dead && e.state !== 'atk' && e.state !== 'pain';
   if (body.userData.sl) body.userData.sl.visible = !dead && e.state === 'atk';
   if (body.userData.robot) {
@@ -758,7 +763,7 @@ function sync(dt) {
     if (!l) { pl.intensity = 0; continue; }
     pl.position.set(l[0], l[1], l[2]); pl.color.setRGB(l[3], l[4], l[5]); pl.intensity = 1; pl.distance = l[6];
   }
-  flashlight.intensity = dead || G.state === 'menu' ? 0 : 3.2;
+  flashlight.intensity = dead || G.state === 'menu' ? 0 : 3.2 + (p.fireT > 0 && p.cur > 0 ? 3 : 0); // torkolattűz fénye
   // vészvilágítás: a főellenség utolsó fázisában vörösen lüktet a terem
   hemi.color.copy(baseHemi);
   if (b && b.phase === 3 && b.state !== 'dead') hemi.color.lerp(ALARM, 0.45 + 0.4 * Math.sin(t * 5));
@@ -767,9 +772,13 @@ function draw() {
   if (!renderer || !levelGroup || !G.L) return;
   const dt = Math.max(0, Math.min(0.05, G.time - lastTime));
   lastTime = G.time;
+  { // kitéréskor rövid időre kitágul a látószög: sebességérzet
+    const want = G.p && G.p.dashT > 0 && G.state === 'play' ? 8 : 0, k = fovKick + (want - fovKick) * Math.min(1, dt * 12);
+    if (Math.abs(k - fovKick) > 0.02) { fovKick = k; camera.fov = fovBase + fovKick; camera.updateProjectionMatrix(); }
+  }
   sync(dt);
   if (quality !== 'low') composer.render(); else renderer.render(scene, camera);
 }
 
-window.Render = { init, resize, setQuality, setScale, get scale() { return resScale; }, buildLevel, draw, get quality() { return quality; }, get ok() { return !!renderer; } };
+window.Render = { init, resize, setQuality, setScale, setFov, get scale() { return resScale; }, buildLevel, draw, get quality() { return quality; }, get ok() { return !!renderer; } };
 window.dispatchEvent(new Event('render-ready'));
