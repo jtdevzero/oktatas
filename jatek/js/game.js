@@ -98,7 +98,7 @@ function beginLevel(def) {
   $('msg').textContent = ''; $('radio').classList.add('hidden');
   if (G.daily && G.daily.mod === 1 && G.custom) for (const e of G.L.enemies) { e.hp *= 2; e.max *= 2; }
   if (G.rogue) for (const e of G.L.enemies) {
-    let k = 1 + 0.07 * (G.rogue.depth - 1);
+    let k = (1 + 0.07 * (G.rogue.depth - 1)) * (NET.conn ? 1.4 : 1); // két játékos ellen szívósabbak
     if (e === G.L.boss) k *= 0.75; // a kör közbeni főellenség gyengébb, mint a kampányban
     else if (e.type !== 'turret' && e.type !== 'kami' && (G.rogue.allElite === G.rogue.depth || (G.rogue.depth >= 3 && Math.random() < Math.min(0.35, 0.05 * G.rogue.depth)))) { e.elite = 1 + ((Math.random() * 3) | 0); if (e.elite === 2) k *= 2.2; }
     e.hp *= k; e.max *= k;
@@ -143,6 +143,7 @@ function computeFlow() {
   let qh = 0, qt = 0;
   const s = (G.p.y | 0) * w + (G.p.x | 0);
   f[s] = 0; q[qt++] = s;
+  if (NET.on && !NET.mate.down) { const s2 = (NET.mate.y | 0) * w + (NET.mate.x | 0); if (s2 >= 0 && s2 < n && f[s2] < 0) { f[s2] = 0; q[qt++] = s2; } } // a társ felé is vezet út
   while (qh < qt) {
     const i = q[qh++], d = f[i] + 1, x = i % w;
     for (let k = 0; k < 4; k++) {
@@ -163,12 +164,13 @@ function computeFlow() {
 function tileFree(i) {
   const L = G.L, cx = i % L.w + 0.5, cy = (i / L.w | 0) + 0.5, p = G.p;
   if (Math.abs(p.x - cx) < 0.8 && Math.abs(p.y - cy) < 0.8) return false;
+  if (NET.on && Math.abs(NET.mate.x - cx) < 0.8 && Math.abs(NET.mate.y - cy) < 0.8) return false;
   for (const e of L.enemies) if (e.state !== 'dead' && Math.abs(e.x - cx) < 0.8 && Math.abs(e.y - cy) < 0.8) return false;
   return true;
 }
-function openDoor(i, byPlayer) {
+function openDoor(i, byPlayer, net) {
   const L = G.L, t = L.map[i], p = G.p;
-  if (byPlayer) {
+  if (byPlayer && !net) {
     if (t === T_DOOR_R && !p.keyR) { msg('Piros kulcskártya kell!'); SFX.play('deny'); return; }
     if (t === T_DOOR_B && !p.keyB) { msg('Kék kulcskártya kell!'); SFX.play('deny'); return; }
     if (t === T_DOOR_T && L.dstate[i] === 0) { msg('Ez az ajtó kapcsolóval nyílik.'); SFX.play('deny'); return; }
@@ -179,9 +181,11 @@ function openDoor(i, byPlayer) {
   if (st === 0 || st === 3) {
     if (st === 0) L.active.push(i);
     L.dstate[i] = 1;
+    if (NET.on && !net) NET.send({ t: 'door', i, bp: byPlayer ? 1 : 0 });
     if (near) SFX.play('door');
     if (t === T_SECRET && st === 0) { L.secrets++; p.score += 250; msg('Titkos kamra!'); SFX.play('secret'); radio('secret'); }
   } else if (byPlayer && st === 2 && t !== T_SECRET && tileFree(i)) {
+    if (NET.on && !net) NET.send({ t: 'door', i, bp: 1 });
     L.dstate[i] = 3; L.active.indexOf(i) < 0 && L.active.push(i); SFX.play('door');
   }
 }
@@ -205,6 +209,7 @@ function updateDoors(dt) {
 }
 function useAction() {
   const L = G.L, p = G.p, c = Math.cos(p.a), s = Math.sin(p.a);
+  if (p.down || G.softPause) return;
   for (const d of [0.5, 0.9, 1.3]) {
     const x = (p.x + c * d) | 0, y = (p.y + s * d) | 0;
     if (x < 0 || y < 0 || x >= L.w || y >= L.h) return;
@@ -221,7 +226,7 @@ function useAction() {
       if (!term) continue;
       if (L.turretsOff) msg('A tornyok már ki vannak kapcsolva.');
       else {
-        L.turretsOff = true; SFX.play('power'); msg('Tornyok kikapcsolva');
+        L.turretsOff = true; SFX.play('power'); msg('Tornyok kikapcsolva'); if (NET.on) NET.send({ t: 'term' });
         for (const e of L.enemies) if (e.type === 'turret' && e.state !== 'dead') { e.state = 'idle'; burst(e.x, 0.4, e.y, 6, 1.5, FX_COL.spark, 0.015, 2.5, 0.4); }
         award('hacker'); radio('term'); checkpoint();
       }
@@ -229,6 +234,7 @@ function useAction() {
     }
     if (t === T_EXIT) {
       if (L.boss && L.boss.state !== 'dead') { msg('A lift zárolva, amíg ' + (L.boss.type === 'boss' ? 'a MAG' : 'az Őr') + ' aktív!'); SFX.play('deny'); }
+      else if (NET.on) NET.exit();
       else levelDone();
     } else if (t >= 10) openDoor(i, true);
     return;
@@ -297,8 +303,15 @@ function dmgNum(d, crit) {
   el.addEventListener('animationend', () => el.remove());
   box.appendChild(el);
 }
-function damageEnemy(e, d, src) {
+function damageEnemy(e, d, src, rem) {
   if (e.state === 'dead') return;
+  if (NET.on && !NET.host) { // vendég: a találatot a házigazda bírálja el, itt csak a visszajelzés látszik
+    if (G.critNext) { G.critNext = false; d *= 1.6; }
+    NET.send({ t: 'hit', i: G.L.enemies.indexOf(e), d: Math.round(d * 10) / 10, s: src });
+    e.hitT = 0.12; G.hitT = 0.12; dmgNum(d, false); SFX.play('hit');
+    burst(e.x, 0.5, e.y, 4, 2.2, FX_COL.spark, 0.02, 2.5, 0.3);
+    return;
+  }
   if (e.type === 'shield' && src !== 'blast' && e.state !== 'atk' && e.state !== 'pain') { // a pajzs csak tüzelés közben nyílik
     d *= 0.06; burst(e.x, 0.55, e.y, 3, 2, FX_COL.w0, 0.015, 2.5, 0.25);
     if (!(e.denyT > G.time)) { e.denyT = G.time + 0.4; sfxAt('deny', e.x, e.y); if (!G.said.shield) { G.said.shield = 1; msg('A pajzs felfogja! Akkor lőj, amikor ő tüzel – vagy dobj gránátot.'); } }
@@ -306,10 +319,10 @@ function damageEnemy(e, d, src) {
   const L = G.L, def = ENEMIES[e.type];
   let crit = false;
   if (e.type === 'mech' && e.state === 'atk') { d *= 2; crit = true; }
-  if (G.critNext) { G.critNext = false; d *= 1.6; crit = true; }
+  if (!rem && G.critNext) { G.critNext = false; d *= 1.6; crit = true; }
   if (G.daily && G.daily.mod === 0) d *= 2; // töltés közben nyitva a páncél
-  e.hp -= d; e.hitT = 0.12; G.hitT = crit ? 0.25 : 0.12;
-  dmgNum(d, crit);
+  e.hp -= d; e.hitT = 0.12;
+  if (!rem) { G.hitT = crit ? 0.25 : 0.12; dmgNum(d, crit); }
   if (e.hang > 0) e.drop = true;
   alertEnemy(e);
   if (e === L.boss && e.hp > 0) {
@@ -355,7 +368,7 @@ function damageEnemy(e, d, src) {
 function damagePlayer(d, sx, sy) {
   if (G.daily && G.daily.mod === 0) d *= 2;
   const p = G.p;
-  if (G.state !== 'play' || G.god) return;
+  if (G.state !== 'play' || G.god || p.down) return;
   d *= G.diff.dmg * (G.ngp ? 1.25 : 1);
   G.noDmg = false; shake(Math.min(0.9, 0.25 + d * 0.03));
   if (sx !== undefined) { G.dmgT = 0.9; G.dmgAng = Math.atan2(sy - p.y, sx - p.x) - p.a; }
@@ -363,6 +376,7 @@ function damagePlayer(d, sx, sy) {
   p.hp -= d; p.hurtT = 0.35;
   SFX.play('hurt'); buzz(40);
   if (p.hp <= 0) {
+    if (NET.on && !NET.over) { NET.downed(); return; }
     p.hp = 0; G.state = 'dead';
     unlockPointer(); hud(); Render.draw(); SFX.intensity(0);
     $('b-cp').classList.toggle('hidden', !G.cp || !!G.survival || !!G.rogue);
@@ -378,21 +392,26 @@ function damagePlayer(d, sx, sy) {
     showScreen('s-dead', true);
   }
 }
-function explode(x, y, rad, dmg, playerMul) {
+function explode(x, y, rad, dmg, playerMul, net) {
   const L = G.L, p = G.p;
+  if (NET.on && !net) NET.send({ t: 'ex', x, y, r: rad, d: dmg, pm: playerMul });
   flash(x, y, false, FX_COL.orange);
   burst(x, 0.45, y, 22, 4.2, FX_COL.fire, 0.04, 2.8, 0.6);
   sfxAt('boom', x, y);
   const k0 = L.kills;
   shake(Math.max(0, 0.9 - Math.hypot(p.x - x, p.y - y) * 0.12));
-  for (const e of L.enemies) {
-    if (e.state === 'dead') continue;
-    const d = Math.hypot(e.x - x, e.y - y);
-    if (d < rad && los(x, y, e.x, e.y)) damageEnemy(e, dmg * (1 - d / rad * 0.7), 'blast');
-  }
-  for (const it of L.items) {
-    if (it.gone || it.type !== 'canister' || it.fuse >= 0) continue;
-    if (Math.hypot(it.x - x, it.y - y) < rad) it.fuse = 0.12;
+  if (net) { // a társ gépén történt robbanás: itt csak a látvány és a saját sebződés számít
+    for (const it of L.items) if (!it.gone && it.type === 'canister' && Math.hypot(it.x - x, it.y - y) < 0.3) { it.gone = true; L.block[(it.y | 0) * L.w + (it.x | 0)] = 0; }
+  } else {
+    for (const e of L.enemies) {
+      if (e.state === 'dead') continue;
+      const d = Math.hypot(e.x - x, e.y - y);
+      if (d < rad && los(x, y, e.x, e.y)) damageEnemy(e, dmg * (1 - d / rad * 0.7), 'blast');
+    }
+    for (const it of L.items) {
+      if (it.gone || it.type !== 'canister' || it.fuse >= 0) continue;
+      if (Math.hypot(it.x - x, it.y - y) < rad) it.fuse = 0.12;
+    }
   }
   if (L.kills - k0 >= 3) award('boom');
   const pd = Math.hypot(p.x - x, p.y - y);
@@ -441,6 +460,7 @@ function spawnProj(x, y, a, speed, dmg, fp, kind) {
   const c = Math.cos(a), s = Math.sin(a);
   const pr = { x: x + c * 0.4, y: y + s * 0.4, vx: c * speed, vy: s * speed, dmg, fp, kind, life: 5, max: 5, big: false, gren: false };
   G.L.proj.push(pr);
+  if (NET.on && (fp || NET.host)) NET.send({ t: 'pj', x: pr.x, y: pr.y, vx: pr.vx, vy: pr.vy, d: dmg, fp: fp ? 1 : 0, k: kind });
   return pr;
 }
 function selectWeapon(n) {
@@ -520,7 +540,7 @@ function fire(alt) {
   else p.cool = w.rate * (1 - 0.08 * upLv('rate')) * (md === 1 && p.cur === 1 ? 0.7 : md === 1 && p.cur === 5 ? 0.65 : md === 1 && p.cur === 3 ? 0.8 : 1);
   G.kick = KICK[p.cur] * (alt ? 1.7 : 1);
   if (p.cur >= 3 || alt) shake(alt ? 0.45 : 0.3);
-  SFX.play(alt ? a.sfx : w.sfx);
+  SFX.play(alt ? a.sfx : w.sfx); if (NET.on) NET.shot(alt ? a.sfx : w.sfx);
   const mul = (1 + 0.12 * upLv('dmg')) * (md === 2 && p.cur === 1 ? 1.35 : md === 2 && p.cur === 3 ? 1.3 : 1), roll = () => (w.dmg[0] + Math.random() * (w.dmg[1] - w.dmg[0])) * mul;
   if (w.kind === 'melee') {
     if (alt) { // lökéshullám: körben sebez, hátralök és megbénít
@@ -574,6 +594,7 @@ function fire(alt) {
 function grenRange() { return 7.2 * Math.max(0.35, Math.min(1.5, 1 + (G.p.pitch || 0) * 1.1)); }
 function throwGrenade() {
   const p = G.p;
+  if (p.down || G.softPause) { G.grenAim = false; return; }
   G.grenAim = false;
   if (p.grenT > 0) return;
   if (p.gren <= 0) { msg('Nincs gránát!'); p.grenT = 0.5; return; }
@@ -589,12 +610,14 @@ function grenPath() {
 }
 
 /* ---------- ellenfelek ---------- */
+// kétjátékos módban a sebzés a megcélzott játékos gépén érvényesül
+function hurt(p, d, sx, sy) { if (p === G.p) damagePlayer(d, sx, sy); else NET.send({ t: 'dmg', d, sx, sy }); }
 function enemyAttack(e, def, dist) {
-  const p = G.p, dm = def.dmg * (0.7 + Math.random() * 0.6);
+  const p = NET.on ? NET.target(e) : G.p, dm = def.dmg * (0.7 + Math.random() * 0.6);
   if (def.kind === 'warden') {
     if (e.stomp) { // földbe csapás: lökéshullám a közelben
       sfxAt('boom', e.x, e.y); shake(1); flash(e.x, e.y, false, FX_COL.orange); burst(e.x, 0.1, e.y, 26, 5, FX_COL.fire, 0.03, 2.5, 0.5);
-      if (dist < 3.3 && los(e.x, e.y, p.x, p.y)) damagePlayer(dm * 1.8, e.x, e.y);
+      if (dist < 3.3 && los(e.x, e.y, p.x, p.y)) hurt(p, dm * 1.8, e.x, e.y);
     } else {
       const a = Math.atan2(p.y - e.y, p.x - e.x), n = e.phase >= 2 ? 5 : 3;
       sfxAt('eproj', e.x, e.y);
@@ -609,17 +632,17 @@ function enemyAttack(e, def, dist) {
     let best = null;
     for (const o of G.L.enemies) if (o !== e && o.state !== 'dead' && o.hp < o.max * 0.95 && Math.hypot(o.x - e.x, o.y - e.y) < 7 && (!best || o.hp / o.max < best.hp / best.max)) best = o;
     if (best) { best.hp = Math.min(best.max, best.hp + 35); sfxAt('power', best.x, best.y); burst(best.x, 0.6, best.y, 10, 1.6, FX_COL.healer, 0.03, 2.4, 0.6); burst(e.x, 0.7, e.y, 4, 1, FX_COL.healer, 0.02, 2.4, 0.4); }
-    else { sfxAt('eshot', e.x, e.y); if (e.see && Math.random() < 0.5) damagePlayer(dm, e.x, e.y); }
+    else { sfxAt('eshot', e.x, e.y); if (e.see && Math.random() < 0.5) hurt(p, dm, e.x, e.y); }
     return;
   }
   if (def.kind === 'melee') {
     sfxAt('zap', e.x, e.y);
-    if (dist < def.range + 0.3) damagePlayer(dm, e.x, e.y);
+    if (dist < def.range + 0.3) hurt(p, dm, e.x, e.y);
   } else if (def.kind === 'hit') {
     sfxAt(e.type === 'turret' ? 'tshot' : 'eshot', e.x, e.y);
     if (!e.see) return;
     const ch = e.type === 'sniper' ? (p.dashT > 0 ? 0 : 0.92) : Math.max(0.15, Math.min(0.85, 0.9 - dist * 0.06));
-    if (Math.random() < ch) damagePlayer(dm, e.x, e.y);
+    if (Math.random() < ch) hurt(p, dm, e.x, e.y);
     else burst(p.x + (Math.random() - 0.5), 0.5, p.y + (Math.random() - 0.5), 2, 1.4, FX_COL.spark, 0.012, 2.5, 0.2);
   } else {
     const a = Math.atan2(p.y - e.y, p.x - e.x);
@@ -634,7 +657,7 @@ function enemyAttack(e, def, dist) {
   }
 }
 function updateEnemy(e, dt) {
-  const L = G.L, p = G.p, def = ENEMIES[e.type];
+  const L = G.L, p = NET.on ? NET.target(e) : G.p, def = ENEMIES[e.type];
   if (e.state === 'dead') { e.t += dt; if (e.t < 7 && e.type !== 'spider' && e.type !== 'kami' && Math.random() < dt * 4) burst(e.x + (Math.random() - 0.5) * 0.3, 0.25, e.y + (Math.random() - 0.5) * 0.3, 1, 0.5, FX_COL.smoke, 0.05, 0.2, 1.1); return; }
   e.moving = false;
   if (e.hitT > 0) e.hitT -= dt;
@@ -748,13 +771,15 @@ function updateProj(dt) {
     }
     if (hit || pr.life <= 0) {
       L.proj.splice(k, 1);
-      if (pr.fp) explode(pr.x, pr.y, pr.big ? 2.6 : 1.5, pr.dmg, pr.gren ? 0.5 : 0.3);
+      if (pr.fp && !pr.net) explode(pr.x, pr.y, pr.big ? 2.6 : 1.5, pr.dmg, pr.gren ? 0.5 : 0.3);
+      else if (pr.net) { /* a társ lövedéke: a robbanást az ő gépe küldi */ }
       else { flash(pr.x, pr.y, true, FX_COL[pr.kind]); burst(pr.x, 0.5, pr.y, 5, 1.8, FX_COL[pr.kind], 0.02, 2.5, 0.3); }
     }
   }
 }
 function pickup(it) {
   const p = G.p;
+  if (p.down) return;
   switch (it.type) {
     case 'medkit': if (p.hp >= maxHp()) return; p.hp = Math.min(maxHp(), p.hp + 25); msg('Elsősegély +25'); SFX.play('pick'); break;
     case 'ammo': {
@@ -776,6 +801,7 @@ function pickup(it) {
     default: return;
   }
   it.gone = true; p.pickT = 0.25;
+  if (NET.on) NET.send({ t: 'pick', id: it.id, ty: it.type });
 }
 function updateItems(dt) {
   const L = G.L, p = G.p;
@@ -854,7 +880,7 @@ function aimAssist(dt) {
 // kitérés: gyors oldallépés a mozgás irányába (álló helyzetből hátra)
 function dodge() {
   const p = G.p;
-  if (G.state !== 'play' || p.dashCool > 0) return;
+  if (G.state !== 'play' || p.dashCool > 0 || p.down || G.softPause) return;
   let f = -(IN.joyY + IN.padY), s = IN.joyX + IN.padX;
   if (held('fwd')) f += 1; if (held('back')) f -= 1; if (held('left')) s -= 1; if (held('right')) s += 1;
   const l = Math.hypot(f, s);
@@ -949,12 +975,15 @@ function updatePlayer(dt) {
 function update(dt) {
   const L = G.L;
   G.time += dt;
-  updatePlayer(dt);
+  if (!G.p.down && !G.softPause) updatePlayer(dt);
   updateDoors(dt);
-  L.flowT -= dt;
-  if (L.flowT <= 0) { L.flowT = 0.3; computeFlow(); }
-  for (const e of L.enemies) { updateEnemy(e, dt); if (G.state !== 'play') return; }
-  separateEnemies();
+  if (NET.on && !NET.host) NET.lerp(dt); // vendégként az ellenfeleket a házigazda számolja
+  else {
+    L.flowT -= dt;
+    if (L.flowT <= 0) { L.flowT = 0.3; computeFlow(); }
+    for (const e of L.enemies) { updateEnemy(e, dt); if (G.state !== 'play') return; }
+    separateEnemies();
+  }
   updateProj(dt);
   if (G.state !== 'play') return;
   updateItems(dt);
@@ -1106,6 +1135,7 @@ function drawMinimap() {
     g.fillStyle = t === 0 ? '#1d2a33' : t === T_EXIT ? '#39ff6a' : t === T_DOOR ? '#2bd66a' : t === T_DOOR_R ? '#ff3030' : t === T_DOOR_B ? '#3a7bff' : t === T_DOOR_T ? '#ffd23a' : t === T_DOOR_G ? '#ff7ad9' : (t === T_SECRET && L.door[i] > 0) ? '#b07aff' : '#6b7884';
     g.fillRect(Math.round(60 + (x - p.x) * S), Math.round(60 + (y - p.y) * S), S, S);
   }
+  if (NET.on) { g.fillStyle = NET.mate.down ? '#ff5050' : '#2ee6c8'; g.fillRect(Math.round(60 + (NET.mate.x - p.x) * S) - 2, Math.round(60 + (NET.mate.y - p.y) * S) - 2, 5, 5); }
   g.save(); g.translate(60, 60); g.rotate(p.a);
   g.fillStyle = '#ffe27a'; g.beginPath(); g.moveTo(5, 0); g.lineTo(-4, -3.5); g.lineTo(-4, 3.5); g.fill();
   g.restore();
@@ -1409,11 +1439,11 @@ function roguePrep() {
   }
   showScreen('s-shop', true);
 }
-function startRogue() {
+function startRogue() { rogueInit((Date.now() ^ (Math.random() * 1e9)) >>> 0); rogueLevel(); }
+function rogueInit(seed) {
   G.cheated = G.god = false; G.daily = null; G.survival = null; G.ngp = false; G.diffIdx = 1; G.diff = DIFFS[1];
-  G.rogue = { depth: 1, seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0 };
+  G.rogue = { depth: 1, seed };
   G.snap = { hp: 100 + 15 * metaLv('hp'), armor: 0, ammo: 60 + 30 * metaLv('ammo'), weapons: [true, true, !!metaLv('rifle'), false, false, false], cur: 1, score: 0, chips: 0, up: {}, gren: 2 };
-  rogueLevel();
 }
 function rogueLevel() { G.custom = genLevel(G.rogue.depth, G.rogue.seed + G.rogue.depth * 104729); G.cp = null; startLevel(); }
 function rogueBest() { const r = Save.data.rogue; return r ? r.depth + '. szint (' + r.score + ' pont)' : '–'; }
@@ -1445,12 +1475,13 @@ function roguePerks() {
   const box = $('shop-list'); box.innerHTML = '';
   for (const [name, desc, fn] of pick) {
     const b = document.createElement('button'); b.innerHTML = name + '<small>' + desc + '</small>';
-    b.addEventListener('click', () => { fn(); SFX.play('weapon'); b.disabled = true; if (--left > 0) return; G.rogue.depth++; rogueLevel(); });
+    b.addEventListener('click', () => { fn(); SFX.play('weapon'); b.disabled = true; if (--left > 0) return; if (NET.conn) { NET.ready(); return; } G.rogue.depth++; rogueLevel(); });
     box.appendChild(b);
   }
   showScreen('s-shop', true);
 }
 function quitLevel() {
+  NET.leave(); G.softPause = false;
   setPlayUI(false); unlockPointer(); SFX.music(0);
   if (G.rogue) { rogueRecord(); G.rogue = null; mainMenu(); }
   else if (G.daily) { G.daily = null; mainMenu(); }
@@ -1459,11 +1490,19 @@ function quitLevel() {
 }
 function pause() {
   if (G.state !== 'play') return;
+  $('b-restart').classList.toggle('hidden', NET.on); $('b-cheat').classList.toggle('hidden', NET.on);
+  if (NET.on) { // kétjátékos módban a világ nem áll meg, csak a saját irányítás
+    if (G.softPause) { if (performance.now() - G.pausedAt > 400) resume(); return; }
+    G.softPause = true; G.pausedAt = performance.now(); NET.send({ t: 'pz', on: 1 });
+    resetInput(); unlockPointer(); showScreen('s-pause', true);
+    return;
+  }
   G.state = 'pause'; G.pausedAt = performance.now();
   resetInput(); unlockPointer(); SFX.intensity(0);
   showScreen('s-pause', true);
 }
 function resume() {
+  if (G.softPause) { G.softPause = false; NET.send({ t: 'pz', on: 0 }); showScreen(null); lockPointer(); return; }
   if (G.state !== 'pause') return;
   G.state = 'play';
   showScreen(null); lockPointer();
@@ -1835,6 +1874,8 @@ function setupMenus() {
   on('b-surv', startSurvival);
   on('b-daily', playDaily);
   on('b-rogue', roguePrep);
+  on('b-coop', NET.open); on('b-coop-host', NET.hostRoom); on('b-coop-join', NET.join); on('b-coop-start', NET.start);
+  on('b-coop-back', () => { const mid = !!G.rogue; NET.leave(); if (mid) quitLevel(); else showScreen('s-main'); });
   on('b-shop-go', () => { const f = G.shopGo; G.shopGo = null; (f || afterShop)(); });
   on('b-keys', showKeys);
   on('b-keys-reset', () => { Save.data.settings.keys = {}; Save.store(); showKeys(); });
@@ -1878,7 +1919,7 @@ function setupMenus() {
   on('b-cheat-back', () => showScreen('s-pause', true));
   $('cheat-in').addEventListener('keydown', e => { if (e.key === 'Enter') submitCheat(); });
   on('b-next', afterStats);
-  on('b-retry', () => { G.cp = null; if (G.survival) startSurvival(); else if (G.rogue) startRogue(); else startLevel(); });
+  on('b-retry', () => { G.cp = null; if (NET.conn) { NET.start(); return; } if (G.survival) startSurvival(); else if (G.rogue) startRogue(); else startLevel(); });
   on('b-dead-quit', quitLevel);
   on('b-win-menu', mainMenu);
 
@@ -2035,6 +2076,7 @@ function frame(t) {
   if (dt <= 0) return;
   pollPad(dt);
   fpsTick(raw);
+  if (NET.conn) NET.tick(dt);
   if (G.state === 'menu') { menuFrame(dt); return; }
   if (G.state !== 'play') return;
   update(dt);
