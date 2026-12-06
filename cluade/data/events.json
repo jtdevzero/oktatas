@@ -1,6 +1,102 @@
 {
  "events": [
   {
+   "time": "2026-12-06T18:29:15+01:00",
+   "group": "weather",
+   "kind": "forrás",
+   "level": "warn",
+   "text": "Időjárás – Budapest: a forrás nem érhető el – a legutóbbi megbízható adat maradt kint. (HTTP 429 – https://api.open-meteo.com/v1/forecast?latitude=47.4979&longitude=19.0402&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day&hourly=temperature_2m,precipitation_probability&forecast_hours=14&timezone=Europe%2FBudapest)",
+   "url": null
+  },
+  {
+   "time": "2026-12-06T18:29:15+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2343 (Wizz Air, Budapest → Róma FCO): 285 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3503101414-W62343.html"
+  },
+  {
+   "time": "2026-12-06T18:29:15+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2204 (Wizz Air, London LTN → Budapest): 100 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3503100303-W62204.html"
+  },
+  {
+   "time": "2026-12-06T18:29:15+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 3592 (Ryanair, London STN → Budapest): 80 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3503099191-FR3592.html"
+  },
+  {
+   "time": "2026-12-06T18:29:15+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 2515 (Ryanair, Budapest → London STN): 61 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3502896532-FR2515.html"
+  },
+  {
+   "time": "2026-12-06T18:29:15+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 9942 (Ryanair, Budapest → Alicante): 55 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3503012875-FR9942.html"
+  },
+  {
+   "time": "2026-12-06T18:29:15+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2419 (Wizz Air, Budapest → Krakkó): 55 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3503237254-W62419.html"
+  },
+  {
+   "time": "2026-12-06T18:29:15+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 221 (Ryanair, Budapest → East Midlands): 48 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3503015750-FR221.html"
+  },
+  {
+   "time": "2026-12-06T18:29:15+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 1243 (Ryanair, Budapest → Athén): 47 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3502860745-FR1243.html"
+  },
+  {
+   "time": "2026-12-06T18:29:15+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 1018 (Ryanair, Budapest → Edinburgh): 41 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3502899995-FR1018.html"
+  },
+  {
+   "time": "2026-12-06T18:29:15+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 220 (Ryanair, East Midlands → Budapest): 38 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3502935511-FR220.html"
+  },
+  {
+   "time": "2026-12-06T18:29:15+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 1923 (Ryanair, Budapest → Varsó WMI): 31 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3503016860-FR1923.html"
+  },
+  {
    "time": "2026-12-06T09:48:13+01:00",
    "group": "flights",
    "kind": "késés",
@@ -257,5 +353,5 @@
    "url": null
   }
  ],
- "updated_at": "2026-12-06T09:48:13+01:00"
+ "updated_at": "2026-12-06T18:29:15+01:00"
 }
