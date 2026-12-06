@@ -1,6 +1,62 @@
 {
  "events": [
   {
+   "time": "2026-12-07T00:32:10+01:00",
+   "group": "weather",
+   "kind": "forrás",
+   "level": "info",
+   "text": "Időjárás – Budapest: a forrás ismét elérhető.",
+   "url": null
+  },
+  {
+   "time": "2026-12-07T00:32:10+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 2300 (Ryanair, Valencia → Budapest): 93 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3503313814-FR2300.html"
+  },
+  {
+   "time": "2026-12-07T00:32:10+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2328 (Wizz Air, Tel-Aviv TLV → Budapest): 81 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3503315024-W62328.html"
+  },
+  {
+   "time": "2026-12-07T00:32:10+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2330 (Wizz Air, Tel-Aviv TLV → Budapest): 71 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3503393705-W62330.html"
+  },
+  {
+   "time": "2026-12-07T00:32:10+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 9752 (Ryanair, Budapest → Krakkó): 44 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3503392595-FR9752.html"
+  },
+  {
+   "time": "2026-12-07T00:32:10+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2420 (Wizz Air, Krakkó → Budapest): 44 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3503386494-W62420.html"
+  },
+  {
+   "time": "2026-12-07T00:32:10+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 3572 (Ryanair, Málaga → Budapest): 37 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3503390930-FR3572.html"
+  },
+  {
    "time": "2026-12-06T18:29:15+01:00",
    "group": "weather",
    "kind": "forrás",
@@ -353,5 +409,5 @@
    "url": null
   }
  ],
- "updated_at": "2026-12-06T18:29:15+01:00"
+ "updated_at": "2026-12-07T00:32:10+01:00"
 }
