@@ -1,6 +1,12 @@
 {
  "events": [
   {
+   "time": "2026-12-06T02:30:28+01:00",
+   "type": "törölt járat",
+   "text": "W6 3485 (Wizz Air, induló, Marosvásárhely) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3502176387-W63485A.html"
+  },
+  {
    "time": "2026-12-05T20:53:57+01:00",
    "type": "légi késés ≥60 perc",
    "text": "FR 1018 (Ryanair, induló, Edinburgh): 89 perc tényleges késés",
