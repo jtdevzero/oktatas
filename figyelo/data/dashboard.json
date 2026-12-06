@@ -4,90 +4,90 @@
    "status": "ok",
    "data": {
     "current": {
-     "time": "2026-12-06T02:15",
-     "temp": -1.5,
-     "apparent": -5.1,
+     "time": "2026-12-06T10:15",
+     "temp": 1.8,
+     "apparent": -1.1,
      "code": 0,
      "text": "Derült",
-     "wind": 5.4,
-     "wind_dir": 42,
-     "gust": 7.6
+     "wind": 2.5,
+     "wind_dir": 29,
+     "gust": 8.6
     },
     "hourly": [
      {
-      "time": "2026-12-06T02:00",
-      "temp": -1.4,
-      "pop": 0
-     },
-     {
-      "time": "2026-12-06T03:00",
-      "temp": -1.5,
-      "pop": 0
-     },
-     {
-      "time": "2026-12-06T04:00",
-      "temp": -0.7,
-      "pop": 0
-     },
-     {
-      "time": "2026-12-06T05:00",
-      "temp": -0.5,
-      "pop": 0
-     },
-     {
-      "time": "2026-12-06T06:00",
-      "temp": 0.1,
-      "pop": 0
-     },
-     {
-      "time": "2026-12-06T07:00",
-      "temp": 0.6,
-      "pop": 0
-     },
-     {
-      "time": "2026-12-06T08:00",
-      "temp": 0.7,
-      "pop": 0
-     },
-     {
-      "time": "2026-12-06T09:00",
-      "temp": 1.0,
-      "pop": 0
-     },
-     {
       "time": "2026-12-06T10:00",
-      "temp": 1.5,
+      "temp": 1.6,
       "pop": 0
      },
      {
       "time": "2026-12-06T11:00",
-      "temp": 2.3,
+      "temp": 2.6,
       "pop": 0
      },
      {
       "time": "2026-12-06T12:00",
-      "temp": 3.1,
+      "temp": 3.3,
       "pop": 0
      },
      {
       "time": "2026-12-06T13:00",
-      "temp": 3.7,
+      "temp": 3.8,
       "pop": 0
      },
      {
       "time": "2026-12-06T14:00",
-      "temp": 3.9,
+      "temp": 3.6,
       "pop": 0
      },
      {
       "time": "2026-12-06T15:00",
-      "temp": 3.3,
+      "temp": 3.0,
+      "pop": 0
+     },
+     {
+      "time": "2026-12-06T16:00",
+      "temp": 2.1,
+      "pop": 0
+     },
+     {
+      "time": "2026-12-06T17:00",
+      "temp": 1.3,
+      "pop": 0
+     },
+     {
+      "time": "2026-12-06T18:00",
+      "temp": 0.6,
+      "pop": 0
+     },
+     {
+      "time": "2026-12-06T19:00",
+      "temp": 0.4,
+      "pop": 0
+     },
+     {
+      "time": "2026-12-06T20:00",
+      "temp": 0.2,
+      "pop": 0
+     },
+     {
+      "time": "2026-12-06T21:00",
+      "temp": 0.1,
+      "pop": 0
+     },
+     {
+      "time": "2026-12-06T22:00",
+      "temp": -0.2,
+      "pop": 0
+     },
+     {
+      "time": "2026-12-06T23:00",
+      "temp": -0.2,
       "pop": 0
      }
     ]
    },
-   "data_time": "2026-12-06T02:15:00",
-   "last_success": "2026-12-06T02:28:00+01:00",
+   "data_time": "2026-12-06T10:15:00",
+   "last_success": "2026-12-06T10:26:57+01:00",
    "fail_count": 0,
    "stale_after_min": 60,
    "sources": [
@@ -97,7 +97,7 @@
     ]
    ],
    "label": "Időjárás",
-   "last_attempt": "2026-12-06T02:28:00+01:00",
+   "last_attempt": "2026-12-06T10:26:57+01:00",
    "error": null
   },
   "hungaria": {
@@ -114,20 +114,23 @@
      {
       "source": "police.hu – forgalmirend-változások",
       "items": 40,
-      "bodies": 3
+      "bodies": 4
      },
      {
       "source": "BKK forgalmi hírek (tervezett változások)",
       "items": 48,
       "bodies": 0
+     },
+     {
+      "source": "Telex RSS",
+      "items": 50,
+      "bodies": 0
      }
     ],
-    "partial_errors": [
-     "Telex RSS: HTTP 403 – telex.hu"
-    ]
+    "partial_errors": []
    },
    "data_time": null,
-   "last_success": "2026-12-06T02:28:11+01:00",
+   "last_success": "2026-12-06T10:27:08+01:00",
    "fail_count": 0,
    "stale_after_min": 50,
    "sources": [
@@ -145,7 +148,7 @@
     ]
    ],
    "label": "Hungária körút",
-   "last_attempt": "2026-12-06T02:28:11+01:00",
+   "last_attempt": "2026-12-06T10:27:08+01:00",
    "error": null
   },
   "closures": {
@@ -317,6 +320,22 @@
       "date_source": "a hét napja a közzétételhez viszonyítva"
      },
      {
+      "id": "https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/vasarnapi-forgalomkorlatozasok-budapesten-284",
+      "source": "police.hu",
+      "kind": "napi útfelújítási lista",
+      "title": "Vasárnapi forgalomkorlátozások Budapesten",
+      "url": "https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/vasarnapi-forgalomkorlatozasok-budapesten-284",
+      "published": "2026-12-06T07:30:00",
+      "lead": "2026. december 6-án labdarúgó-mérkőzés és futóverseny miatt ideiglenes forgalomkorlátozás lesz Budapest több kerületében.",
+      "start": "2026-12-06",
+      "end": "2026-12-06",
+      "dates": [
+       "2026-12-06"
+      ],
+      "discrete": false,
+      "date_source": "cím"
+     },
+     {
       "id": "https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/ideiglenes-forgalomkorlatozas-budapest-tobb-151",
       "source": "police.hu",
       "kind": "rendezvény",
@@ -352,7 +371,7 @@
     "checked": [
      {
       "source": "police.hu – forgalmirend-változások (budapesti tételek)",
-      "items": 5
+      "items": 6
      },
      {
       "source": "BKK forgalmi hírek (előre tervezett változások)",
@@ -361,8 +380,8 @@
     ],
     "partial_errors": []
    },
-   "data_time": "2026-12-04T15:12:00",
-   "last_success": "2026-12-06T02:28:11+01:00",
+   "data_time": "2026-12-06T07:30:00",
+   "last_success": "2026-12-06T10:27:08+01:00",
    "fail_count": 0,
    "stale_after_min": 50,
    "sources": [
@@ -376,7 +395,7 @@
     ]
    ],
    "label": "Lezárások és BKK-változások",
-   "last_attempt": "2026-12-06T02:28:11+01:00",
+   "last_attempt": "2026-12-06T10:27:08+01:00",
    "error": null
   },
   "danube": {
@@ -1187,7 +1206,7 @@
     }
    },
    "data_time": "2026-11-26T17:50:14+01:00",
-   "last_success": "2026-12-06T02:28:14+01:00",
+   "last_success": "2026-12-06T10:27:10+01:00",
    "fail_count": 0,
    "stale_after_min": 60,
    "sources": [
@@ -1201,7 +1220,7 @@
     ]
    ],
    "label": "Hajózás",
-   "last_attempt": "2026-12-06T02:28:14+01:00",
+   "last_attempt": "2026-12-06T10:27:10+01:00",
    "error": null
   },
   "flights": {
@@ -1209,17 +1228,31 @@
    "data": {
     "delayed": [
      {
-      "id": "M3501807760",
-      "flight": "W6 2378",
-      "airline": "Wizz Air",
+      "id": "M3502462350",
+      "flight": "FR 1658",
+      "airline": "Ryanair",
       "direction": "érkező",
-      "city": "Barcelona",
-      "planned": "2026-12-05T23:30:00+01:00",
-      "status": "Leszállt",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3501807760-W62378.html",
-      "last_update": "02:28",
-      "expected": "00:27",
-      "delay_min": 57,
+      "city": "London STN",
+      "planned": "2026-12-06T11:30:00+01:00",
+      "status": "Késik",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3502462350-FR1658.html",
+      "last_update": "10:28",
+      "expected": "12:53",
+      "delay_min": 83,
+      "basis": "várható"
+     },
+     {
+      "id": "M3502174722",
+      "flight": "W6 2483",
+      "airline": "Wizz Air",
+      "direction": "induló",
+      "city": "Brassó",
+      "planned": "2026-12-06T06:45:00+01:00",
+      "status": "Felszállt",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3502174722-W62483.html",
+      "last_update": "10:27",
+      "expected": "07:23",
+      "delay_min": 38,
       "basis": "tényleges"
      }
     ],
@@ -1233,21 +1266,21 @@
       "planned": "2026-12-06T06:55:00+01:00",
       "status": "Törölve",
       "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3502176387-W63485A.html",
-      "last_update": "02:29"
+      "last_update": "10:27"
      }
     ],
     "checked_counts": {
-     "Wizz Air": 39,
-     "Ryanair": 24
+     "Wizz Air": 61,
+     "Ryanair": 69
     },
     "threshold_min": 30,
-    "window_from": "2026-12-05T22:27:59+01:00",
-    "window_to": "2026-12-06T08:27:59+01:00",
-    "source_last_update": "02:30",
+    "window_from": "2026-12-06T06:26:57+01:00",
+    "window_to": "2026-12-06T16:26:57+01:00",
+    "source_last_update": "10:29",
     "partial_errors": []
    },
-   "data_time": "2026-12-06T02:30:28+01:00",
-   "last_success": "2026-12-06T02:30:28+01:00",
+   "data_time": "2026-12-06T10:29:30+01:00",
+   "last_success": "2026-12-06T10:29:30+01:00",
    "fail_count": 0,
    "stale_after_min": 50,
    "sources": [
@@ -1257,15 +1290,15 @@
     ]
    ],
    "label": "Légi késések",
-   "last_attempt": "2026-12-06T02:30:28+01:00",
+   "last_attempt": "2026-12-06T10:29:30+01:00",
    "error": null
   },
   "overflights": {
    "status": "ok",
    "data": {
-    "snapshot_time": "2026-12-06T02:30:28+01:00",
+    "snapshot_time": "2026-12-06T10:29:30+01:00",
     "source": "adsb.lol",
-    "airborne_checked": 0,
+    "airborne_checked": 1,
     "hits": [],
     "recent": [],
     "max_dist_m": 300,
@@ -1274,8 +1307,8 @@
      "length_km": 9.43
     }
    },
-   "data_time": "2026-12-06T02:30:28+01:00",
-   "last_success": "2026-12-06T02:30:28+01:00",
+   "data_time": "2026-12-06T10:29:30+01:00",
+   "last_success": "2026-12-06T10:29:30+01:00",
    "fail_count": 0,
    "stale_after_min": 50,
    "sources": [
@@ -1293,7 +1326,7 @@
     ]
    ],
    "label": "Átrepülések",
-   "last_attempt": "2026-12-06T02:30:28+01:00",
+   "last_attempt": "2026-12-06T10:29:30+01:00",
    "error": null
   },
   "cameras": {
@@ -1324,74 +1357,74 @@
    "error": null
   },
   "news": {
-   "status": "error",
+   "status": "ok",
    "data": {
     "items": [
      {
-      "title": "Késve érkezett, de nyerni tudott a Manchester United a Coventry City ellen",
-      "url": "https://telex.hu/sport/2026/12/05/manchester-united-coventry-futball-meccs-mauricio-pochettino",
-      "published": "2026-12-05T20:37:09+01:00",
-      "category": "Sport"
-     },
-     {
-      "title": "A második világháború óta most először végzett elítélttel katonai kivégzőosztag az Egyesült Államokban",
-      "url": "https://telex.hu/kulfold/2026/12/05/nidal-hasan-fort-hood",
-      "published": "2026-12-05T20:29:00+01:00",
-      "category": "Külföld"
-     },
-     {
-      "title": "Majdnem három éve nem volt ennyire mélyen a bitcoin",
-      "url": "https://telex.hu/gazdasag/2026/12/05/majdnem-harom-eve-nem-volt-ennyire-melyen-a-bitcoin",
-      "published": "2026-12-05T19:59:16+01:00",
+      "title": "Visszafizettették velük az állam 3,9 milliárdját, rögtön lejjebb adták: luxusszálló helyett családbarát szálláshely lesz Galyatetőn",
+      "url": "https://telex.hu/gazdasag/2026/12/06/matra-galyateto-tamogatas-vizsgalat-luxusszallo",
+      "published": "2026-12-06T09:54:48+01:00",
       "category": "Gazdaság"
      },
      {
-      "title": "Az utasok próbálták lerángatni a 4–6-osról a félmeztelenül balhézó férfit, garázdaság miatt keresik",
-      "url": "https://telex.hu/belfold/2026/12/05/budapest-blaha-lujza-ter-4-6-villamos-felmeztelen-rendzavaro-rendori-jelenlet",
-      "published": "2026-12-05T19:52:17+01:00",
+      "title": "Alkotmánybírósághoz fordult a Fidesz–KDNP a vagyonosodási vizsgálatról szóló törvény miatt",
+      "url": "https://telex.hu/belfold/2026/12/06/alkotmanybirosaghoz-fordult-a-fidesz-kdnp-kozvagyon-vedelme-kepviselok-vagyona",
+      "published": "2026-12-06T09:34:46+01:00",
       "category": "Belföld"
      },
      {
-      "title": "Gerőcs Péter: Az ismeretlen szomszéd",
-      "url": "https://telex.hu/karakter/telextarcak/2026/12/05/gerocs-peter-az-ismeretlen-szomszed-tarcanovella-irodalom",
-      "published": "2026-12-05T19:47:24+01:00",
-      "category": "Telextárcák"
+      "title": "Titkos kémműholdakat állított pályára a SpaceX",
+      "url": "https://telex.hu/techtud/2026/12/06/spacex-felloves-titkos-muholdak-nemzeti-felderito-hivatal",
+      "published": "2026-12-06T09:24:14+01:00",
+      "category": "Techtud"
      },
      {
-      "title": "Ismeretlen tettes ellen nyomoznak az olasz hatóságok a magyarok halálos közúti balesete miatt",
-      "url": "https://telex.hu/belfold/2026/12/05/olasz-hatosagok-magyar-baleset-nyomozas",
-      "published": "2026-12-05T19:29:42+01:00",
+      "title": "Megkövette Magyarország az ENSZ drogügyi bizottságát, amiért korábban kiszavazott az EU-tagállamok közül",
+      "url": "https://telex.hu/belfold/2026/12/06/kannabisz-termekek-ensz-szervezet-kotelezettsegszeges",
+      "published": "2026-12-06T08:58:27+01:00",
       "category": "Belföld"
      },
      {
-      "title": "Már Dnyipro felé tart az öt busz, amit Magyarország felajánlott Ukrajnának",
-      "url": "https://telex.hu/kulfold/2026/12/05/mar-dnyipro-fele-tart-az-ot-busz-amit-magyarorszag-felajanlott-ukrajnanak",
-      "published": "2026-12-05T19:07:03+01:00",
+      "title": "Gyilkosnak nevezik a vasutasokat a mezőkövesdi baleset óta, a szakszervezet kiállást követel",
+      "url": "https://telex.hu/belfold/2026/12/06/mezokovesd-vonatbaleset-vasutasok-szakszervezete-kozhangulat-mav",
+      "published": "2026-12-06T08:54:31+01:00",
+      "category": "Belföld"
+     },
+     {
+      "title": "Emberi maradványokat találtak, miután egy cápa megtámadhatott egy szörföst Ausztráliában",
+      "url": "https://telex.hu/kulfold/2026/12/06/capatamadas-ausztraliaban-handkerchief-beach",
+      "published": "2026-12-06T08:19:20+01:00",
       "category": "Külföld"
      },
      {
-      "title": "Akvaristák privát állatkertje: már piranha is felbukkant a Városligeti-tóban, és nem is ez a legnagyobb baj",
-      "url": "https://telex.hu/belfold/2026/12/05/budapest-varosligeti-to-rak-piranha-invaziv-faj",
-      "published": "2026-12-05T18:41:42+01:00",
-      "category": "Belföld"
+      "title": "Megegyeztek: 35 helyett heti 37,5 órás munkaidő jön a Mercedes németországi gyáraiban",
+      "url": "https://telex.hu/gazdasag/2026/12/06/mercedes-nemet-szakszervezet-megegyezes-munkaido-kecskemet-gyar-munkaero-koltseg",
+      "published": "2026-12-06T08:02:28+01:00",
+      "category": "Gazdaság"
      },
      {
-      "title": "A jó ifjúsági könyv felnőttként is jó",
-      "url": "https://telex.hu/karakter/konyvespolc/2026/12/05/young-adult-irodalom-karakter-minifesztival-leiner-laura-kollar-betti-ruff-orsolya",
-      "published": "2026-12-05T18:16:38+01:00",
-      "category": "Könyvespolc"
+      "title": "Tompa Andrea: A hatalom tárgyként akar látni, az én narrátorom megértésre törekszik",
+      "url": "https://telex.hu/transtelex/2026/12/06/tompa-andrea-kivalo-testek-interju",
+      "published": "2026-12-06T07:58:46+01:00",
+      "category": "Transtelex"
      },
      {
-      "title": "A nemi erőszakkal kapcsolatos nyomozás miatt nem jelenik meg jövőre Michel Houellebecq új regénye",
-      "url": "https://telex.hu/karakter/kultura/2026/12/05/michel-houellebecq-regeny-kiado",
-      "published": "2026-12-05T18:00:14+01:00",
-      "category": "Kultúra"
+      "title": "Megszökött egy magyar elítélt Bécsben, amikor megálltak egy McDonald's-nál",
+      "url": "https://telex.hu/kulfold/2026/12/06/ausztria-schwarzaui-borton-magyar-noi-rab-szokese-becsben",
+      "published": "2026-12-06T07:51:16+01:00",
+      "category": "Külföld"
+     },
+     {
+      "title": "Nyálkás, kúszik-mászik, egy féreg, de szavazást nyert",
+      "url": "https://telex.hu/techtud/2026/12/06/erdei-giliszta-magyar-biologiai-tarsasag-ev-talajlakoja-2027",
+      "published": "2026-12-06T07:18:28+01:00",
+      "category": "Techtud"
      }
     ]
    },
-   "data_time": "2026-12-05T20:37:09+01:00",
-   "last_success": "2026-12-05T20:53:57+01:00",
-   "fail_count": 1,
+   "data_time": "2026-12-06T09:54:48+01:00",
+   "last_success": "2026-12-06T10:29:30+01:00",
+   "fail_count": 0,
    "stale_after_min": 60,
    "sources": [
     [
@@ -1400,18 +1433,18 @@
     ]
    ],
    "label": "Hírek",
-   "last_attempt": "2026-12-06T02:30:28+01:00",
-   "error": "HTTP 403 – telex.hu"
+   "last_attempt": "2026-12-06T10:29:30+01:00",
+   "error": null
   }
  },
  "schema": 1,
- "generated_at": "2026-12-06T02:30:28+01:00",
- "fingerprint": "055797761dd5cef0",
+ "generated_at": "2026-12-06T10:29:30+01:00",
+ "fingerprint": "3fe7c478cd46631c",
  "write_reason": "érdemi változás",
  "agent": {
   "interval_min": 10,
   "heartbeat_min": 30,
   "page": "https://jtdevzero.github.io/oktatas/figyelo/",
-  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/47593204755"
+  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/47633158157"
  }
 }

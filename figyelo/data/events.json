@@ -1,6 +1,12 @@
 {
  "events": [
   {
+   "time": "2026-12-06T10:29:30+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 1658 (Ryanair, érkező, London STN): 83 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3502462350-FR1658.html"
+  },
+  {
    "time": "2026-12-06T02:30:28+01:00",
    "type": "törölt járat",
    "text": "W6 3485 (Wizz Air, induló, Marosvásárhely) törölve",
