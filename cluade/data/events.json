@@ -1,6 +1,38 @@
 {
  "events": [
   {
+   "time": "2026-12-06T09:48:13+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 1658 (Ryanair, London STN → Budapest): 71 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3502462350-FR1658.html"
+  },
+  {
+   "time": "2026-12-06T09:48:13+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 6236 (Ryanair, Budapest → Krakkó): 62 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3508074185-FR6236.html"
+  },
+  {
+   "time": "2026-12-06T09:48:13+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2483 (Wizz Air, Budapest → Brassó): 38 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3502174722-W62483.html"
+  },
+  {
+   "time": "2026-12-06T09:48:13+01:00",
+   "group": "news",
+   "kind": "forrás",
+   "level": "info",
+   "text": "Friss címek: a forrás ismét elérhető.",
+   "url": null
+  },
+  {
    "time": "2026-12-05T20:21:56+01:00",
    "group": "danube",
    "kind": "új hirdetmény",
@@ -225,5 +257,5 @@
    "url": null
   }
  ],
- "updated_at": "2026-12-05T20:21:56+01:00"
+ "updated_at": "2026-12-06T09:48:13+01:00"
 }
