@@ -7,7 +7,7 @@
   :root { --bg: #1b1b1a; --fg: #ecebe8; --muted: #a09e99; --line: #3a3936; --accent: #5aa2f0; --accent-fg: #0d1b2a; --ok: #5fc58b; --warn: #e4a54b; --bad: #f08a80; }
 }
 * { box-sizing: border-box; }
-body { margin: 0; width: 400px; min-height: 300px; background: var(--bg); color: var(--fg); }
+body { font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; width: 400px; min-height: 300px; background: var(--bg); color: var(--fg); }
 .tabs { display: flex; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 1; }
 .tabs button { flex: 1; border: 0; background: none; padding: 10px 6px; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; }
 .tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
@@ -48,3 +48,6 @@ legend { font-weight: 600; margin-bottom: 4px; }
 .list { display: grid; gap: 6px; }
 a { color: var(--accent); }
 .error { color: var(--bad); }
+#hunterFilters { display: grid; gap: 10px; }
+.card .src { font-size: 12px; }
+.company-meta { color: var(--muted); font-size: 12px; margin: 0 0 4px; }

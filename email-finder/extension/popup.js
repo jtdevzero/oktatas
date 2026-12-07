@@ -1,7 +1,8 @@
 import {
   splitName, findEmail, findPeople, searchLinks, parseCompanyLine, isSuppressed,
-  toCSV, SENIORITIES, DEPARTMENTS, cleanDomain,
+  toCSV, SENIORITIES, DEPARTMENTS, cleanDomain, guessDomain, mxRecords, candidates,
 } from "./lib.js";
+import { scanDomain, peopleRows, originsFor, makeEmail } from "./scan.js";
 import { extractPage } from "./extract.js";
 
 const $ = id => document.getElementById(id);
@@ -33,13 +34,24 @@ async function load() {
     $("keywords").value = leaderForm.keywords ?? "";
     $("limit").value = leaderForm.limit || 10;
   }
+  const src = leaderForm?.source || "web";
+  document.querySelector(`input[name=source][value=${src}]`).checked = true;
+  syncSource();
   buildChips("seniorityBoxes", SENIORITIES, leaderForm?.seniority ?? ["executive"]);
   buildChips("departmentBoxes", DEPARTMENTS, leaderForm?.department ?? ["executive", "management"]);
   renderSaved();
-  if (!state.settings.apiKey) {
-    $("leadersStatus").textContent = "Hunter-kulcs nélkül cégenként kész keresési linkeket kapsz, ezeket kézzel nyitod meg. A kulcsot a ⚙ fülön adhatod meg.";
-  }
 }
+
+const currentSource = () => document.querySelector("input[name=source]:checked").value;
+function syncSource() {
+  const web = currentSource() === "web";
+  $("hunterFilters").hidden = web;
+  $("webInfo").hidden = !web;
+  $("leadersStatus").textContent = !web && !state.settings.apiKey
+    ? "Hunter-kulcs nélkül cégenként kész keresési linkeket kapsz, ezeket kézzel nyitod meg. A kulcsot a ⚙ fülön adhatod meg."
+    : "";
+}
+document.querySelectorAll("input[name=source]").forEach(r => r.addEventListener("change", syncSource));
 
 function buildChips(id, map, checked) {
   $(id).replaceChildren(...Object.entries(map).map(([v, label]) =>
@@ -129,26 +141,145 @@ function resultCard(r, lead) {
     h("div", { class: "email" }, r.email),
     h("div", { class: "meta" },
       h("span", { class: `score ${scoreClass(r.confidence)}` }, `${r.confidence}%`),
-      ` · ${r.method === "hunter" ? "Hunter" : "mintából becsülve, ellenőrizetlen"}`,
+      ` · ${({ hunter: "Hunter", weboldal: "a cég weboldala alapján" })[r.method] || "mintából becsülve, ellenőrizetlen"}`,
       ` · MX: ${r.mx}`, r.provider ? ` · ${r.provider}` : ""),
     r.note && h("div", { class: "meta" }, r.note),
     r.alternatives.length ? h("div", { class: "meta" }, "Alternatívák: ", r.alternatives.join(", ")) : null,
     h("div", { class: "actions" },
       h("button", { onclick: () => copy(r.email) }, "Másolás"),
-      h("button", { onclick: e => { saveLead(lead); e.target.textContent = "Mentve ✓"; e.target.disabled = true; } }, "Mentés a listába")));
+      h("button", { onclick: e => { saveLead(lead); e.target.textContent = "Mentve ✓"; e.target.disabled = true; } }, "Mentés a listába"),
+      r.method === "minta" && r.domain
+        ? h("button", { onclick: e => learnFromWebsite(e.target, r, lead) }, "Minta a cég weboldaláról") : null));
+}
+
+// Szinkron kezdet a jogosultságkérés miatt.
+function learnFromWebsite(btn, r, lead) {
+  chrome.permissions.request({ origins: originsFor([r.domain]) }).then(async ok => {
+    if (!ok) { btn.textContent = "Nincs engedély"; return; }
+    btn.disabled = true; btn.textContent = "Weboldal átnézése…";
+    const res = await scanDomain(r.domain, { maxPages: 6 });
+    const cands = candidates(lead.first, lead.last, r.domain);
+    const onSite = cands.find(c => res.emails.has(c));
+    let upd = null;
+    if (onSite) upd = { email: onSite, confidence: 95, method: "weboldal", note: "a cím szerepel a cég weboldalán" };
+    else if (res.pattern) upd = { email: makeEmail(res.pattern, lead.first, lead.last, r.domain), confidence: 75,
+      method: "weboldal", note: `tanult minta: ${res.pattern} (${res.patternSource})` };
+    if (!upd) {
+      btn.textContent = res.error ? "A weboldal nem érhető el" : "Nem találtam mintát a weboldalon";
+      return;
+    }
+    const r2 = { ...r, ...upd, alternatives: cands.filter(c => c !== upd.email).slice(0, 3) };
+    $("profileResult").replaceChildren(resultCard(r2, { ...lead, ...upd, alternatives: r2.alternatives.join(" "),
+      source: `weboldal: ${r.domain}` }));
+  }).catch(e => { btn.textContent = e.message; });
 }
 
 async function copy(text) { await navigator.clipboard.writeText(text); }
 
 // ---------- vezetők ----------
-$("leadersBtn").addEventListener("click", async () => {
-  const lines = $("companies").value.split("\n").map(parseCompanyLine).filter(Boolean);
-  const seniority = checkedValues("seniorityBoxes"), department = checkedValues("departmentBoxes");
-  const keywords = $("keywords").value, limit = Math.min(100, Math.max(1, +$("limit").value || 10));
-  await store.set({ leaderForm: { companies: $("companies").value, seniority, department, keywords, limit } });
+function leaderForm() {
+  return {
+    companies: $("companies").value, source: currentSource(),
+    seniority: checkedValues("seniorityBoxes"), department: checkedValues("departmentBoxes"),
+    keywords: $("keywords").value, limit: Math.min(100, Math.max(1, +$("limit").value || 10)),
+  };
+}
 
-  const out = $("leadersResult"), status = $("leadersStatus");
+// Szinkron kezelő: a chrome.permissions.request csak közvetlenül a kattintásból hívható.
+$("leadersBtn").addEventListener("click", () => {
+  const form = leaderForm();
+  store.set({ leaderForm: form });
+  const lines = form.companies.split("\n").map(parseCompanyLine).filter(Boolean);
+  const status = $("leadersStatus");
   if (!lines.length) { status.textContent = "Adj meg legalább egy céget."; return; }
+
+  if (form.source === "hunter") { runHunter(lines, form); return; }
+
+  const missing = lines.filter(l => !l.domain);
+  if (missing.length) { fillMissingDomains(lines); return; }
+  const domains = [...new Set(lines.map(l => l.domain))];
+  chrome.permissions.request({ origins: originsFor(domains) }).then(ok => {
+    if (ok) runWebsite(lines, form);
+    else status.textContent = "Engedély nélkül nem tudom megnézni a weboldalakat. Válts Hunterre, vagy engedélyezd a hozzáférést.";
+  }).catch(e => { status.textContent = e.message; });
+});
+
+async function fillMissingDomains(lines) {
+  const status = $("leadersStatus");
+  $("leadersBtn").disabled = true;
+  status.textContent = "Néhány cégnél nincs domain, megpróbálom kitalálni…";
+  const out = [];
+  let unknown = 0;
+  for (const l of lines) {
+    let d = l.domain;
+    if (!d) { d = await guessDomain(l.company); if (!d) unknown++; }
+    out.push([l.company, d].filter(Boolean).join("; "));
+  }
+  $("companies").value = out.join("\n");
+  store.set({ leaderForm: leaderForm() });
+  $("leadersBtn").disabled = false;
+  status.textContent = unknown
+    ? `Kitöltöttem, amit tudtam. ${unknown} cégnél írd be kézzel a domaint, ellenőrizd a többit, és kattints újra.`
+    : "Kitaláltam a domaineket. Ellenőrizd őket, és kattints újra a keresésre.";
+}
+
+async function runWebsite(lines, form) {
+  const out = $("leadersResult"), status = $("leadersStatus");
+  const kw = form.keywords.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+  out.replaceChildren();
+  $("leadersBtn").disabled = true;
+  let total = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const { company, domain } = lines[i];
+    const label = company || domain;
+    const block = h("div", {});
+    out.append(block);
+    try {
+      const res = await scanDomain(domain, { onPage: url => {
+        status.textContent = `${label} (${i + 1}/${lines.length}): ${new URL(url).pathname}`;
+      } });
+      const mx = await mxRecords(domain);
+      let rows = peopleRows(res, mx === null ? null : mx.length > 0)
+        .filter(r => !isSuppressed(r.email, r.domain, state.settings.suppress));
+      if (kw.length) rows = rows.filter(r => !r.name || kw.some(k => r.role.toLowerCase().includes(k)));
+      total += rows.filter(r => r.name).length;
+      const leads = rows.filter(r => r.email).map(r => webRowToLead(r, company));
+      const meta = [res.pattern && `minta: ${res.pattern}`, res.cg && `Cg. ${res.cg}`, res.tax && `adószám: ${res.tax}`,
+        `${res.pages.length} oldal`].filter(Boolean).join(" · ");
+      block.replaceChildren(
+        h("div", { class: "company-head" }, label, h("small", {}, `${rows.filter(r => r.name).length} fő`)),
+        h("p", { class: "company-meta" }, meta),
+        h("div", { class: "list" }, ...rows.map(r => webCard(r, company)),
+          leads.length > 1 ? h("button", { onclick: e => { leads.forEach(saveLead); e.target.textContent = "Mind mentve ✓"; e.target.disabled = true; } }, "Mind mentése") : null));
+    } catch (e) {
+      block.replaceChildren(h("div", { class: "company-head" }, label), h("p", { class: "error" }, e.message));
+    }
+  }
+  status.textContent = `Kész: ${total} vezető ${lines.length} cégből.`;
+  $("leadersBtn").disabled = false;
+}
+
+const webRowToLead = (r, company) => ({
+  first: r.first, last: r.last, company: company || r.domain, domain: r.domain, position: r.role, email: r.email,
+  confidence: r.confidence, method: "weboldal", verification: "", linkedin: "", alternatives: "",
+  note: [r.method, r.cg && `Cg. ${r.cg}`].filter(Boolean).join("; "), source: `weboldal: ${r.page}`,
+});
+
+function webCard(r, company) {
+  const lead = webRowToLead(r, company);
+  return h("div", { class: "card" },
+    r.name ? h("div", {}, h("strong", {}, r.name), r.role ? ` – ${r.role}` : "") : h("div", {}, h("strong", {}, "Általános cím")),
+    r.email ? h("div", { class: "email" }, r.email) : null,
+    h("div", { class: "meta" }, h("span", { class: `score ${scoreClass(r.confidence)}` }, `${r.confidence}%`), ` · ${r.method}`),
+    r.generic.length && r.name ? h("div", { class: "meta" }, "Általános: ", r.generic.join(", ")) : null,
+    h("div", { class: "actions" },
+      r.email ? h("button", { onclick: () => copy(r.email) }, "Másolás") : null,
+      r.page ? h("a", { class: "src", href: r.page, target: "_blank" }, "forrás") : null,
+      r.email ? h("button", { onclick: e => { saveLead(lead); e.target.textContent = "Mentve ✓"; e.target.disabled = true; } }, "Mentés") : null));
+}
+
+async function runHunter(lines, { seniority, department, keywords, limit }) {
+  const out = $("leadersResult"), status = $("leadersStatus");
   out.replaceChildren();
   const key = state.settings.apiKey;
 
@@ -191,7 +322,7 @@ $("leadersBtn").addEventListener("click", async () => {
   }
   status.textContent = `Kész: ${total} fő ${lines.length} cégből.`;
   $("leadersBtn").disabled = false;
-});
+}
 
 const personToLead = p => ({ first: p.first, last: p.last, company: p.company, domain: p.domain, position: p.position,
   email: p.email, confidence: p.confidence, method: "hunter", verification: p.verification, linkedin: p.linkedin,
@@ -215,7 +346,7 @@ function personCard(p) {
 // ---------- mentett lista ----------
 async function saveLead(lead) {
   if (!lead.email || state.saved.some(s => s.email.toLowerCase() === lead.email.toLowerCase())) return;
-  state.saved.push({ ...lead, source: lead.method === "hunter" ? "Hunter.io" : "kézi bevitel / nyilvános LinkedIn profil",
+  state.saved.push({ ...lead, source: lead.source || (lead.method === "hunter" ? "Hunter.io" : "kézi bevitel / nyilvános LinkedIn profil"),
     saved_at: new Date().toISOString().slice(0, 19).replace("T", " ") });
   await store.set({ saved: state.saved });
   renderSaved();
@@ -227,7 +358,7 @@ function renderSaved() {
     h("div", { class: "card" },
       h("div", {}, h("strong", {}, `${s.last} ${s.first}`.trim()), s.company ? ` – ${s.company}` : ""),
       h("div", { class: "email" }, s.email),
-      h("div", { class: "meta" }, `${s.confidence}% · ${s.method === "hunter" ? "Hunter" : "minta"}`, s.position ? ` · ${s.position}` : ""),
+      h("div", { class: "meta" }, `${s.confidence}% · ${({ hunter: "Hunter", weboldal: "weboldal" })[s.method] || "minta"}`, s.position ? ` · ${s.position}` : ""),
       h("div", { class: "actions" }, h("button", { onclick: async () => {
         state.saved.splice(i, 1); await store.set({ saved: state.saved }); renderSaved();
       } }, "Törlés"))))

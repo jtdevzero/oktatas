@@ -41,7 +41,31 @@ levelezőszolgáltató (Google/Microsoft), alternatívák, megjegyzés, forrás,
 **Ökölszabály:** a `minta` módszerrel kapott címek ellenőrizetlenek. Kiküldés előtt futtasd át őket egy ellenőrzőn,
 különben megugrik a visszapattanó levelek aránya, és rontod a domained hírnevét.
 
-## Vezetők keresése céglistából (parancssor)
+## Vezetők keresése a cégek weboldaláról (ingyenes, Hunter nélkül)
+
+```bash
+python3 finder.py -c cegek.csv --scan -o vezetok.csv
+```
+
+Cégenként ezt csinálja:
+1. Beolvassa a főoldalt, és az onnan linkelt vagy szokásos oldalakat: impresszum, kapcsolat, rólunk, csapat,
+   adatkezelési tájékoztató. Legfeljebb 8 oldalt, betartja a `robots.txt`-t, és az oldalak között vár.
+2. Kiszedi a vezetők nevét és szerepkörét („Ügyvezető: Kovács János”, „Képviseli: …”,
+   „Kiss Béla, a cég alapítója”, csapatkártyák), a cégjegyzékszámot, az adószámot és a weboldalon szereplő
+   email címeket (az olyan írásmódokat is, mint a `nev [kukac] ceg [pont] hu`).
+3. A személyes címekből megtanulja a cég email mintáját. Ha például `nagy.eszter@` szerepel az oldalon,
+   és Nagy Eszter is, akkor a minta `vezeteknev.keresztnev`.
+4. Képezi a vezetők címét. Megbízhatóság:
+   - **95%:** a cím szó szerint szerepel a weboldalon.
+   - **75%:** a megtanult mintából képeztük.
+   - **35%:** az alapmintából képeztük.
+
+   Az ügyvezető kerül előre. Ha nem talál nevet, az általános címet (info@, office@) adja vissza.
+
+Ha csak a cégnév van meg, a domaint a cégnévből próbálja kitalálni (`.hu`, `.com` …, MX alapján).
+A 75%-os és a 35%-os címeket kiküldés előtt érdemes ellenőrzőn átfuttatni.
+
+## Vezetők keresése céglistából Hunterrel (parancssor)
 
 Bemenet egy CSV `company,domain` oszlopokkal (bármelyik maradhat üres, lásd `cegek-pelda.csv`):
 
@@ -69,9 +93,13 @@ Az `extension/` mappában van. Telepítés (fejlesztői módban):
 Fülek:
 - **Profil:** ha megnyitott LinkedIn profilon kattintasz a bővítményre, kitölti a nevet és a céget
   (a magyar névsorrendet felismeri, a ⇄ gombbal megcserélheted). Az **Email keresése** gomb megadja a címet.
-  Domain nélkül a Hunter vagy a cégnév alapján találja ki.
-- **Vezetők:** cégek listája (soronként: `Cég Kft; ceg.hu`, csak domain vagy csak név), szint- és területszűrő,
-  beosztás-kulcsszavak. Hunterrel cégenként visszaadja a releváns embereket. Kulcs nélkül keresési linkeket ad.
+  Domain nélkül a Hunter vagy a cégnév alapján találja ki. Ha a cím csak alapmintából jött, a
+  **Minta a cég weboldaláról** gomb átnézi a cég oldalát, és a megtanult mintával pontosítja a címet.
+- **Vezetők:** cégek listája (soronként: `Cég Kft; ceg.hu`, csak domain vagy csak név). Két forrásból dolgozhat:
+  - **Weboldal (alapértelmezett, ingyenes):** ugyanaz az impresszum- és kapcsolatkeresés, mint a `--scan`.
+    Az első keresésnél a Chrome engedélyt kér a listában szereplő domainekhez, és csak azokhoz.
+    Ha valamelyik sorban nincs domain, előbb kitalálja és kitölti, te ellenőrzöd, és újra kattintasz.
+  - **Hunter:** szint- és területszűrővel cégenként visszaadja a releváns embereket. Kulcs nélkül keresési linkeket ad.
   Ha egy LinkedIn **cégoldalon** nyitod meg a bővítményt, a céget automatikusan hozzáadja a listához.
 - **Lista:** a mentett kapcsolatok. Letöltheted őket CSV-ben (pontosvesszős, Excelben közvetlenül megnyitható).
 - **⚙:** Hunter-kulcs és tiltólista. Mindkettő csak a böngésződben tárolódik (`chrome.storage.local`).
@@ -106,5 +134,5 @@ python3 -m unittest discover -s tests -v
 ```
 
 ```bash
-node --test extension/tests/lib.test.js
+node --test extension/tests/*.test.js
 ```

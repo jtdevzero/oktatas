@@ -23,6 +23,8 @@ import urllib.request
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
+import scan
+
 HUNTER_BASE = "https://api.hunter.io/v2"
 
 # Gyakoriság szerinti sorrend (európai B2B tapasztalat alapján).
@@ -262,6 +264,53 @@ def search_links(company: str, roles: str) -> dict:
     return {"company": company, "linkedin_search": li, "google_search": g}
 
 
+LEGAL_RE = re.compile(r"\b(kft|zrt|nyrt|bt|kkt|ev|rt|ltd|llc|inc|gmbh|ag|plc|co|corp|group|holding|hungary|magyarorszag)\b\.?",
+                      re.IGNORECASE)
+
+
+def guess_domain(company: str) -> str:
+    slug = normalize(LEGAL_RE.sub(" ", company.replace("&", " and ")))
+    for tld in ("hu", "com", "eu", "io"):
+        d = f"{slug}.{tld}"
+        if slug and mx_records(d):
+            return d
+    return ""
+
+
+def run_scan(args, suppressed: set[str]) -> int:
+    """Impresszum / kapcsolat oldalak átnézése, vezetők neve, címek a megtanult mintával."""
+    with open(args.companies, newline="", encoding="utf-8-sig") as fh:
+        rows = list(csv.DictReader(fh))
+    out: list[dict] = []
+    for n, row in enumerate(rows, 1):
+        company = pick(row, "company", "ceg", "cég", "cegnev", "cégnév", "name")
+        domain = clean_domain(pick(row, "domain", "website", "weboldal"))
+        if not domain and company:
+            domain = guess_domain(company)
+        label = company or domain
+        if not domain:
+            print(f"[{n}/{len(rows)}] {label}: nincs domain, kihagyva", file=sys.stderr)
+            continue
+        if domain in suppressed:
+            continue
+        res = scan.scan_domain(domain)
+        mx = mx_records(domain)
+        for r in scan.people_rows(res, mx_ok=None if mx is None else bool(mx)):
+            if r["email"].lower() in suppressed:
+                continue
+            out.append({"company": company, **r, "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+        names = ", ".join(f"{p['name']} ({p['role']})" for p in res["people"]) or res["error"] or "nincs név"
+        print(f"[{n}/{len(rows)}] {label}: {names}" + (f" | minta: {res['pattern']}" if res["pattern"] else ""),
+              file=sys.stderr)
+    if out:
+        with open(args.output, "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(out[0].keys()))
+            w.writeheader()
+            w.writerows(out)
+    print(f"Kész: {len(out)} sor -> {args.output}", file=sys.stderr)
+    return 0
+
+
 def run_companies(args, key: str | None, suppressed: set[str]) -> int:
     with open(args.companies, newline="", encoding="utf-8-sig") as fh:
         rows = list(csv.DictReader(fh))
@@ -325,6 +374,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="Nem megkereshető címek/domainek listája (alap: tiltolista.txt)")
     ap.add_argument("--no-hunter", action="store_true", help="Hunter API kihagyása akkor is, ha van kulcs")
     ap.add_argument("--companies", "-c", help="Cégek CSV-je (company,domain): a releváns vezetők keresése")
+    ap.add_argument("--scan", action="store_true",
+                    help="--companies mellett: a cégek weboldalán (impresszum, kapcsolat, csapat) keres vezetőket, Hunter nélkül")
     ap.add_argument("--seniority", default="executive", help="Szint: executive,senior,junior (alap: executive)")
     ap.add_argument("--department", default="executive,management",
                     help="Terület: executive,management,sales,marketing,it,finance,hr,operations (alap: executive,management)")
@@ -335,6 +386,8 @@ def main(argv: list[str] | None = None) -> int:
     key = None if args.no_hunter else os.environ.get("HUNTER_API_KEY")
     suppressed = load_suppression(args.suppress)
 
+    if args.companies and args.scan:
+        return run_scan(args, suppressed)
     if args.companies:
         return run_companies(args, key, suppressed)
 

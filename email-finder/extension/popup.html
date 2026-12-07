@@ -34,17 +34,28 @@
       <textarea id="companies" rows="5" placeholder="Példa Kft; pelda.hu&#10;masikceg.com&#10;Harmadik Zrt"></textarea>
     </label>
     <fieldset>
-      <legend>Szint</legend>
-      <div id="seniorityBoxes" class="chips"></div>
+      <legend>Forrás</legend>
+      <div class="chips" role="radiogroup">
+        <label><input type="radio" name="source" value="web" checked> Weboldal (impresszum, kapcsolat)</label>
+        <label><input type="radio" name="source" value="hunter"> Hunter</label>
+      </div>
     </fieldset>
-    <fieldset>
-      <legend>Terület</legend>
-      <div id="departmentBoxes" class="chips"></div>
-    </fieldset>
+    <p id="webInfo" class="fine">A cég saját weboldalán (impresszum, kapcsolat, rólunk, csapat) keresi a vezetők nevét és a címeket.
+      Az ott talált címekből megtanulja a cég email mintáját. Ingyenes. Az első keresésnél engedélyt kér a domainekhez.</p>
+    <div id="hunterFilters" hidden>
+      <fieldset>
+        <legend>Szint</legend>
+        <div id="seniorityBoxes" class="chips"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Terület</legend>
+        <div id="departmentBoxes" class="chips"></div>
+      </fieldset>
+      <label class="inline">Max. fő cégenként <input id="limit" type="number" min="1" max="100" value="10"></label>
+    </div>
     <label>Beosztás kulcsszavak <small>(vesszővel; üres = mind)</small>
-      <input id="keywords" placeholder="ceo, ügyvezető, sales director">
+      <input id="keywords" placeholder="ügyvezető, ceo, sales director">
     </label>
-    <label class="inline">Max. fő cégenként <input id="limit" type="number" min="1" max="100" value="10"></label>
     <button id="leadersBtn" class="primary">Vezetők keresése</button>
     <p id="leadersStatus" class="hint" aria-live="polite"></p>
     <div id="leadersResult"></div>
