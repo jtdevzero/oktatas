@@ -1,6 +1,12 @@
 {
  "events": [
   {
+   "time": "2026-12-07T09:47:55+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2368 (Wizz Air, érkező, Párizs ORY): 65 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3504103914-W62368.html"
+  },
+  {
    "time": "2026-12-07T01:23:04+01:00",
    "type": "törölt járat",
    "text": "W6 2229 (Wizz Air, induló, Szkopje) törölve",
