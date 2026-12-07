@@ -1,0 +1,4 @@
+# Ide kerülnek azok a címek vagy domainek, akik leiratkoztak vagy kérték, hogy ne keresd őket.
+# Soronként egy, pl.:
+# valaki@ceg.hu
+# versenytars.hu
