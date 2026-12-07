@@ -44,6 +44,25 @@ class T(unittest.TestCase):
             r = finder.find("János", "Kovács", "ceg.hu", "kulcs")
         self.assertEqual((r.email, r.confidence, r.method), ("jkovacs@ceg.hu", 91, "hunter"))
 
+    def test_find_people_sorts_leaders_and_filters(self):
+        data = {"organization": "Példa", "domain": "pelda.hu", "emails": [
+            {"value": "a@pelda.hu", "first_name": "Anna", "position": "Marketing specialist", "confidence": 95},
+            {"value": "b@pelda.hu", "first_name": "Béla", "position": "Ügyvezető igazgató", "confidence": 80, "linkedin": "nagybela"},
+            {"value": "c@pelda.hu", "first_name": "Csaba", "position": "Sales Director", "confidence": 70},
+        ]}
+        with mock.patch.object(finder, "hunter_get", return_value=data) as hg:
+            people = finder.find_people("pelda.hu", "", "k", "executive", "management", [], 10)
+            self.assertEqual(hg.call_args[0][1]["seniority"], "executive")
+        self.assertEqual([p["email"] for p in people], ["b@pelda.hu", "c@pelda.hu", "a@pelda.hu"])
+        self.assertEqual(people[0]["linkedin_url"], "https://www.linkedin.com/in/nagybela")
+        with mock.patch.object(finder, "hunter_get", return_value=data):
+            people = finder.find_people("pelda.hu", "", "k", "", "", ["director"], 10)
+        self.assertEqual([p["email"] for p in people], ["c@pelda.hu"])
+
+    def test_search_links(self):
+        l = finder.search_links("Példa Kft", "CEO OR ügyvezető")
+        self.assertTrue(l["linkedin_search"].startswith("https://www.linkedin.com/search/results/people/?keywords="))
+
 
 if __name__ == "__main__":
     unittest.main()

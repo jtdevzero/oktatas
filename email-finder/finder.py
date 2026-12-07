@@ -210,6 +210,94 @@ def find(first: str, last: str, domain: str, key: str | None, linkedin_url: str 
     return res
 
 
+# ---------- Vezetők keresése (Hunter domain-search) ----------
+LEADER_RE = re.compile(
+    r"(?<![^\W\d_])(ceo|cto|cfo|coo|cmo|cio|chief|founder|co-?founder|owner|president|vp|vice president|director|"
+    r"head of|managing|partner|alapító|tulajdonos|ügyvezető|igazgató|elnök|vezérigazgató|vezető)(?![^\W\d_])",
+    re.IGNORECASE,
+)
+
+
+def find_people(domain: str, company: str, key: str, seniority: str, department: str,
+                keywords: list[str], limit: int) -> list[dict]:
+    params = {"type": "personal", "limit": str(limit)}
+    if domain:
+        params["domain"] = clean_domain(domain)
+    else:
+        params["company"] = company
+    if seniority:
+        params["seniority"] = seniority
+    if department:
+        params["department"] = department
+    data = hunter_get("domain-search", params, key)
+    people = []
+    for e in data.get("emails", []):
+        pos = e.get("position") or ""
+        if keywords and not any(k in pos.lower() for k in keywords):
+            continue
+        li = e.get("linkedin") or ""
+        people.append({
+            "company": data.get("organization") or company,
+            "domain": data.get("domain") or domain,
+            "first_name": e.get("first_name") or "",
+            "last_name": e.get("last_name") or "",
+            "position": pos,
+            "seniority": e.get("seniority") or "",
+            "department": e.get("department") or "",
+            "email": e.get("value") or "",
+            "confidence": e.get("confidence") or 0,
+            "verification": (e.get("verification") or {}).get("status") or "",
+            "linkedin_url": li if li.startswith("http") or not li else f"https://www.linkedin.com/in/{li}",
+            "source": "Hunter.io",
+            "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        })
+    people.sort(key=lambda p: (not LEADER_RE.search(p["position"]), -p["confidence"]))
+    return people
+
+
+def search_links(company: str, roles: str) -> dict:
+    li = "https://www.linkedin.com/search/results/people/?" + urllib.parse.urlencode(
+        {"keywords": f"{company} {roles.replace(' OR ', ' ')}"})
+    g = "https://www.google.com/search?" + urllib.parse.urlencode({"q": f'site:linkedin.com/in "{company}" ({roles})'})
+    return {"company": company, "linkedin_search": li, "google_search": g}
+
+
+def run_companies(args, key: str | None, suppressed: set[str]) -> int:
+    with open(args.companies, newline="", encoding="utf-8-sig") as fh:
+        rows = list(csv.DictReader(fh))
+    keywords = [k.strip().lower() for k in args.keywords.split(",") if k.strip()]
+    out: list[dict] = []
+    for n, row in enumerate(rows, 1):
+        company = pick(row, "company", "ceg", "cég", "cegnev", "cégnév", "name")
+        domain = clean_domain(pick(row, "domain", "website", "weboldal"))
+        label = company or domain
+        if not label or domain in suppressed:
+            continue
+        if not key:
+            roles = " OR ".join(keywords) if keywords else "CEO OR ügyvezető OR igazgató OR founder"
+            out.append(search_links(label, roles))
+            continue
+        try:
+            people = find_people(domain, company, key, args.seniority, args.department, keywords, args.limit)
+        except RuntimeError as e:
+            print(f"[{n}/{len(rows)}] {label}: {e}", file=sys.stderr)
+            if "429" in str(e) or "quota" in str(e).lower():
+                break
+            continue
+        people = [p for p in people if p["email"].lower() not in suppressed]
+        out.extend(people)
+        print(f"[{n}/{len(rows)}] {label}: {len(people)} fő", file=sys.stderr)
+        time.sleep(0.3)
+    if out:
+        with open(args.output, "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(out[0].keys()))
+            w.writeheader()
+            w.writerows(out)
+    what = "fő" if key else "keresési link (Hunter-kulcs nélkül)"
+    print(f"Kész: {len(out)} {what} -> {args.output}", file=sys.stderr)
+    return 0
+
+
 # ---------- CLI ----------
 def load_suppression(path: str | None) -> set[str]:
     if not path or not os.path.exists(path):
@@ -236,10 +324,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--suppress", default="tiltolista.txt",
                     help="Nem megkereshető címek/domainek listája (alap: tiltolista.txt)")
     ap.add_argument("--no-hunter", action="store_true", help="Hunter API kihagyása akkor is, ha van kulcs")
+    ap.add_argument("--companies", "-c", help="Cégek CSV-je (company,domain): a releváns vezetők keresése")
+    ap.add_argument("--seniority", default="executive", help="Szint: executive,senior,junior (alap: executive)")
+    ap.add_argument("--department", default="executive,management",
+                    help="Terület: executive,management,sales,marketing,it,finance,hr,operations (alap: executive,management)")
+    ap.add_argument("--keywords", default="", help="Beosztás kulcsszavak vesszővel, pl. 'ceo,ügyvezető,sales director'")
+    ap.add_argument("--limit", type=int, default=10, help="Max. fő cégenként (alap: 10)")
     args = ap.parse_args(argv)
 
     key = None if args.no_hunter else os.environ.get("HUNTER_API_KEY")
     suppressed = load_suppression(args.suppress)
+
+    if args.companies:
+        return run_companies(args, key, suppressed)
 
     if args.first and args.last and args.domain:
         r = find(args.first, args.last, args.domain, key)

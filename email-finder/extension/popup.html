@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <title>Lead kereső</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="profile" aria-selected="true">Profil</button>
+    <button role="tab" data-tab="leaders">Vezetők</button>
+    <button role="tab" data-tab="saved">Lista <span id="savedCount" class="badge">0</span></button>
+    <button role="tab" data-tab="settings" aria-label="Beállítások">⚙</button>
+  </nav>
+
+  <!-- PROFIL -->
+  <section id="tab-profile" class="panel">
+    <p id="pageHint" class="hint"></p>
+    <div class="row">
+      <label>Vezetéknév<input id="last" autocomplete="off"></label>
+      <button id="swap" class="icon" title="Vezeték- és keresztnév csere" aria-label="Név csere">⇄</button>
+      <label>Keresztnév<input id="first" autocomplete="off"></label>
+    </div>
+    <label>Cég<input id="company" autocomplete="off"></label>
+    <label>Domain <small>(ha üres, a Hunter vagy a cégnév alapján kitaláljuk)</small><input id="domain" placeholder="ceg.hu" autocomplete="off"></label>
+    <input id="headline" type="hidden"><input id="liurl" type="hidden">
+    <button id="findBtn" class="primary">Email keresése</button>
+    <div id="profileResult"></div>
+  </section>
+
+  <!-- VEZETŐK -->
+  <section id="tab-leaders" class="panel" hidden>
+    <label>Cégek listája <small>(soronként egy: „Cég Kft; ceg.hu”, vagy csak domain, vagy csak név)</small>
+      <textarea id="companies" rows="5" placeholder="Példa Kft; pelda.hu&#10;masikceg.com&#10;Harmadik Zrt"></textarea>
+    </label>
+    <fieldset>
+      <legend>Szint</legend>
+      <div id="seniorityBoxes" class="chips"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Terület</legend>
+      <div id="departmentBoxes" class="chips"></div>
+    </fieldset>
+    <label>Beosztás kulcsszavak <small>(vesszővel; üres = mind)</small>
+      <input id="keywords" placeholder="ceo, ügyvezető, sales director">
+    </label>
+    <label class="inline">Max. fő cégenként <input id="limit" type="number" min="1" max="100" value="10"></label>
+    <button id="leadersBtn" class="primary">Vezetők keresése</button>
+    <p id="leadersStatus" class="hint" aria-live="polite"></p>
+    <div id="leadersResult"></div>
+  </section>
+
+  <!-- MENTETT LISTA -->
+  <section id="tab-saved" class="panel" hidden>
+    <div class="row between">
+      <button id="exportBtn">CSV letöltése</button>
+      <button id="clearBtn" class="danger">Lista törlése</button>
+    </div>
+    <div id="savedList"></div>
+  </section>
+
+  <!-- BEÁLLÍTÁSOK -->
+  <section id="tab-settings" class="panel" hidden>
+    <label>Hunter API kulcs <small>(hunter.io → API; csak ebben a böngészőben tároljuk)</small>
+      <input id="apiKey" type="password" autocomplete="off">
+    </label>
+    <label>Tiltólista <small>(leiratkozott címek vagy domainek, soronként egy)</small>
+      <textarea id="suppress" rows="5"></textarea>
+    </label>
+    <button id="saveSettings" class="primary">Mentés</button>
+    <p id="settingsStatus" class="hint" aria-live="polite"></p>
+    <p class="fine">Hidegmegkeresésnél már az első levélben írd meg, honnan van a címzett címe, és adj egyszerű leiratkozási lehetőséget.
+      A leiratkozókat vedd fel a tiltólistára.</p>
+  </section>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

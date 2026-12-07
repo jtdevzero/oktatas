@@ -41,6 +41,49 @@ levelezőszolgáltató (Google/Microsoft), alternatívák, megjegyzés, forrás,
 **Ökölszabály:** a `minta` módszerrel kapott címek ellenőrizetlenek. Kiküldés előtt futtasd át őket egy ellenőrzőn,
 különben megugrik a visszapattanó levelek aránya, és rontod a domained hírnevét.
 
+## Vezetők keresése céglistából (parancssor)
+
+Bemenet egy CSV `company,domain` oszlopokkal (bármelyik maradhat üres, lásd `cegek-pelda.csv`):
+
+```bash
+HUNTER_API_KEY=a_kulcsod python3 finder.py -c cegek.csv -o vezetok.csv
+```
+
+Szűrők:
+- `--seniority executive,senior`: szint
+- `--department executive,management,sales`: terület
+- `--keywords "ceo,ügyvezető,sales director"`: a beosztásban keresett szavak
+- `--limit 10`: legfeljebb hány fő cégenként
+
+A vezetői beosztásúak (CEO, ügyvezető, igazgató, founder …) kerülnek előre.
+Hunter-kulcs nélkül a kimenet cégenként egy LinkedIn- és egy Google-keresési link, ezeket te nyitod meg.
+
+## Chrome-bővítmény
+
+Az `extension/` mappában van. Telepítés (fejlesztői módban):
+
+1. Nyisd meg a `chrome://extensions` oldalt, és kapcsold be a **Fejlesztői módot** (jobb felső sarok).
+2. Kattints a **Kicsomagolt bővítmény betöltése** gombra, és válaszd ki az `email-finder/extension` mappát.
+3. Tűzd ki a bővítményt az eszköztárra, majd a ⚙ fülön add meg a Hunter API kulcsot (nem kötelező).
+
+Fülek:
+- **Profil:** ha megnyitott LinkedIn profilon kattintasz a bővítményre, kitölti a nevet és a céget
+  (a magyar névsorrendet felismeri, a ⇄ gombbal megcserélheted). Az **Email keresése** gomb megadja a címet.
+  Domain nélkül a Hunter vagy a cégnév alapján találja ki.
+- **Vezetők:** cégek listája (soronként: `Cég Kft; ceg.hu`, csak domain vagy csak név), szint- és területszűrő,
+  beosztás-kulcsszavak. Hunterrel cégenként visszaadja a releváns embereket. Kulcs nélkül keresési linkeket ad.
+  Ha egy LinkedIn **cégoldalon** nyitod meg a bővítményt, a céget automatikusan hozzáadja a listához.
+- **Lista:** a mentett kapcsolatok. Letöltheted őket CSV-ben (pontosvesszős, Excelben közvetlenül megnyitható).
+- **⚙:** Hunter-kulcs és tiltólista. Mindkettő csak a böngésződben tárolódik (`chrome.storage.local`).
+
+**Mit csinál és mit nem a LinkedInen:** csak az éppen megnyitott oldalt olvassa ki, és csak akkor,
+amikor rákattintasz a bővítményre (`activeTab` jogosultság). Nem lapoz, nem nyit meg más profilokat,
+és nem tölti le a keresési találatokat. A tömeges letöltés miatt a LinkedIn letiltja a fiókokat.
+A vezetők listája a Hunter adatbázisából jön, nem a LinkedInről.
+
+A LinkedIn időnként átalakítja az oldalt. Ha a név vagy a cég nem töltődik ki, írd be kézzel,
+a kiolvasást pedig az `extension/extract.js` fájlban lehet javítani.
+
 ## Tiltólista
 
 A `tiltolista.txt` fájlba soronként egy címet vagy domaint írhatsz. Az ezekre illeszkedő sorok kimaradnak az eredményből.
@@ -60,4 +103,8 @@ Ide kerüljön mindenki, aki leiratkozott vagy kérte, hogy ne keresd meg.
 
 ```bash
 python3 -m unittest discover -s tests -v
+```
+
+```bash
+node --test extension/tests/lib.test.js
 ```

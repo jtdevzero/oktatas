@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Lead kereső – email és vezetők",
+  "version": "0.1.0",
+  "description": "Céges email cím a megnyitott LinkedIn profilhoz, és cégek vezetőinek keresése lista alapján (Hunter API).",
+  "action": { "default_popup": "popup.html", "default_title": "Lead kereső" },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": [
+    "https://api.hunter.io/*",
+    "https://cloudflare-dns.com/*",
+    "https://dns.google/*"
+  ],
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+}
