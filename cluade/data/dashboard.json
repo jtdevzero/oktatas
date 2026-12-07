@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "generated_at": "2026-12-07T05:30:55+01:00",
- "heartbeat_at": "2026-12-07T05:30:55+01:00",
+ "generated_at": "2026-12-07T17:00:32+01:00",
+ "heartbeat_at": "2026-12-07T17:00:32+01:00",
  "agent": {
   "version": "1.0.0",
   "runner": "GitHub Actions",
-  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/47749792313",
+  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/47860995384",
   "schedule": "*/10 – GitHub Actions cron (best effort)"
  },
  "groups": {
@@ -22,83 +22,83 @@
    "status": "ok",
    "data": {
     "current": {
-     "time": "2026-12-07T05:30",
-     "temp": -1.0,
-     "apparent": -4.2,
-     "code": 3,
-     "condition": "Borult",
-     "wind": 2.2,
-     "wind_dir": 57,
-     "gusts": 6.5,
+     "time": "2026-12-07T17:00",
+     "temp": 0.2,
+     "apparent": -2.9,
+     "code": 0,
+     "condition": "Derült",
+     "wind": 2.5,
+     "wind_dir": 9,
+     "gusts": 7.2,
      "is_day": 0
     },
     "hourly": [
      {
-      "time": "2026-12-07T05:00",
-      "temp": -1.1,
+      "time": "2026-12-07T17:00",
+      "temp": 0.2,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-07T06:00",
-      "temp": -0.8,
+      "time": "2026-12-07T18:00",
+      "temp": -0.5,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-07T07:00",
-      "temp": -0.8,
+      "time": "2026-12-07T19:00",
+      "temp": -1.0,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-07T08:00",
-      "temp": -0.7,
+      "time": "2026-12-07T20:00",
+      "temp": -1.2,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-07T09:00",
-      "temp": -0.2,
+      "time": "2026-12-07T21:00",
+      "temp": -1.3,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-07T10:00",
-      "temp": 0.6,
+      "time": "2026-12-07T22:00",
+      "temp": -1.5,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-07T11:00",
-      "temp": 1.3,
+      "time": "2026-12-07T23:00",
+      "temp": -1.6,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-07T12:00",
-      "temp": 1.6,
+      "time": "2026-12-08T00:00",
+      "temp": -1.8,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-07T13:00",
-      "temp": 2.0,
+      "time": "2026-12-08T01:00",
+      "temp": -2.0,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-07T14:00",
-      "temp": 2.2,
+      "time": "2026-12-08T02:00",
+      "temp": -2.4,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-07T15:00",
-      "temp": 2.1,
+      "time": "2026-12-08T03:00",
+      "temp": -2.4,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-07T16:00",
-      "temp": 1.6,
+      "time": "2026-12-08T04:00",
+      "temp": -2.1,
       "precip_prob": 0
      }
     ],
     "note": "Modellalapú adat (Open-Meteo), nem állomási mérés."
    },
-   "data_time": "2026-12-07T05:30:00+01:00",
-   "last_success": "2026-12-07T05:30:55+01:00",
-   "last_attempt": "2026-12-07T05:30:55+01:00",
+   "data_time": "2026-12-07T17:00:00+01:00",
+   "last_success": "2026-12-07T17:00:32+01:00",
+   "last_attempt": "2026-12-07T17:00:32+01:00",
    "error": null
   },
   "hungaria": {
@@ -132,9 +132,9 @@
     "window_hours": 72,
     "note": "Kulcsszavas szűrés („Hungária”) a felsorolt forrásokban. Ha nincs találat, az csak azt jelenti, hogy ezek a források nem közöltek ilyen hírt – nem bizonyítja, hogy nincs baleset vagy korlátozás."
    },
-   "data_time": "2026-12-07T05:30:55+01:00",
-   "last_success": "2026-12-07T05:30:55+01:00",
-   "last_attempt": "2026-12-07T05:30:55+01:00",
+   "data_time": "2026-12-07T17:00:32+01:00",
+   "last_success": "2026-12-07T17:00:32+01:00",
+   "last_attempt": "2026-12-07T17:00:32+01:00",
    "error": null
   },
   "closures": {
@@ -376,9 +376,9 @@
     "partial_errors": [],
     "note": "A rendőrségi tételek közül a budapesti, rendezvényhez köthető forgalmirend-változásokat mutatjuk; a BKK-tételek a közösségi közlekedés előre tervezett változásai. Az időszakot a közlemény szövegéből olvassuk ki – mindig a hivatkozott közlemény az irányadó."
    },
-   "data_time": "2026-12-07T05:30:55+01:00",
-   "last_success": "2026-12-07T05:30:55+01:00",
-   "last_attempt": "2026-12-07T05:30:55+01:00",
+   "data_time": "2026-12-07T17:00:32+01:00",
+   "last_success": "2026-12-07T17:00:32+01:00",
+   "last_attempt": "2026-12-07T17:00:32+01:00",
    "error": null
   },
   "danube": {
@@ -823,45 +823,6 @@
       "excerpt": "Hajósoknak szóló hirdetmény Hajózási Engedélyezési és Ellenőrzési Osztály 1124 Budapest, Németvölgyi út 37 -39. - 1525 Budapest, Pf.: 39. - telefon: +36 1 468 0948 - KRID: 645240704 E-mail: heo@bfkh.gov.hu - Honlap: www.kormanyhivatal ok.hu Iktatószám: BP/0805/01620-2/2026. 098/Du/2026. számú Hajósoknak szóló hirdetmény A Duna 1527 fkm – 1526 fkm közötti szakaszán folytatott vízgazdálkodási beruházás térségében elrendelt hajózási zárlattal összefüggő úszólétesítmény regisztrációról Nachricht für die Binnenschifffahrt Nr. 098/Du/2026. über Registrierung für Schiffe und Verbände im Zusammenhang…"
      },
      {
-      "number": "117/Du/2026",
-      "url": "https://pannonris.hu/pdf/117_Du_2026",
-      "title": "117/Du/2026 - Ideiglenes közlekedési rend a Duna 1542,5 fkm és 1516 fkm közötti szakaszán",
-      "type": "Hirdetmény",
-      "river": "Duna",
-      "subject": "Forgalmi rend",
-      "published": "2026-11-26T17:50:14+01:00",
-      "valid_from": "2026-11-26T17:55:00+01:00",
-      "valid_to": "2029-11-26T17:00:00+01:00",
-      "fkm_title": [
-       1542.5,
-       1516.0
-      ],
-      "fkm_text": [
-       1516.0,
-       1519.0,
-       1523.0,
-       1524.0,
-       1525.0,
-       1525.5,
-       1527.3,
-       1527.5,
-       1527.6,
-       1527.7,
-       1528.0,
-       1528.52,
-       1529.18,
-       1538.0,
-       1542.5
-      ],
-      "region": "paks",
-      "phase": "aktuális",
-      "category": "korlátozás / zavar",
-      "long_term": true,
-      "text_checked": true,
-      "location_verified": true,
-      "excerpt": "Hajósoknak szóló hirdetmény Közlekedési és Beruházási Minisztérium, Hajózási Hatósági Főosztály 1117 Budapest, Október huszonharmadika u. 18., Postacím:1442 Budapest, Pf. 89. Telefon: (+36 1) 815 9646 Iktatószám: KAT/21998-3/2026/HHFO 117/Du/2026. számú Hajósoknak szóló hirdetmény Ideiglenes közlekedési rend a Duna 1542,5 fkm és 1516 fkm közötti szakaszán A víziközlekedésről szóló 2000. évi XLII. törvény 56.§ -ában megfogalmazott felhatalmazás, valamint az Országos Vízügyi Főigazgatóság bejelentése alapján, a Paksi Atomerőmű üzembiztonságának biztosításához szükséges vízgazdálkodási…"
-     },
-     {
       "number": "115/Du/2024",
       "url": "https://pannonris.hu/pdf/115_Du_2024",
       "title": "115/Du/2024 - A tervezett Mohácsi Duna-híd építésének előkészítésével kapcsolatban közzétett hajóútszűkítés",
@@ -1200,53 +1161,6 @@
       "text_checked": true,
       "location_verified": true,
       "excerpt": "Hajósoknak szóló hirdetmény Hajózási Engedélyezési és Ellenőrzési Osztály 1124 Budapest, Németvölgyi út 37 -39. - 1525 Budapest, Pf: 39 . - Telefon: +36 1 474 1753 - KRID: 645240704 E-mail: heo@bfkh.gov.hu - Honlap: www.kormanyhivatal.hu Iktatószám: BP/0805/0222-2/2023. 09/Du/2023. és 02/DuM/2023. számú Hajósoknak szóló hirdetmény A téli kitűzésről az általános rend alapján történő kitűzési rend szerinti visszaállás a Duna 1708 fkm – 1560 fkm közötti szakaszán és a Szentendrei Duna-ágban. Nachricht für Binnenschifffahrt Nr. 09/Du/2023. und 02/DuM/2023. Umstellung auf normale…"
-     },
-     {
-      "number": "97/Du/2023",
-      "url": "https://pannonris.hu/pdf/97_Du_2023",
-      "title": "97/Du/2023 - A mohácsi határkikötőre és Mohács térségére vonatkozó közlekedési rend, a Duna 1466,0 – 1443,9 fkm közötti szakaszán.",
-      "type": "Hirdetmény",
-      "river": "Duna",
-      "subject": "Forgalmi rend",
-      "published": "2023-12-07T09:00:00+01:00",
-      "valid_from": "2023-12-07T09:00:00+01:00",
-      "valid_to": "2026-12-07T09:00:00+01:00",
-      "revokes": [
-       "91/Du/2020"
-      ],
-      "fkm_title": [
-       1466.0,
-       1443.9
-      ],
-      "fkm_text": [
-       1433.0,
-       1443.0,
-       1443.9,
-       1444.1,
-       1444.2,
-       1444.9,
-       1445.0,
-       1446.0,
-       1446.5,
-       1447.1,
-       1447.9,
-       1448.3,
-       1448.8,
-       1449.0,
-       1449.15,
-       1449.228,
-       1449.318,
-       1449.34,
-       1455.4,
-       1460.0
-      ],
-      "region": "egyéb",
-      "phase": "aktuális",
-      "category": "tartós közlekedési szabály",
-      "long_term": true,
-      "text_checked": true,
-      "location_verified": true,
-      "excerpt": "Hajósoknak szóló hirdetmény Építési és Közlekedési Minisztérium, Hajózási Hatósági Főosztály 1138 Budapest, Váci út 188., Postacím: 1442 Budapest Pf.: 89. Telefon: (+36 1) 815 9646 Iktatószám: KÖFÁT/13751/0/2023/HHF 97/Du/2023. számú Hajósoknak Szóló Hirdetmény A mohácsi határkikötőre és Mohács térségére vonatkozó közlekedési rend, a Duna 1466,0 – 1443,9 fkm közötti szakaszán. A víziközlekedésről szóló 2000. évi XLII. törvény 56.§-ában kapott felhatalmazás és a NKH Kiemelt Ügyek Igazgatósága Hajózási Hatósági Főosztály, Hajózási, Tengerészeti és Kikötő Osztály KU/HF/2171/3/2007 számú…"
      },
      {
       "number": "023/DuM/2024",
@@ -1688,15 +1602,18 @@
       "excerpt": ""
      },
      {
-      "number": "043/Ti/2026",
-      "url": "https://pannonris.hu/pdf/043_Ti_2026",
-      "title": "043/Ti/2026 - A Tisza 543+100 fkm térségében lévő Tokaji vasúti híd felújításával kapcsolatos hajózási tevékenységről",
+      "number": "046/Ti/2026",
+      "url": "https://pannonris.hu/pdf/046_Ti_2026",
+      "title": "046/Ti/2026 - A Tisza 543+100 fkm térségében lévő Tokaji vasúti híd felújításával kapcsolatos hajózási tevékenységről",
       "type": "Hirdetmény",
       "river": "Tisza",
       "subject": "Munkavégzés",
-      "published": "2026-11-17T21:20:01+01:00",
-      "valid_from": "2026-11-17T21:21:00+01:00",
-      "valid_to": "2026-12-31T23:59:59+01:00",
+      "published": "2026-12-07T16:59:09+01:00",
+      "valid_from": "2026-12-07T17:00:00+01:00",
+      "valid_to": "2026-12-19T23:00:00+01:00",
+      "revokes": [
+       "043/Ti/2026"
+      ],
       "fkm_title": [
        543.1
       ],
@@ -1955,7 +1872,7 @@
       "excerpt": "Hajósoknak szóló hirdetmény Hajózási Engedélyezési és Ellenőrzési Osztály 1124 Budapest, Németvölgyi út 37 -39. - 1525 Budapest, Pf.: 39 . - telefon: +36 1 4 68 0948 - KRID: 645240704 E-mail:heo@bfkh.gov.hu - Honlap: www.kormanyhivatal ok.hu Iktatószám: BP/0805/01799-2/2026. 045/Ti/2026. számú Hajósoknak szóló hirdetmény A Kiskörei Vízlépcső hajózsilipjének üzemeléséről. A víziközlekedésről szóló 2000. évi XLII. törvény 56.§-ában kapott felhatalmazás, valamint a Közép-Tisza- vidéki Vízügyi Igazgatóság bejelentése alapján az alábbi hirdetményt teszem közzé: Értesítem a víziközlekedés…"
      }
     ],
-    "parsed_total": 77,
+    "parsed_total": 76,
     "revoked": [
      "002/Du/2026",
      "004/Du/2026",
@@ -1964,6 +1881,7 @@
      "018/Ti/2026",
      "021/DuM/2026",
      "021/Ti/2026",
+     "043/Ti/2026",
      "045/Du/2024",
      "055/Du/2026",
      "058/Du/2026",
@@ -1987,9 +1905,9 @@
     ],
     "note": "A budapesti szakaszt kb. az 1630–1660 fkm közötti Duna-szakasznak és a fővárosi mellékágaknak tekintjük. A helyet a hirdetmény címéből és – ahol a PDF szövege feldolgozható volt – a hirdetmény szövegéből olvassuk ki; a visszavont hirdetményeket kihagyjuk."
    },
-   "data_time": "2026-12-07T05:30:55+01:00",
-   "last_success": "2026-12-07T05:30:55+01:00",
-   "last_attempt": "2026-12-07T05:30:55+01:00",
+   "data_time": "2026-12-07T17:00:32+01:00",
+   "last_success": "2026-12-07T17:00:32+01:00",
+   "last_attempt": "2026-12-07T17:00:32+01:00",
    "error": null
   },
   "flights": {
@@ -2004,36 +1922,165 @@
    "stale_after_min": 60,
    "status": "ok",
    "data": {
-    "delayed": [],
-    "cancelled": [
+    "delayed": [
      {
-      "flight": "W6 2229",
-      "carrier": "Wizz Air",
+      "flight": "FR 629",
+      "carrier": "Ryanair",
       "direction": "indulás",
-      "route": "Budapest → Szkopje",
-      "scheduled": "2026-12-07T06:15:00+01:00",
-      "status": "Törölve",
-      "status_type": "cancelled",
-      "source_updated": "05:31",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3503704101-W62229A.html"
+      "route": "Budapest → Velence",
+      "scheduled": "2026-12-07T17:25:00+01:00",
+      "status": "Késik",
+      "status_type": "delayed",
+      "source_updated": "17:00",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3504602074-FR629.html",
+      "time": "2026-12-07T18:50:00+01:00",
+      "time_kind": "várható",
+      "delay_min": 85
+     },
+     {
+      "flight": "FR 8385",
+      "carrier": "Ryanair",
+      "direction": "indulás",
+      "route": "Budapest → Barcelona",
+      "scheduled": "2026-12-07T15:25:00+01:00",
+      "status": "Felszállt",
+      "status_type": "departed",
+      "source_updated": "17:00",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3504453712-FR8385.html",
+      "time": "2026-12-07T16:45:00+01:00",
+      "time_kind": "tényleges",
+      "delay_min": 80
+     },
+     {
+      "flight": "FR 630",
+      "carrier": "Ryanair",
+      "direction": "érkezés",
+      "route": "Velence → Budapest",
+      "scheduled": "2026-12-07T16:55:00+01:00",
+      "status": "Késik",
+      "status_type": "delayed",
+      "source_updated": "17:01",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3504598690-FR630.html",
+      "time": "2026-12-07T18:13:00+01:00",
+      "time_kind": "várható",
+      "delay_min": 78
+     },
+     {
+      "flight": "FR 6069",
+      "carrier": "Ryanair",
+      "direction": "érkezés",
+      "route": "Catania CTA → Budapest",
+      "scheduled": "2026-12-07T16:00:00+01:00",
+      "status": "Leszállt",
+      "status_type": "landed",
+      "source_updated": "17:01",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3504473329-FR6069.html",
+      "time": "2026-12-07T16:57:00+01:00",
+      "time_kind": "tényleges",
+      "delay_min": 57
+     },
+     {
+      "flight": "W6 2486",
+      "carrier": "Wizz Air",
+      "direction": "érkezés",
+      "route": "Marosvásárhely → Budapest",
+      "scheduled": "2026-12-07T14:45:00+01:00",
+      "status": "Leszállt",
+      "status_type": "landed",
+      "source_updated": "17:01",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3504390256-W62486.html",
+      "time": "2026-12-07T15:40:00+01:00",
+      "time_kind": "tényleges",
+      "delay_min": 55
+     },
+     {
+      "flight": "FR 3330",
+      "carrier": "Ryanair",
+      "direction": "indulás",
+      "route": "Budapest → Páfosz",
+      "scheduled": "2026-12-07T19:20:00+01:00",
+      "status": "Késik",
+      "status_type": "delayed",
+      "source_updated": "17:01",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3504862261-FR3330.html",
+      "time": "2026-12-07T20:10:00+01:00",
+      "time_kind": "várható",
+      "delay_min": 50
+     },
+     {
+      "flight": "FR 3331",
+      "carrier": "Ryanair",
+      "direction": "érkezés",
+      "route": "Páfosz → Budapest",
+      "scheduled": "2026-12-07T18:55:00+01:00",
+      "status": "Késik",
+      "status_type": "delayed",
+      "source_updated": "17:01",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3504857719-FR3331.html",
+      "time": "2026-12-07T19:42:00+01:00",
+      "time_kind": "várható",
+      "delay_min": 47
+     },
+     {
+      "flight": "FR 2019",
+      "carrier": "Ryanair",
+      "direction": "érkezés",
+      "route": "Palermo → Budapest",
+      "scheduled": "2026-12-07T17:05:00+01:00",
+      "status": "Késik",
+      "status_type": "delayed",
+      "source_updated": "17:01",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3504599854-FR2019.html",
+      "time": "2026-12-07T17:43:00+01:00",
+      "time_kind": "várható",
+      "delay_min": 38
+     },
+     {
+      "flight": "FR 1243",
+      "carrier": "Ryanair",
+      "direction": "indulás",
+      "route": "Budapest → Athén",
+      "scheduled": "2026-12-07T15:30:00+01:00",
+      "status": "Felszállt",
+      "status_type": "departed",
+      "source_updated": "17:00",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3504454835-FR1243.html",
+      "time": "2026-12-07T16:07:00+01:00",
+      "time_kind": "tényleges",
+      "delay_min": 37
+     },
+     {
+      "flight": "FR 2301",
+      "carrier": "Ryanair",
+      "direction": "indulás",
+      "route": "Budapest → Valencia",
+      "scheduled": "2026-12-07T16:50:00+01:00",
+      "status": "Várható",
+      "status_type": "expected",
+      "source_updated": "17:00",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3504597480-FR2301.html",
+      "time": "2026-12-07T17:25:00+01:00",
+      "time_kind": "várható",
+      "delay_min": 35
      }
     ],
+    "cancelled": [],
     "counts": {
-     "Wizz Air": 30,
-     "Ryanair": 28
+     "Wizz Air": 42,
+     "Ryanair": 56
     },
     "threshold_min": 30,
     "window": {
-     "from": "2026-12-07T02:00:00+01:00",
-     "to": "2026-12-07T10:00:00+01:00"
+     "from": "2026-12-07T14:00:00+01:00",
+     "to": "2026-12-07T22:00:00+01:00"
     },
     "requests_ok": 8,
     "partial_errors": [],
     "note": "A Budapest Airport nyilvános járatinformációs oldalának adatai (bud.hu). Felszállt/leszállt járatnál a repülőtér által közölt tényleges, egyébként a várható időt mutatjuk. A késés = (tényleges vagy várható idő) − menetrendi idő."
    },
-   "data_time": "2026-12-07T05:30:55+01:00",
-   "last_success": "2026-12-07T05:30:55+01:00",
-   "last_attempt": "2026-12-07T05:30:55+01:00",
+   "data_time": "2026-12-07T17:00:32+01:00",
+   "last_success": "2026-12-07T17:00:32+01:00",
+   "last_attempt": "2026-12-07T17:00:32+01:00",
    "error": null
   },
   "overflights": {
@@ -2057,7 +2104,7 @@
    "status": "ok",
    "data": {
     "snapshot": {
-     "time": "2026-12-07T05:32:26+01:00",
+     "time": "2026-12-07T17:02:07+01:00",
      "aircraft_in_radius": 0,
      "radius_nm": 4,
      "hits": [],
@@ -2069,9 +2116,9 @@
     "partial_errors": [],
     "note": "Mintavételes megfigyelés: csak a 10 percenkénti lekérdezés pillanatában a körút tengelyétől legfeljebb 300 m-re jelzett, levegőben lévő gépeket rögzítjük. A két lekérdezés közötti átrepülések kimaradnak; a pozíció a gép által sugárzott ADS-B (vagy MLAT) adat, pontatlansága a megadott értékig terjedhet. A lefedettség a közösségi vevőktől függ, katonai és nem sugárzó gépek hiányozhatnak."
    },
-   "data_time": "2026-12-07T05:32:26+01:00",
-   "last_success": "2026-12-07T05:30:55+01:00",
-   "last_attempt": "2026-12-07T05:30:55+01:00",
+   "data_time": "2026-12-07T17:02:07+01:00",
+   "last_success": "2026-12-07T17:00:32+01:00",
+   "last_attempt": "2026-12-07T17:00:32+01:00",
    "error": null
   },
   "cameras": {
@@ -2102,14 +2149,14 @@
      "configured": false,
      "cameras": [],
      "error": null,
-     "checked": "2026-12-07T05:30:55+01:00"
+     "checked": "2026-12-07T17:00:32+01:00"
     },
     "band_m": 400,
     "note": "Csak a kamera képét és időbélyegét mutatjuk; a képből nem vonunk le következtetést (különösen nem sérülések súlyosságára). A Windy-képlinkek rövid ideig érvényesek, ezért a kamera Windy-oldalára is hivatkozunk."
    },
-   "data_time": "2026-12-07T05:30:55+01:00",
-   "last_success": "2026-12-07T05:30:55+01:00",
-   "last_attempt": "2026-12-07T05:30:55+01:00",
+   "data_time": "2026-12-07T17:00:32+01:00",
+   "last_success": "2026-12-07T17:00:32+01:00",
+   "last_attempt": "2026-12-07T17:00:32+01:00",
    "error": null
   },
   "news": {
@@ -2126,59 +2173,59 @@
    "data": {
     "items": [
      {
-      "title": "A háborús kényszer szülte, hogy az izlandiak könyvekkel halmozzák el egymást karácsonykor",
-      "url": "https://telex.hu/eszkombajn/2026/12/07/izland-karacsonyi-konyvaradat-olvasas-papir",
-      "published": "2026-12-07T05:00:43+01:00",
-      "summary": "Bár a 400 ezres Izland a világ egyik legkisebb könyvpiaca, az egy főre jutó új címek aránya itt az egyik legmagasabb a világon."
+      "title": "A magyar túrázók jelentős része növényvakságban szenved",
+      "url": "https://telex.hu/szepkilatas/2026/12/07/turazas-novenyismeret-novenyvaksag-felmeres-magyarorszag",
+      "published": "2026-12-07T16:59:15+01:00",
+      "summary": "Egy most elkészült magyar felmérés szerint a természetben járók nem, vagy alig ismerik fel a mérgező növényeket."
      },
      {
-      "title": "Iránban már a nők is szerezhetnek motoros jogosítványt, de csak akkor, ha hidzsábot viselnek",
-      "url": "https://telex.hu/kulfold/2026/12/07/iranban-mar-a-nok-is-szerezhetnek-motoros-jogositvanyt-de-csak-akkor-ha-hidzsabot-viselnek",
-      "published": "2026-12-07T04:50:04+01:00",
-      "summary": "Iránban eddig férfiak és nők egyaránt szerezhettek autóvezetői engedélyt, motoros jogosítványt azonban csak férfiak kaphattak."
+      "title": "Keddtől ismét teljes vonalon jár a 6-os villamos",
+      "url": "https://telex.hu/belfold/2026/12/07/bk-6-os-villamos-felujitas",
+      "published": "2026-12-07T16:41:35+01:00",
+      "summary": "Befejeződött a villamospálya felújítása a Karinthy Frigyes úti szakaszon."
      },
      {
-      "title": "Futsal, haverok és alacsony bérek: így züllött le a magyar diplomácia",
-      "url": "https://telex.hu/g7/kozelet/2026/12/07/magyar-diplomacia-kulugy-szijjarto-lezulles-ner",
-      "published": "2026-12-07T04:50:03+01:00",
-      "summary": "Míg a felkészült karrierdiplomatákat alacsony bérekkel üldözték el a külügyből, a milliós fizetéseket biztosító külföldi posztokat nem ritkán NER-es barátok, sportolók és rokonok kapták meg."
+      "title": "Szétosztják a kiszáradt szegedi földeken a Fehér-tó vizét, de azt már nem mérik, ki mennyit kap",
+      "url": "https://telex.hu/techtud/2026/12/07/feher-to-viz-megtartas-eso-csapadek-csatorna-aszaly",
+      "published": "2026-12-07T16:29:46+01:00",
+      "summary": "A halgazdaság lecsapolt vizéből holtágat, csatornákat és gyepeket töltenek fel, a gazdák viszont nem kapnak garanciát arra, hogy ez nem okoz kárt."
      },
      {
-      "title": "Drake megdöntötte minden idők legnagyobb virtuális koncertjének rekordját, több mint 19 millióan jelentkeztek be a Fortnite-bulijára",
-      "url": "https://telex.hu/after/2026/12/06/drake-megdontotte-minden-idok-legnagyobb-virtualis-koncertjenek-rekordjat-tobb-mint-19-millioan-jelentkeztek-be-a-fortnite-bulijara",
-      "published": "2026-12-06T23:33:39+01:00",
-      "summary": "A játékban korábban több ismert előadó, köztük Travis Scott és The Weeknd is koncertet adott."
+      "title": "Egyelőre nem jön össze Elon Musk álma: lefújták a Tesla és a SpaceX egyesüléséről szóló tárgyalásokat",
+      "url": "https://telex.hu/gazdasag/2026/12/07/elon-musk-tesla-spacex-egyesules-targyalasok-lefujas-cegek-osszeolvadas",
+      "published": "2026-12-07T16:18:00+01:00",
+      "summary": "Nem tudtak megállapodni az összeolvadás feltételeiről."
      },
      {
-      "title": "Villamosítják a Szentgotthárd és Graz közötti vasútvonalat",
-      "url": "https://telex.hu/kulfold/2026/12/06/villamositjak-a-szentgotthard-es-graz-kozotti-vasutvonalat",
-      "published": "2026-12-06T23:13:58+01:00",
-      "summary": "A hírről Vitézy Dávid számolt be, mint írta: 390 millió euróból korszerűsítenek, a munkálatok befejezésének határideje 2030."
+      "title": "Bazdmegelt a parlamentben, majd bocsánatot kért egy tiszás képviselő",
+      "url": "https://telex.hu/belfold/2026/12/07/tisza-bazmeg-parlament",
+      "published": "2026-12-07T16:14:09+01:00",
+      "summary": "Borics Mihály száján az azonnali kérdések órájában csúszott ki az oda nem illő szó."
      },
      {
-      "title": "Kína először fogott el rakétát egy űrből bevetett fegyverrel egy amerikai admirális szerint",
-      "url": "https://telex.hu/kulfold/2026/12/06/kina-eloszor-fogott-el-raketat-egy-urbol-bevetett-fegyverrel-egy-amerikai-admiralis-szerint",
-      "published": "2026-12-06T22:30:38+01:00",
-      "summary": "A kínai külügyminisztérium szóvivője a múlt héten azt mondta, ellenzik a világűr felfegyverzését."
+      "title": "A hegyimentők szerint egyre több fiatal túrázó téved el Google-térkép vagy MI alapján",
+      "url": "https://telex.hu/szepkilatas/2026/12/07/hegyi-mentes-turazas-google-terkep-fiatalok",
+      "published": "2026-12-07T15:42:51+01:00",
+      "summary": "Egy felmérés szerint Nagy-Britanniában öt év alatt megduplázódott a mentésre szoruló 18 és 24 év közötti fiatalok száma. Más országokban is hasonló a trend. Itthon a hétvégén két fiatal börzsönyi eltűnése kavarta fel a közvéleményt, az ő esetükben az volt az egyik hiba, hogy nem töltötték le a…"
      },
      {
-      "title": "A CIA igazgatója szerint Putyint félretájékoztatják az orosz-ukrán háború alakulásáról",
-      "url": "https://telex.hu/kulfold/2026/12/06/a-cia-igazgatoja-szerint-putyint-felretajekoztatjak-az-orosz-ukran-haboru-alakulasarol",
-      "published": "2026-12-06T21:40:13+01:00",
-      "summary": "John Ratcliffe elmondta: Oroszország nincs jó állapotban, Putyin pedig hajlandó olyan árat megfizettetni az országával, amelyre egyetlen más vezető sem lenne hajlandó."
+      "title": "Több mint kétszer annyi eső esett idén novemberben, mint amennyi szokott",
+      "url": "https://telex.hu/techtud/2026/12/07/2026-november-idojaras-homerseklet-csapadek-hungaromet-adatok",
+      "published": "2026-12-07T15:35:12+01:00",
+      "summary": "Az átlagosnál hidegebb volt az elmúlt hónap."
      },
      {
-      "title": "A trieri fenyegetés is megmutatta, miért kell szinte erődként védeni az európai karácsonyi vásárokat",
-      "url": "https://telex.hu/kulfold/2026/12/06/karacsonyi-vasarok-biztonsaga-europa-trier-nemetorszag-ausztria",
-      "published": "2026-12-06T21:29:35+01:00",
-      "summary": "Egy, a hét elején elfogott jordán férfi tervezett támadást a nyugatnémet város vására ellen. Németországnak szörnyű emlékei vannak az ünnepi támadásokról, de egész Európában szigorították a belépéseket a vásárokba az elmúlt években. A briteknél ez azzal jár, hogy idén több helyen nem is rendezik…"
+      "title": "Felmentette az Okfő vezetője az Országos Baleseti Intézet igazgatóját a főigazgatói tisztségéből",
+      "url": "https://telex.hu/belfold/2026/12/07/felmentette-az-okfo-igazgatoja-a",
+      "published": "2026-12-07T15:28:48+01:00",
+      "summary": "Dr. Viola Árpád, a Budapesti Dr. Manninger Jenő Baleseti Központ főigazgatója keddi hatállyal távozik posztjáról."
      }
     ],
     "note": "Automatikusan átvett legfrissebb címek a Telex RSS-csatornájából, időrendben – nem szerkesztői válogatás."
    },
-   "data_time": "2026-12-07T05:00:43+01:00",
-   "last_success": "2026-12-07T05:30:55+01:00",
-   "last_attempt": "2026-12-07T05:30:55+01:00",
+   "data_time": "2026-12-07T16:59:15+01:00",
+   "last_success": "2026-12-07T17:00:32+01:00",
+   "last_attempt": "2026-12-07T17:00:32+01:00",
    "error": null
   },
   "featured": {
@@ -2203,8 +2250,8 @@
     "link_ok": true
    },
    "data_time": "2026-12-03T08:38:00+01:00",
-   "last_success": "2026-12-07T05:30:55+01:00",
-   "last_attempt": "2026-12-07T05:30:55+01:00",
+   "last_success": "2026-12-07T17:00:32+01:00",
+   "last_attempt": "2026-12-07T17:00:32+01:00",
    "error": null
   }
  }
