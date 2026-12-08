@@ -1,6 +1,60 @@
 {
  "events": [
   {
+   "time": "2026-12-08T20:52:29+01:00",
+   "type": "törölt járat",
+   "text": "W6 2330 (Wizz Air, érkező, Tel-Aviv TLV) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3506581726-W62330.html"
+  },
+  {
+   "time": "2026-12-08T20:52:29+01:00",
+   "type": "törölt járat",
+   "text": "W6 2500 (Wizz Air, érkező, Baku) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3506578950-W62500.html"
+  },
+  {
+   "time": "2026-12-08T20:52:29+01:00",
+   "type": "törölt járat",
+   "text": "W6 2296 (Wizz Air, érkező, Memmingen) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3506576179-W62296.html"
+  },
+  {
+   "time": "2026-12-08T20:52:29+01:00",
+   "type": "törölt járat",
+   "text": "W6 2302 (Wizz Air, érkező, Dzsidda) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3506576734-W62302.html"
+  },
+  {
+   "time": "2026-12-08T20:52:29+01:00",
+   "type": "törölt járat",
+   "text": "W6 2292 (Wizz Air, érkező, Dortmund) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3506527587-W62292.html"
+  },
+  {
+   "time": "2026-12-08T20:52:29+01:00",
+   "type": "törölt járat",
+   "text": "W6 2295 (Wizz Air, induló, Memmingen) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3506266359-W62295.html"
+  },
+  {
+   "time": "2026-12-08T20:52:29+01:00",
+   "type": "törölt járat",
+   "text": "W6 2428 (Wizz Air, érkező, Reykjavík KEF) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3506143640-W62428.html"
+  },
+  {
+   "time": "2026-12-08T20:52:29+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2377 (Wizz Air, induló, Barcelona): 95 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3506202498-W62377.html"
+  },
+  {
+   "time": "2026-12-08T20:52:29+01:00",
+   "type": "hajózás – Budapest",
+   "text": "Új budapesti hajózási hirdetmény: 118/Du/2026 – Búvármunkával járó vízi munkavégzésről a Duna 1644+100 fkm térségében, a jobb part mellett.",
+   "url": "https://pannonris.hu/pdf/118_Du_2026"
+  },
+  {
    "time": "2026-12-08T08:47:33+01:00",
    "type": "törölt járat",
    "text": "W6 2499 (Wizz Air, induló, Baku) törölve",
