@@ -73,7 +73,7 @@ Még nincs független QA. A kód átnézésekor ezeket láttam:
 
 ## Utolsó QA-ítélet
 
-Folyamatban – a 2026-12-08-i független QA eredménye a PR-kommentben lesz.
+2026-12-08 – **Élesíthető** (a PROJEKT.md-PR, csak dokumentáció). Az app állapota: kritikus hiba nincs; fontos – a Néma Állomás és az Istenek Ostroma menüiben nincs nyilas TV-navigáció, a gyökéroldal érintési célpontjai 44 px alattiak. Részletek: a PR #23 QA-kommentje.
 
 ## Mentett adatok formátuma
 
