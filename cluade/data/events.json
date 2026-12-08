@@ -1,6 +1,22 @@
 {
  "events": [
   {
+   "time": "2026-12-08T05:52:24+01:00",
+   "group": "danube",
+   "kind": "új hirdetmény",
+   "level": "info",
+   "text": "PannonRIS 043/Ti/2026 (tisza): 043/Ti/2026 - A Tisza 543+100 fkm térségében lévő Tokaji vasúti híd felújításával kapcsolatos hajózási tevékenységről",
+   "url": "https://pannonris.hu/pdf/043_Ti_2026"
+  },
+  {
+   "time": "2026-12-08T05:52:24+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2325 (Wizz Air, Budapest → Tel-Aviv TLV): 30 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3505298670-W62325.html"
+  },
+  {
    "time": "2026-12-07T17:00:32+01:00",
    "group": "danube",
    "kind": "új hirdetmény",
@@ -497,5 +513,5 @@
    "url": null
   }
  ],
- "updated_at": "2026-12-07T17:00:32+01:00"
+ "updated_at": "2026-12-08T05:52:24+01:00"
 }
