@@ -1,6 +1,30 @@
 {
  "events": [
   {
+   "time": "2026-12-09T14:43:21+01:00",
+   "group": "closures",
+   "kind": "új tétel",
+   "level": "info",
+   "text": "police.hu (BRFK): Ideiglenes forgalomkorlátozás Budapest XIV. kerületében",
+   "url": "https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/ideiglenes-forgalomkorlatozas-budapest-xiv-49"
+  },
+  {
+   "time": "2026-12-09T14:43:21+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 1023 (Ryanair, Dublin → Budapest): 47 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3507580008-FR1023.html"
+  },
+  {
+   "time": "2026-12-09T14:43:21+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2214 (Wizz Air, Hurghada → Budapest): 42 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3507581135-W62214.html"
+  },
+  {
    "time": "2026-12-09T02:45:52+01:00",
    "group": "danube",
    "kind": "új hirdetmény",
@@ -561,5 +585,5 @@
    "url": null
   }
  ],
- "updated_at": "2026-12-09T02:45:52+01:00"
+ "updated_at": "2026-12-09T14:43:21+01:00"
 }
