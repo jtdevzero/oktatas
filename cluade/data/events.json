@@ -1,6 +1,14 @@
 {
  "events": [
   {
+   "time": "2026-12-09T02:45:52+01:00",
+   "group": "danube",
+   "kind": "új hirdetmény",
+   "level": "alert",
+   "text": "PannonRIS 118/Du/2026 (budapest): 118/Du/2026 - Búvármunkával járó vízi munkavégzésről a Duna 1644+100 fkm térségében, a jobb part mellett.",
+   "url": "https://pannonris.hu/pdf/118_Du_2026"
+  },
+  {
    "time": "2026-12-08T17:01:59+01:00",
    "group": "closures",
    "kind": "új tétel",
@@ -553,5 +561,5 @@
    "url": null
   }
  ],
- "updated_at": "2026-12-08T17:01:59+01:00"
+ "updated_at": "2026-12-09T02:45:52+01:00"
 }
