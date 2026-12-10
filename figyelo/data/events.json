@@ -1,6 +1,36 @@
 {
  "events": [
   {
+   "time": "2026-12-10T08:52:40+01:00",
+   "type": "törölt járat",
+   "text": "W6 2301 (Wizz Air, induló, Dzsidda) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3508892206-W62301.html"
+  },
+  {
+   "time": "2026-12-10T08:52:40+01:00",
+   "type": "törölt járat",
+   "text": "W6 2213 (Wizz Air, induló, Hurghada) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3508415224-W62213A.html"
+  },
+  {
+   "time": "2026-12-10T08:52:40+01:00",
+   "type": "törölt járat",
+   "text": "W6 2373 (Wizz Air, induló, Ammán AMM) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3508414669-W62373.html"
+  },
+  {
+   "time": "2026-12-10T08:52:40+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2451 (Wizz Air, induló, Larnaca): 62 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3508568278-W62451.html"
+  },
+  {
+   "time": "2026-12-10T08:52:40+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2271 (Wizz Air, induló, Eindhoven): 68 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3508488827-W62271.html"
+  },
+  {
    "time": "2026-12-09T19:25:19+01:00",
    "type": "törölt járat",
    "text": "W6 2330 (Wizz Air, érkező, Tel-Aviv TLV) törölve",
