@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "generated_at": "2026-12-09T14:43:21+01:00",
- "heartbeat_at": "2026-12-09T14:43:21+01:00",
+ "generated_at": "2026-12-10T05:41:41+01:00",
+ "heartbeat_at": "2026-12-10T05:41:41+01:00",
  "agent": {
   "version": "1.0.0",
   "runner": "GitHub Actions",
-  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/48315428979",
+  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/48473857808",
   "schedule": "*/10 – GitHub Actions cron (best effort)"
  },
  "groups": {
@@ -22,83 +22,83 @@
    "status": "ok",
    "data": {
     "current": {
-     "time": "2026-12-09T14:30",
-     "temp": 4.1,
-     "apparent": 0.1,
-     "code": 3,
-     "condition": "Borult",
-     "wind": 12.2,
-     "wind_dir": 275,
-     "gusts": 27.7,
-     "is_day": 1
+     "time": "2026-12-10T05:30",
+     "temp": 3.4,
+     "apparent": 0.3,
+     "code": 51,
+     "condition": "Gyenge szitálás",
+     "wind": 7.9,
+     "wind_dir": 302,
+     "gusts": 14.8,
+     "is_day": 0
     },
     "hourly": [
      {
-      "time": "2026-12-09T14:00",
-      "temp": 4.1,
-      "precip_prob": 0
+      "time": "2026-12-10T05:00",
+      "temp": 3.2,
+      "precip_prob": 76
      },
      {
-      "time": "2026-12-09T15:00",
+      "time": "2026-12-10T06:00",
+      "temp": 3.5,
+      "precip_prob": 53
+     },
+     {
+      "time": "2026-12-10T07:00",
+      "temp": 3.5,
+      "precip_prob": 35
+     },
+     {
+      "time": "2026-12-10T08:00",
       "temp": 3.9,
+      "precip_prob": 28
+     },
+     {
+      "time": "2026-12-10T09:00",
+      "temp": 4.6,
+      "precip_prob": 27
+     },
+     {
+      "time": "2026-12-10T10:00",
+      "temp": 5.1,
+      "precip_prob": 24
+     },
+     {
+      "time": "2026-12-10T11:00",
+      "temp": 5.7,
+      "precip_prob": 17
+     },
+     {
+      "time": "2026-12-10T12:00",
+      "temp": 6.2,
+      "precip_prob": 10
+     },
+     {
+      "time": "2026-12-10T13:00",
+      "temp": 6.7,
+      "precip_prob": 4
+     },
+     {
+      "time": "2026-12-10T14:00",
+      "temp": 6.5,
+      "precip_prob": 1
+     },
+     {
+      "time": "2026-12-10T15:00",
+      "temp": 5.9,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-09T16:00",
-      "temp": 3.0,
+      "time": "2026-12-10T16:00",
+      "temp": 5.3,
       "precip_prob": 0
-     },
-     {
-      "time": "2026-12-09T17:00",
-      "temp": 2.8,
-      "precip_prob": 7
-     },
-     {
-      "time": "2026-12-09T18:00",
-      "temp": 2.5,
-      "precip_prob": 18
-     },
-     {
-      "time": "2026-12-09T19:00",
-      "temp": 2.3,
-      "precip_prob": 33
-     },
-     {
-      "time": "2026-12-09T20:00",
-      "temp": 2.3,
-      "precip_prob": 55
-     },
-     {
-      "time": "2026-12-09T21:00",
-      "temp": 2.2,
-      "precip_prob": 82
-     },
-     {
-      "time": "2026-12-09T22:00",
-      "temp": 2.2,
-      "precip_prob": 100
-     },
-     {
-      "time": "2026-12-09T23:00",
-      "temp": 2.0,
-      "precip_prob": 100
-     },
-     {
-      "time": "2026-12-10T00:00",
-      "temp": 2.1,
-      "precip_prob": 100
-     },
-     {
-      "time": "2026-12-10T01:00",
-      "temp": 2.3,
-      "precip_prob": 98
      }
     ],
     "note": "Modellalapú adat (Open-Meteo), nem állomási mérés."
    },
-   "data_time": "2026-12-09T14:30:00+01:00",
-   "last_success": "2026-12-09T14:43:21+01:00",
-   "last_attempt": "2026-12-09T14:43:21+01:00",
+   "data_time": "2026-12-10T05:30:00+01:00",
+   "last_success": "2026-12-10T05:41:41+01:00",
+   "last_attempt": "2026-12-10T05:41:41+01:00",
    "error": null
   },
   "hungaria": {
@@ -125,16 +125,17 @@
     "checked_sources": [
      "police.hu baleseti hírek",
      "police.hu forgalmirend-változások",
-     "BKK forgalmi hírek",
-     "Telex RSS (sajtó)"
+     "BKK forgalmi hírek"
     ],
-    "partial_errors": [],
+    "partial_errors": [
+     "HTTP 403 – https://telex.hu/rss"
+    ],
     "window_hours": 72,
     "note": "Kulcsszavas szűrés („Hungária”) a felsorolt forrásokban. Ha nincs találat, az csak azt jelenti, hogy ezek a források nem közöltek ilyen hírt – nem bizonyítja, hogy nincs baleset vagy korlátozás."
    },
-   "data_time": "2026-12-09T14:43:21+01:00",
-   "last_success": "2026-12-09T14:43:21+01:00",
-   "last_attempt": "2026-12-09T14:43:21+01:00",
+   "data_time": "2026-12-10T05:41:41+01:00",
+   "last_success": "2026-12-10T05:41:41+01:00",
+   "last_attempt": "2026-12-10T05:41:41+01:00",
    "error": null
   },
   "closures": {
@@ -202,7 +203,7 @@
       "published": "2026-12-08T08:43:00+01:00",
       "category": "közúti lezárás / korlátozás",
       "timing": {
-       "phase": "tervezett",
+       "phase": "aktuális",
        "start": "2026-12-10",
        "end": "2026-12-10",
        "dates": [
@@ -221,7 +222,7 @@
       "published": "2026-12-08T13:35:00+01:00",
       "category": "közúti lezárás / korlátozás",
       "timing": {
-       "phase": "tervezett",
+       "phase": "aktuális",
        "start": "2026-12-10",
        "end": "2026-12-11",
        "dates": [
@@ -272,82 +273,6 @@
       "details": "Rendezvény miatt ideiglenes forgalomkorlátozás lesz 2026. december 29-én Budapest VII. kerületében. A Budapesti Rendőr-főkapitányság értesíti a járművezetőket, hogy az alábbi forgalmirend-változás lép életbe a főváros területén. Tilos megállni: 2026. december 29-én 12 órától 18 óráig a Budapest VII., Kertész utca páros oldalán a Kertész utca 4. szám és a Dohány utca között. Szakaszosan és időszakosan lezárják: 2026. december 29-én 16 órától 17 óra 30 percig a Budapest VII., Herzl Tivadar tér – Dohány utca – Kazinczy utca – Wesselényi utca – Herzl Tivadar tér útvonalat."
      },
      {
-      "id": "46770a4c3a49",
-      "source": "BKK",
-      "title": "Forgalomkorlátozások a belvárosban futóverseny miatt december 6-án, vasárnap",
-      "url": "https://bkk.hu/menetrend-utazastervezes/forgalmi-hirek/forgalomkorlatozasok-a-belvarosban-futoverseny-miatt-december-6-an-vasarnap.17670/",
-      "published": "2026-12-04T12:18:00+01:00",
-      "category": "közösségi közlekedés · rendezvény miatt",
-      "timing": {
-       "phase": "lejárt",
-       "start": "2026-12-06",
-       "end": "2026-12-06",
-       "dates": [
-        "2026-12-06"
-       ],
-       "discrete": false
-      },
-      "summary": "Budapest, 2026. december 4. – Forgalomkorlátozásokra kell számítani a belvárosban december 6-án, vasárnap várhatóan 6 és 18 óra között futóverseny miatt. Lezárják a forgalom elől a pesti alsó rakpartot a Közraktár utca és a Jászai Mari tér között. A verseny…",
-      "details": ""
-     },
-     {
-      "id": "f1adfa3e2c32",
-      "source": "police.hu (BRFK)",
-      "title": "Ideiglenes forgalomkorlátozás Budapest V. és IX. kerületében",
-      "url": "https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/ideiglenes-forgalomkorlatozas-budapest-v-es-ix-9",
-      "published": "2026-12-03T13:20:00+01:00",
-      "category": "közúti lezárás / korlátozás",
-      "timing": {
-       "phase": "lejárt",
-       "start": "2026-12-06",
-       "end": "2026-12-06",
-       "dates": [
-        "2026-12-06"
-       ],
-       "discrete": false
-      },
-      "summary": "Futóverseny miatt ideiglenes forgalomkorlátozás lesz 2026. december 6-án Budapest V. és IX. kerületében.",
-      "details": "Futóverseny miatt ideiglenes forgalomkorlátozás lesz 2026. december 6-án Budapest V. és IX. kerületében. A Budapesti Rendőr-főkapitányság értesíti a járművezetőket, hogy az alábbi forgalmirend-változás lép életbe a főváros területén. Tilos megállni: 2026. december 6-án 6 órától 16 óráig a Budapest IX., Sóház utca mindkét oldalán a Fővám tér és a Csarnok tér között, Salkaházi Sára rakpart mindkét oldalán. Lezárják: 2026. december 6-án 6 órától 18 óráig a Budapest IX., Sóház utcát a Fővám tér és a Csarnok tér között, Fővám teret a Közraktár utca és a Szabadság híd között. 2026. december 6-án 10 órától 14 óra 30 percig a Budapest V. és IX., Pesti alsó rakpartot a Jászai Mari tér és a Közraktár utca között. Szakaszosan és időszakosan lezárják: 2026. december 6-án 12 órától 12 óra 20 percig a Budapest V. és IX., Sóház utca – Fővám tér – Belgrád rakpart – Havas utca rakpart felhajtó –…"
-     },
-     {
-      "id": "b3fbbe6fdc7f",
-      "source": "police.hu (BRFK)",
-      "title": "Ideiglenes forgalomkorlátozás Kispesten",
-      "url": "https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/ideiglenes-forgalomkorlatozas-kispesten-15",
-      "published": "2026-12-04T08:12:00+01:00",
-      "category": "közúti lezárás / korlátozás",
-      "timing": {
-       "phase": "lejárt",
-       "start": "2026-12-06",
-       "end": "2026-12-06",
-       "dates": [
-        "2026-12-06"
-       ],
-       "discrete": false
-      },
-      "summary": "Labdarúgó-mérkőzés miatt ideiglenes forgalomkorlátozás lesz 2026. december 6-án Budapest XIX. kerületében.",
-      "details": "Labdarúgó-mérkőzés miatt ideiglenes forgalomkorlátozás lesz 2026. december 6-án Budapest XIX. kerületében. A Budapesti Rendőr-főkapitányság értesíti a járművezetőket, hogy az alábbi forgalmirend-változás lép életbe a főváros területén. Tilos megállni: 2026. december 6-án 14 órától 22 óráig a Budapest XIX., Jázmin utca mindkét oldalán a Hofherr Albert utca és a Tulipán utca között, Szegfű utca mindkét oldalán a Hofherr Albert utca és a Tulipán utca között, Gosztonyi Lajos utca mindkét oldalán a Jázmin utca és a Szegfű utca között, Tóth Árpád utca bal oldalán a Vas Gereben utcától 20 méter hosszan. Viola utca bal oldalán a Tóth Árpád utcától 20 méter hosszan. Lezárják: 2026. december 6-án 14 órától 22 óráig a Budapest XIX., Temető közt."
-     },
-     {
-      "id": "4ce2a8b4d30b",
-      "source": "BKK",
-      "title": "Rövidített útvonalon jár vasárnap reggel az 50-es villamos",
-      "url": "https://bkk.hu/menetrend-utazastervezes/forgalmi-hirek/roviditett-utvonalon-jar-vasarnap-reggel-az-50-es-villamos.17676/",
-      "published": "2026-12-04T15:12:00+01:00",
-      "category": "közösségi közlekedés",
-      "timing": {
-       "phase": "lejárt",
-       "start": "2026-12-06",
-       "end": "2026-12-06",
-       "dates": [
-        "2026-12-06"
-       ],
-       "discrete": false
-      },
-      "summary": "Budapest, 2026. december 4. – Az 50-es villamos rövidített útvonalon, a Határ út M és a Villanytelep között jár december 6-án, vasárnap hajnaltól 9:20-ig. 50-es jelzéssel pótlóbusz közlekedik Villanytelep és Pestszentlőrinc, Béke tér között. A Lajosmizsei…",
-      "details": ""
-     },
-     {
       "id": "b4876fac2b1e",
       "source": "police.hu (BRFK)",
       "title": "Ideiglenes forgalomkorlátozás Budapest több kerületében",
@@ -375,9 +300,9 @@
     "partial_errors": [],
     "note": "A rendőrségi tételek közül a budapesti, rendezvényhez köthető forgalmirend-változásokat mutatjuk; a BKK-tételek a közösségi közlekedés előre tervezett változásai. Az időszakot a közlemény szövegéből olvassuk ki – mindig a hivatkozott közlemény az irányadó."
    },
-   "data_time": "2026-12-09T14:43:21+01:00",
-   "last_success": "2026-12-09T14:43:21+01:00",
-   "last_attempt": "2026-12-09T14:43:21+01:00",
+   "data_time": "2026-12-10T05:41:41+01:00",
+   "last_success": "2026-12-10T05:41:41+01:00",
+   "last_attempt": "2026-12-10T05:41:41+01:00",
    "error": null
   },
   "danube": {
@@ -1945,9 +1870,9 @@
     ],
     "note": "A budapesti szakaszt kb. az 1630–1660 fkm közötti Duna-szakasznak és a fővárosi mellékágaknak tekintjük. A helyet a hirdetmény címéből és – ahol a PDF szövege feldolgozható volt – a hirdetmény szövegéből olvassuk ki; a visszavont hirdetményeket kihagyjuk."
    },
-   "data_time": "2026-12-09T14:43:21+01:00",
-   "last_success": "2026-12-09T14:43:21+01:00",
-   "last_attempt": "2026-12-09T14:43:21+01:00",
+   "data_time": "2026-12-10T05:41:41+01:00",
+   "last_success": "2026-12-10T05:41:41+01:00",
+   "last_attempt": "2026-12-10T05:41:41+01:00",
    "error": null
   },
   "flights": {
@@ -1962,65 +1887,47 @@
    "stale_after_min": 60,
    "status": "ok",
    "data": {
-    "delayed": [
-     {
-      "flight": "FR 1023",
-      "carrier": "Ryanair",
-      "direction": "érkezés",
-      "route": "Dublin → Budapest",
-      "scheduled": "2026-12-09T14:30:00+01:00",
-      "status": "Késik",
-      "status_type": "delayed",
-      "source_updated": "14:44",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3507580008-FR1023.html",
-      "time": "2026-12-09T15:17:00+01:00",
-      "time_kind": "várható",
-      "delay_min": 47
-     },
-     {
-      "flight": "W6 2214",
-      "carrier": "Wizz Air",
-      "direction": "érkezés",
-      "route": "Hurghada → Budapest",
-      "scheduled": "2026-12-09T14:35:00+01:00",
-      "status": "Késik",
-      "status_type": "delayed",
-      "source_updated": "14:44",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3507581135-W62214.html",
-      "time": "2026-12-09T15:17:00+01:00",
-      "time_kind": "várható",
-      "delay_min": 42
-     }
-    ],
+    "delayed": [],
     "cancelled": [
      {
-      "flight": "W6 2270",
+      "flight": "W6 2373",
       "carrier": "Wizz Air",
-      "direction": "érkezés",
-      "route": "Bázel → Budapest",
-      "scheduled": "2026-12-09T16:30:00+01:00",
+      "direction": "indulás",
+      "route": "Budapest → Ammán AMM",
+      "scheduled": "2026-12-10T05:30:00+01:00",
       "status": "Törölve",
       "status_type": "cancelled",
-      "source_updated": "14:44",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3507710483-W62270.html"
+      "source_updated": "05:42",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3508414669-W62373.html"
+     },
+     {
+      "flight": "W6 2213",
+      "carrier": "Wizz Air",
+      "direction": "indulás",
+      "route": "Budapest → Hurghada",
+      "scheduled": "2026-12-10T05:40:00+01:00",
+      "status": "Törölve",
+      "status_type": "cancelled",
+      "source_updated": "05:42",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3508415224-W62213A.html"
      }
     ],
     "counts": {
-     "Wizz Air": 44,
-     "Ryanair": 24
+     "Wizz Air": 25,
+     "Ryanair": 21
     },
     "threshold_min": 30,
     "window": {
-     "from": "2026-12-09T12:00:00+01:00",
-     "to": "2026-12-09T20:00:00+01:00"
+     "from": "2026-12-10T02:00:00+01:00",
+     "to": "2026-12-10T10:00:00+01:00"
     },
     "requests_ok": 8,
     "partial_errors": [],
     "note": "A Budapest Airport nyilvános járatinformációs oldalának adatai (bud.hu). Felszállt/leszállt járatnál a repülőtér által közölt tényleges, egyébként a várható időt mutatjuk. A késés = (tényleges vagy várható idő) − menetrendi idő."
    },
-   "data_time": "2026-12-09T14:43:21+01:00",
-   "last_success": "2026-12-09T14:43:21+01:00",
-   "last_attempt": "2026-12-09T14:43:21+01:00",
+   "data_time": "2026-12-10T05:41:41+01:00",
+   "last_success": "2026-12-10T05:41:41+01:00",
+   "last_attempt": "2026-12-10T05:41:41+01:00",
    "error": null
   },
   "overflights": {
@@ -2044,7 +1951,7 @@
    "status": "ok",
    "data": {
     "snapshot": {
-     "time": "2026-12-09T14:44:56+01:00",
+     "time": "2026-12-10T05:43:08+01:00",
      "aircraft_in_radius": 0,
      "radius_nm": 4,
      "hits": [],
@@ -2056,9 +1963,9 @@
     "partial_errors": [],
     "note": "Mintavételes megfigyelés: csak a 10 percenkénti lekérdezés pillanatában a körút tengelyétől legfeljebb 300 m-re jelzett, levegőben lévő gépeket rögzítjük. A két lekérdezés közötti átrepülések kimaradnak; a pozíció a gép által sugárzott ADS-B (vagy MLAT) adat, pontatlansága a megadott értékig terjedhet. A lefedettség a közösségi vevőktől függ, katonai és nem sugárzó gépek hiányozhatnak."
    },
-   "data_time": "2026-12-09T14:44:56+01:00",
-   "last_success": "2026-12-09T14:43:21+01:00",
-   "last_attempt": "2026-12-09T14:43:21+01:00",
+   "data_time": "2026-12-10T05:43:08+01:00",
+   "last_success": "2026-12-10T05:41:41+01:00",
+   "last_attempt": "2026-12-10T05:41:41+01:00",
    "error": null
   },
   "cameras": {
@@ -2089,14 +1996,14 @@
      "configured": false,
      "cameras": [],
      "error": null,
-     "checked": "2026-12-09T14:43:21+01:00"
+     "checked": "2026-12-10T05:41:41+01:00"
     },
     "band_m": 400,
     "note": "Csak a kamera képét és időbélyegét mutatjuk; a képből nem vonunk le következtetést (különösen nem sérülések súlyosságára). A Windy-képlinkek rövid ideig érvényesek, ezért a kamera Windy-oldalára is hivatkozunk."
    },
-   "data_time": "2026-12-09T14:43:21+01:00",
-   "last_success": "2026-12-09T14:43:21+01:00",
-   "last_attempt": "2026-12-09T14:43:21+01:00",
+   "data_time": "2026-12-10T05:41:41+01:00",
+   "last_success": "2026-12-10T05:41:41+01:00",
+   "last_attempt": "2026-12-10T05:41:41+01:00",
    "error": null
   },
   "news": {
@@ -2109,7 +2016,9 @@
     }
    ],
    "stale_after_min": 120,
-   "status": "ok",
+   "status": "error",
+   "error": "HTTP 403 – https://telex.hu/rss",
+   "last_attempt": "2026-12-10T05:41:41+01:00",
    "data": {
     "items": [
      {
@@ -2164,9 +2073,7 @@
     "note": "Automatikusan átvett legfrissebb címek a Telex RSS-csatornájából, időrendben – nem szerkesztői válogatás."
    },
    "data_time": "2026-12-09T14:39:59+01:00",
-   "last_success": "2026-12-09T14:43:21+01:00",
-   "last_attempt": "2026-12-09T14:43:21+01:00",
-   "error": null
+   "last_success": "2026-12-09T14:43:21+01:00"
   },
   "featured": {
    "id": "featured",
@@ -2190,8 +2097,8 @@
     "link_ok": true
    },
    "data_time": "2026-12-03T08:38:00+01:00",
-   "last_success": "2026-12-09T14:43:21+01:00",
-   "last_attempt": "2026-12-09T14:43:21+01:00",
+   "last_success": "2026-12-10T05:41:41+01:00",
+   "last_attempt": "2026-12-10T05:41:41+01:00",
    "error": null
   }
  }

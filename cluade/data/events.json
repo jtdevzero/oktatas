@@ -1,6 +1,14 @@
 {
  "events": [
   {
+   "time": "2026-12-10T05:41:41+01:00",
+   "group": "news",
+   "kind": "forrás",
+   "level": "warn",
+   "text": "Friss címek: a forrás nem érhető el – a legutóbbi megbízható adat maradt kint. (HTTP 403 – https://telex.hu/rss)",
+   "url": null
+  },
+  {
    "time": "2026-12-09T14:43:21+01:00",
    "group": "closures",
    "kind": "új tétel",
@@ -585,5 +593,5 @@
    "url": null
   }
  ],
- "updated_at": "2026-12-09T14:43:21+01:00"
+ "updated_at": "2026-12-10T05:41:41+01:00"
 }
