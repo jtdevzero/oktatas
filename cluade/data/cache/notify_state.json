@@ -1,6 +1,15 @@
 {
  "log": [
   {
+   "time": "2026-12-10T21:15:28+01:00",
+   "kind": "alert",
+   "title": "Közlekedési figyelő: 1 kiemelt esemény",
+   "channels": {
+    "github_issue": "https://github.com/jtdevzero/oktatas/issues/27",
+    "ntfy": "nincs beállítva (NTFY_TOPIC titok hiányzik)"
+   }
+  },
+  {
    "time": "2026-12-09T02:47:30+01:00",
    "kind": "alert",
    "title": "Közlekedési figyelő: 1 kiemelt esemény",
@@ -20,5 +29,5 @@
   }
  ],
  "last_test_id": "proba-2026-12-04-1",
- "updated_at": "2026-12-09T02:47:31+01:00"
+ "updated_at": "2026-12-10T21:15:29+01:00"
 }

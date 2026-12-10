@@ -1,6 +1,46 @@
 {
  "events": [
   {
+   "time": "2026-12-10T21:13:51+01:00",
+   "group": "closures",
+   "kind": "új tétel",
+   "level": "info",
+   "text": "police.hu (BRFK): Ideiglenes forgalomkorlátozás Budapest V. kerületében",
+   "url": "https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/ideiglenes-forgalomkorlatozas-budapest-v-279"
+  },
+  {
+   "time": "2026-12-10T21:13:51+01:00",
+   "group": "danube",
+   "kind": "új hirdetmény",
+   "level": "alert",
+   "text": "PannonRIS 119/Du/2026 (budapest): 119/Du/2026 - 062/Du/2026. számú Hajósoknak szóló hirdetmény visszavonásáról",
+   "url": "https://pannonris.hu/pdf/119_Du_2026"
+  },
+  {
+   "time": "2026-12-10T21:13:51+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2328 (Wizz Air, Tel-Aviv TLV → Budapest): 57 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3509711422-W62328.html"
+  },
+  {
+   "time": "2026-12-10T21:13:51+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2424 (Wizz Air, Tallinn → Budapest): 39 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3509762304-W62424.html"
+  },
+  {
+   "time": "2026-12-10T21:13:51+01:00",
+   "group": "news",
+   "kind": "forrás",
+   "level": "info",
+   "text": "Friss címek: a forrás ismét elérhető.",
+   "url": null
+  },
+  {
    "time": "2026-12-10T05:41:41+01:00",
    "group": "news",
    "kind": "forrás",
@@ -593,5 +633,5 @@
    "url": null
   }
  ],
- "updated_at": "2026-12-10T05:41:41+01:00"
+ "updated_at": "2026-12-10T21:13:51+01:00"
 }

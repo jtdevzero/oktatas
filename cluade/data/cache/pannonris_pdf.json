@@ -77,18 +77,6 @@
   "mentions_revocation": true,
   "budapest_words": []
  },
- "062/Du/2026|2026-07-16T12:22:37+02:00": {
-  "fkm": [
-   1642.0,
-   1648.0,
-   1652.8,
-   1654.5
-  ],
-  "checked": "2026-12-04T13:19:14+01:00",
-  "excerpt": "Hajósoknak szóló hirdetmény Közlekedési és Beruházási Minisztérium, Hajózási Hatósági Főosztály 1138 Budapest, Váci út 188., Postacím:1442 Budapest, Pf. 89. Telefon: (+36 1) 815 9646 Iktatószám: KÖFÁT/40052/2026/HHF 062/Du/2026. számú Hajósoknak szóló hirdetmény A személyhajók budapesti közlekedésének átmeneti szabályozása A víziközlekedésről szóló 2000. évi XLII. törvény 56.§ -ában megfogalmazott felhatalmazás alapján az alábbi hirdetményt teszem közzé: (1) A Duna jelenlegi alacsony vízállása mellett a Duna 1654,50 – 1642,00 fkm közötti szakaszán közlekedő mélyebb merülésű személyhajók…",
-  "mentions_revocation": true,
-  "budapest_words": []
- },
  "075/Du/2026,024/DuM/2026|2026-08-05T18:09:26+02:00": {
   "fkm": [
    1652.95
@@ -527,6 +515,16 @@
   "checked": "2026-12-09T02:45:52+01:00",
   "excerpt": "Hajósoknak szóló hirdetmény Hajózási Engedélyezési és Ellenőrzési Osztály 1124 Budapest, Németvölgyi út 37-39. - 1525 Budapest, Pf.: 39. - Telefon: +36 1 468 0948 - KRID: 645240704 E-mail: heo@bfkh.gov.hu - Honlap: www.kormanyhivatal ok.hu Iktatószám: BP/0805/01827-2/2026. 118/Du/2026. számú Hajósoknak szóló hirdetmény Búvármunkával járó vízi munkavégzésről a Duna 1644+100 fkm térségében, a jobb part mellett. A víziközlekedésről szóló 2000. évi XLII. törvény 56.§-ában kapott felhatalmazás és Budapest Főváros Kormányhivatala Országos Közúti és Hajózási Hatósági Főosztály BP/0805/01824-4/2026.…",
   "mentions_revocation": false,
+  "budapest_words": []
+ },
+ "119/Du/2026|2026-12-10T13:00:00+01:00": {
+  "fkm": [
+   1642.0,
+   1654.5
+  ],
+  "checked": "2026-12-10T21:13:51+01:00",
+  "excerpt": "Hajósoknak szóló hirdetmény Közlekedési és Beruházási Minisztérium, Hajózási Hatósági Főosztály 1117 Budapest, Október huszonharmadika utca 18., Postacím:1442 Budapest, Pf. 89. Telefon: (+36 1) 815 9646 Iktatószám: KAT/26341/2026/HHFO 119/Du/2026. számú Hajósoknak szóló hirdetmény 062/Du/2026. számú Hajósoknak szóló hirdetmény visszavonásáról A víziközlekedésről szóló 2000. évi XLII. törvény 56.§ -ában megfogalmazott felhatalmazás alapján az alábbi hirdetményt teszem közzé: (1) A hydroinfo.hu előrejelzése alapján az elkövetkező napokban a Duna vízállása Budapesten kedvezőre fordul, ezért a…",
+  "mentions_revocation": true,
   "budapest_words": []
  }
 }
