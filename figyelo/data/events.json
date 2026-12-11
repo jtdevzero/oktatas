@@ -1,6 +1,30 @@
 {
  "events": [
   {
+   "time": "2026-12-11T02:06:32+01:00",
+   "type": "törölt járat",
+   "text": "W6 2229 (Wizz Air, induló, Szkopje) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3510104075-W62229A.html"
+  },
+  {
+   "time": "2026-12-11T02:06:32+01:00",
+   "type": "törölt járat",
+   "text": "W6 2500 (Wizz Air, érkező, Baku) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3509763965-W62500.html"
+  },
+  {
+   "time": "2026-12-11T02:06:32+01:00",
+   "type": "törölt járat",
+   "text": "W6 2302 (Wizz Air, érkező, Dzsidda) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3509761749-W62302.html"
+  },
+  {
+   "time": "2026-12-11T02:06:32+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2328 (Wizz Air, érkező, Tel-Aviv TLV): 76 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3509711422-W62328.html"
+  },
+  {
    "time": "2026-12-10T08:52:40+01:00",
    "type": "törölt járat",
    "text": "W6 2301 (Wizz Air, induló, Dzsidda) törölve",
