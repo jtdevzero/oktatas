@@ -1,6 +1,12 @@
 {
  "events": [
   {
+   "time": "2026-12-11T17:23:45+01:00",
+   "type": "törölt járat",
+   "text": "W6 3320 (Wizz Air, érkező, Berlin BER) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3511443438-W63320A.html"
+  },
+  {
    "time": "2026-12-11T02:06:32+01:00",
    "type": "törölt járat",
    "text": "W6 2229 (Wizz Air, induló, Szkopje) törölve",
