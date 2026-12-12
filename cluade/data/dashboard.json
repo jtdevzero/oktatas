@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "generated_at": "2026-12-11T11:22:02+01:00",
- "heartbeat_at": "2026-12-11T11:22:02+01:00",
+ "generated_at": "2026-12-12T04:30:32+01:00",
+ "heartbeat_at": "2026-12-12T04:30:32+01:00",
  "agent": {
   "version": "1.0.0",
   "runner": "GitHub Actions",
-  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/48762925234",
+  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/48925470844",
   "schedule": "*/10 – GitHub Actions cron (best effort)"
  },
  "groups": {
@@ -22,83 +22,83 @@
    "status": "ok",
    "data": {
     "current": {
-     "time": "2026-12-11T11:15",
-     "temp": 7.9,
-     "apparent": 3.9,
-     "code": 3,
-     "condition": "Borult",
-     "wind": 18.0,
-     "wind_dir": 278,
-     "gusts": 38.9,
-     "is_day": 1
+     "time": "2026-12-12T04:30",
+     "temp": 2.8,
+     "apparent": -1.0,
+     "code": 2,
+     "condition": "Változóan felhős",
+     "wind": 11.2,
+     "wind_dir": 292,
+     "gusts": 21.2,
+     "is_day": 0
     },
     "hourly": [
      {
-      "time": "2026-12-11T11:00",
-      "temp": 7.9,
-      "precip_prob": 26
-     },
-     {
-      "time": "2026-12-11T12:00",
-      "temp": 7.4,
-      "precip_prob": 20
-     },
-     {
-      "time": "2026-12-11T13:00",
-      "temp": 6.4,
-      "precip_prob": 14
-     },
-     {
-      "time": "2026-12-11T14:00",
-      "temp": 6.0,
-      "precip_prob": 8
-     },
-     {
-      "time": "2026-12-11T15:00",
-      "temp": 5.4,
-      "precip_prob": 3
-     },
-     {
-      "time": "2026-12-11T16:00",
-      "temp": 4.1,
+      "time": "2026-12-12T04:00",
+      "temp": 3.0,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-11T17:00",
+      "time": "2026-12-12T05:00",
+      "temp": 2.6,
+      "precip_prob": 0
+     },
+     {
+      "time": "2026-12-12T06:00",
+      "temp": 2.5,
+      "precip_prob": 0
+     },
+     {
+      "time": "2026-12-12T07:00",
+      "temp": 2.6,
+      "precip_prob": 0
+     },
+     {
+      "time": "2026-12-12T08:00",
+      "temp": 2.9,
+      "precip_prob": 0
+     },
+     {
+      "time": "2026-12-12T09:00",
       "temp": 3.4,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-11T18:00",
-      "temp": 2.7,
+      "time": "2026-12-12T10:00",
+      "temp": 3.8,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-11T19:00",
-      "temp": 2.4,
+      "time": "2026-12-12T11:00",
+      "temp": 4.0,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-11T20:00",
-      "temp": 2.1,
+      "time": "2026-12-12T12:00",
+      "temp": 4.0,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-11T21:00",
-      "temp": 1.2,
+      "time": "2026-12-12T13:00",
+      "temp": 4.1,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-11T22:00",
-      "temp": 1.1,
+      "time": "2026-12-12T14:00",
+      "temp": 4.1,
+      "precip_prob": 0
+     },
+     {
+      "time": "2026-12-12T15:00",
+      "temp": 3.6,
       "precip_prob": 0
      }
     ],
     "note": "Modellalapú adat (Open-Meteo), nem állomási mérés."
    },
-   "data_time": "2026-12-11T11:15:00+01:00",
-   "last_success": "2026-12-11T11:22:02+01:00",
-   "last_attempt": "2026-12-11T11:22:02+01:00",
+   "data_time": "2026-12-12T04:30:00+01:00",
+   "last_success": "2026-12-12T04:30:32+01:00",
+   "last_attempt": "2026-12-12T04:30:32+01:00",
    "error": null
   },
   "hungaria": {
@@ -132,9 +132,9 @@
     "window_hours": 72,
     "note": "Kulcsszavas szűrés („Hungária”) a felsorolt forrásokban. Ha nincs találat, az csak azt jelenti, hogy ezek a források nem közöltek ilyen hírt – nem bizonyítja, hogy nincs baleset vagy korlátozás."
    },
-   "data_time": "2026-12-11T11:22:02+01:00",
-   "last_success": "2026-12-11T11:22:02+01:00",
-   "last_attempt": "2026-12-11T11:22:02+01:00",
+   "data_time": "2026-12-12T04:30:32+01:00",
+   "last_success": "2026-12-12T04:30:32+01:00",
+   "last_attempt": "2026-12-12T04:30:32+01:00",
    "error": null
   },
   "closures": {
@@ -175,45 +175,6 @@
       "details": ""
      },
      {
-      "id": "189e8d64d46c",
-      "source": "police.hu (BRFK)",
-      "title": "Ideiglenes forgalomkorlátozás Budapest több kerületében",
-      "url": "https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/ideiglenes-forgalomkorlatozas-budapest-tobb-152",
-      "published": "2026-12-08T13:35:00+01:00",
-      "category": "közúti lezárás / korlátozás",
-      "timing": {
-       "phase": "aktuális",
-       "start": "2026-12-10",
-       "end": "2026-12-11",
-       "dates": [
-        "2026-12-10",
-        "2026-12-11"
-       ],
-       "discrete": true
-      },
-      "summary": "Delegáció miatt ideiglenes forgalomkorlátozás lesz 2026. december 10-én és december 11-én Budapest II., V., VI. és VII. kerületében.",
-      "details": "Delegáció miatt ideiglenes forgalomkorlátozás lesz 2026. december 10-én és december 11-én Budapest II., V., VI. és VII. kerületében. A Budapesti Rendőr-főkapitányság értesíti a járművezetőket, hogy az alábbi forgalmirend-változás lép életbe a főváros területén. Tilos megállni: 2026. december 10-én 9 órától december 11-én 19 óráig a Budapest VI., Ó utca páratlan oldalán a Nagymező utcától 50 méter hosszan. 2026. december 10-én 10 órától 16 óráig a Budapest V., Balassi Bálint utca park felőli oldalán a Stollár Béla utca és a Markó utca között. 2026. december 10-én 16 órától 22 óráig a Budapest V., Bajcsy-Zsilinszky út páros oldalán a Stollár Béla utcától 50 méter hosszan. 2026. december 11-én 6 órától 9 óráig a Budapest II., Ganz utca páros oldalán a Fő utca és a Bem felső rakpart között. 2026. december 11-én 11 órától 16 óráig a Budapest VII., Dohány utcában a Zsinagógával szemközti…"
-     },
-     {
-      "id": "0399ad68dcf1",
-      "source": "police.hu (BRFK)",
-      "title": "Ideiglenes forgalomkorlátozás Budapest XIV. kerületében",
-      "url": "https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/ideiglenes-forgalomkorlatozas-budapest-xiv-49",
-      "published": "2026-12-09T08:11:00+01:00",
-      "category": "közúti lezárás / korlátozás",
-      "timing": {
-       "phase": "aktuális",
-       "start": "2026-12-11",
-       "end": "2026-12-11",
-       "dates": [
-        "2026-12-11"
-       ],
-       "discrete": false
-      },
-      "summary": "Rendezvény miatt ideiglenes forgalomkorlátozás lesz 2026. december 11-én Budapest XIV. kerületében.",
-      "details": "Rendezvény miatt ideiglenes forgalomkorlátozás lesz 2026. december 11-én Budapest XIV. kerületében. A Budapesti Rendőr-főkapitányság értesíti a járművezetőket, hogy az alábbi forgalmirend-változás lép életbe a főváros területén. Tilos megállni: 2026. december 11-én 12 órától 23 óráig a Budapest XIV., Stefánia út páros oldalán az Ajtósi Dürer sor és a Thököly út között."
-     },
-     {
       "id": "e68c669e4dbd",
       "source": "police.hu (BRFK)",
       "title": "Ideiglenes forgalomkorlátozás Budapest V. kerületében",
@@ -221,7 +182,7 @@
       "published": "2026-12-10T08:29:00+01:00",
       "category": "közúti lezárás / korlátozás",
       "timing": {
-       "phase": "tervezett",
+       "phase": "aktuális",
        "start": "2026-12-12",
        "end": "2026-12-12",
        "dates": [
@@ -308,6 +269,45 @@
       },
       "summary": "Rendezvény miatt ideiglenes forgalomkorlátozás lesz 2026. december 10-én Budapest VIII. kerületében.",
       "details": "Rendezvény miatt ideiglenes forgalomkorlátozás lesz 2026. december 10-én Budapest VIII. kerületében. A Budapesti Rendőr-főkapitányság értesíti a járművezetőket, hogy az alábbi forgalmirend-változás lép életbe a főváros területén. Tilos megállni: 2026. december 10-én 8 órától 14 óráig a Budapest VIII., Mária utca 56-58. számok előtt."
+     },
+     {
+      "id": "189e8d64d46c",
+      "source": "police.hu (BRFK)",
+      "title": "Ideiglenes forgalomkorlátozás Budapest több kerületében",
+      "url": "https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/ideiglenes-forgalomkorlatozas-budapest-tobb-152",
+      "published": "2026-12-08T13:35:00+01:00",
+      "category": "közúti lezárás / korlátozás",
+      "timing": {
+       "phase": "lejárt",
+       "start": "2026-12-10",
+       "end": "2026-12-11",
+       "dates": [
+        "2026-12-10",
+        "2026-12-11"
+       ],
+       "discrete": true
+      },
+      "summary": "Delegáció miatt ideiglenes forgalomkorlátozás lesz 2026. december 10-én és december 11-én Budapest II., V., VI. és VII. kerületében.",
+      "details": "Delegáció miatt ideiglenes forgalomkorlátozás lesz 2026. december 10-én és december 11-én Budapest II., V., VI. és VII. kerületében. A Budapesti Rendőr-főkapitányság értesíti a járművezetőket, hogy az alábbi forgalmirend-változás lép életbe a főváros területén. Tilos megállni: 2026. december 10-én 9 órától december 11-én 19 óráig a Budapest VI., Ó utca páratlan oldalán a Nagymező utcától 50 méter hosszan. 2026. december 10-én 10 órától 16 óráig a Budapest V., Balassi Bálint utca park felőli oldalán a Stollár Béla utca és a Markó utca között. 2026. december 10-én 16 órától 22 óráig a Budapest V., Bajcsy-Zsilinszky út páros oldalán a Stollár Béla utcától 50 méter hosszan. 2026. december 11-én 6 órától 9 óráig a Budapest II., Ganz utca páros oldalán a Fő utca és a Bem felső rakpart között. 2026. december 11-én 11 órától 16 óráig a Budapest VII., Dohány utcában a Zsinagógával szemközti…"
+     },
+     {
+      "id": "0399ad68dcf1",
+      "source": "police.hu (BRFK)",
+      "title": "Ideiglenes forgalomkorlátozás Budapest XIV. kerületében",
+      "url": "https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/ideiglenes-forgalomkorlatozas-budapest-xiv-49",
+      "published": "2026-12-09T08:11:00+01:00",
+      "category": "közúti lezárás / korlátozás",
+      "timing": {
+       "phase": "lejárt",
+       "start": "2026-12-11",
+       "end": "2026-12-11",
+       "dates": [
+        "2026-12-11"
+       ],
+       "discrete": false
+      },
+      "summary": "Rendezvény miatt ideiglenes forgalomkorlátozás lesz 2026. december 11-én Budapest XIV. kerületében.",
+      "details": "Rendezvény miatt ideiglenes forgalomkorlátozás lesz 2026. december 11-én Budapest XIV. kerületében. A Budapesti Rendőr-főkapitányság értesíti a járművezetőket, hogy az alábbi forgalmirend-változás lép életbe a főváros területén. Tilos megállni: 2026. december 11-én 12 órától 23 óráig a Budapest XIV., Stefánia út páros oldalán az Ajtósi Dürer sor és a Thököly út között."
      }
     ],
     "checked_sources": [
@@ -318,9 +318,9 @@
     "partial_errors": [],
     "note": "A rendőrségi tételek közül a budapesti, rendezvényhez köthető forgalmirend-változásokat mutatjuk; a BKK-tételek a közösségi közlekedés előre tervezett változásai. Az időszakot a közlemény szövegéből olvassuk ki – mindig a hivatkozott közlemény az irányadó."
    },
-   "data_time": "2026-12-11T11:22:02+01:00",
-   "last_success": "2026-12-11T11:22:02+01:00",
-   "last_attempt": "2026-12-11T11:22:02+01:00",
+   "data_time": "2026-12-12T04:30:32+01:00",
+   "last_success": "2026-12-12T04:30:32+01:00",
+   "last_attempt": "2026-12-12T04:30:32+01:00",
    "error": null
   },
   "danube": {
@@ -1890,9 +1890,9 @@
     ],
     "note": "A budapesti szakaszt kb. az 1630–1660 fkm közötti Duna-szakasznak és a fővárosi mellékágaknak tekintjük. A helyet a hirdetmény címéből és – ahol a PDF szövege feldolgozható volt – a hirdetmény szövegéből olvassuk ki; a visszavont hirdetményeket kihagyjuk."
    },
-   "data_time": "2026-12-11T11:22:02+01:00",
-   "last_success": "2026-12-11T11:22:02+01:00",
-   "last_attempt": "2026-12-11T11:22:02+01:00",
+   "data_time": "2026-12-12T04:30:32+01:00",
+   "last_success": "2026-12-12T04:30:32+01:00",
+   "last_attempt": "2026-12-12T04:30:32+01:00",
    "error": null
   },
   "flights": {
@@ -1907,95 +1907,36 @@
    "stale_after_min": 60,
    "status": "ok",
    "data": {
-    "delayed": [
+    "delayed": [],
+    "cancelled": [
      {
-      "flight": "W6 2426",
-      "carrier": "Wizz Air",
-      "direction": "érkezés",
-      "route": "Vilnius → Budapest",
-      "scheduled": "2026-12-11T10:45:00+01:00",
-      "status": "Késik",
-      "status_type": "delayed",
-      "source_updated": "11:23",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3510588727-W62426.html",
-      "time": "2026-12-11T13:05:00+01:00",
-      "time_kind": "várható",
-      "delay_min": 140
-     },
-     {
-      "flight": "W6 2318",
-      "carrier": "Wizz Air",
-      "direction": "érkezés",
-      "route": "Berlin BER → Budapest",
-      "scheduled": "2026-12-11T11:20:00+01:00",
-      "status": "Késik",
-      "status_type": "delayed",
-      "source_updated": "11:23",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3510595589-W62318.html",
-      "time": "2026-12-11T12:33:00+01:00",
-      "time_kind": "várható",
-      "delay_min": 73
-     },
-     {
-      "flight": "W6 2425",
+      "flight": "W6 2487",
       "carrier": "Wizz Air",
       "direction": "indulás",
-      "route": "Budapest → Vilnius",
-      "scheduled": "2026-12-11T11:30:00+01:00",
-      "status": "Késik",
-      "status_type": "delayed",
-      "source_updated": "11:22",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3510598827-W62425.html",
-      "time": "2026-12-11T12:25:00+01:00",
-      "time_kind": "várható",
-      "delay_min": 55
-     },
-     {
-      "flight": "FR 6712",
-      "carrier": "Ryanair",
-      "direction": "indulás",
-      "route": "Budapest → Madrid MAD",
-      "scheduled": "2026-12-11T09:35:00+01:00",
-      "status": "Felszállt",
-      "status_type": "departed",
-      "source_updated": "11:22",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3510370941-FR6712.html",
-      "time": "2026-12-11T10:15:00+01:00",
-      "time_kind": "tényleges",
-      "delay_min": 40
-     },
-     {
-      "flight": "W4 2333",
-      "carrier": "Wizz Air",
-      "direction": "indulás",
-      "route": "Budapest → Milánó MXP",
-      "scheduled": "2026-12-11T08:25:00+01:00",
-      "status": "Felszállt",
-      "status_type": "departed",
-      "source_updated": "11:22",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3510274613-W42333.html",
-      "time": "2026-12-11T09:02:00+01:00",
-      "time_kind": "tényleges",
-      "delay_min": 37
+      "route": "Budapest → Ankara ESB",
+      "scheduled": "2026-12-12T06:50:00+01:00",
+      "status": "Törölve",
+      "status_type": "cancelled",
+      "source_updated": "04:31",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3511856811-W62487A.html"
      }
     ],
-    "cancelled": [],
     "counts": {
-     "Wizz Air": 52,
-     "Ryanair": 58
+     "Wizz Air": 26,
+     "Ryanair": 25
     },
     "threshold_min": 30,
     "window": {
-     "from": "2026-12-11T08:00:00+01:00",
-     "to": "2026-12-11T16:00:00+01:00"
+     "from": "2026-12-12T02:00:00+01:00",
+     "to": "2026-12-12T10:00:00+01:00"
     },
     "requests_ok": 8,
     "partial_errors": [],
     "note": "A Budapest Airport nyilvános járatinformációs oldalának adatai (bud.hu). Felszállt/leszállt járatnál a repülőtér által közölt tényleges, egyébként a várható időt mutatjuk. A késés = (tényleges vagy várható idő) − menetrendi idő."
    },
-   "data_time": "2026-12-11T11:22:02+01:00",
-   "last_success": "2026-12-11T11:22:02+01:00",
-   "last_attempt": "2026-12-11T11:22:02+01:00",
+   "data_time": "2026-12-12T04:30:32+01:00",
+   "last_success": "2026-12-12T04:30:32+01:00",
+   "last_attempt": "2026-12-12T04:30:32+01:00",
    "error": null
   },
   "overflights": {
@@ -2019,8 +1960,8 @@
    "status": "ok",
    "data": {
     "snapshot": {
-     "time": "2026-12-11T11:23:42+01:00",
-     "aircraft_in_radius": 1,
+     "time": "2026-12-12T04:32:01+01:00",
+     "aircraft_in_radius": 0,
      "radius_nm": 4,
      "hits": [],
      "source": "adsb.lol",
@@ -2031,9 +1972,9 @@
     "partial_errors": [],
     "note": "Mintavételes megfigyelés: csak a 10 percenkénti lekérdezés pillanatában a körút tengelyétől legfeljebb 300 m-re jelzett, levegőben lévő gépeket rögzítjük. A két lekérdezés közötti átrepülések kimaradnak; a pozíció a gép által sugárzott ADS-B (vagy MLAT) adat, pontatlansága a megadott értékig terjedhet. A lefedettség a közösségi vevőktől függ, katonai és nem sugárzó gépek hiányozhatnak."
    },
-   "data_time": "2026-12-11T11:23:42+01:00",
-   "last_success": "2026-12-11T11:22:02+01:00",
-   "last_attempt": "2026-12-11T11:22:02+01:00",
+   "data_time": "2026-12-12T04:32:01+01:00",
+   "last_success": "2026-12-12T04:30:32+01:00",
+   "last_attempt": "2026-12-12T04:30:32+01:00",
    "error": null
   },
   "cameras": {
@@ -2064,14 +2005,14 @@
      "configured": false,
      "cameras": [],
      "error": null,
-     "checked": "2026-12-11T11:22:02+01:00"
+     "checked": "2026-12-12T04:30:32+01:00"
     },
     "band_m": 400,
     "note": "Csak a kamera képét és időbélyegét mutatjuk; a képből nem vonunk le következtetést (különösen nem sérülések súlyosságára). A Windy-képlinkek rövid ideig érvényesek, ezért a kamera Windy-oldalára is hivatkozunk."
    },
-   "data_time": "2026-12-11T11:22:02+01:00",
-   "last_success": "2026-12-11T11:22:02+01:00",
-   "last_attempt": "2026-12-11T11:22:02+01:00",
+   "data_time": "2026-12-12T04:30:32+01:00",
+   "last_success": "2026-12-12T04:30:32+01:00",
+   "last_attempt": "2026-12-12T04:30:32+01:00",
    "error": null
   },
   "news": {
@@ -2088,59 +2029,59 @@
    "data": {
     "items": [
      {
-      "title": "Meghalt a híres makákó, akinek egy plüssmajom jutott mamamajom helyett",
-      "url": "https://telex.hu/kulfold/2026/12/11/meghalt-a-hires-makako-akinek-egy-plussmajom-jutott-mamamajom-helyett",
-      "published": "2026-12-11T11:17:23+01:00",
-      "summary": "Egy éves volt. A japán állatkert lakójának életét milliók követték figyelemmel."
+      "title": "Egy mecsetnél történt lövöldözéshez vonultak ki a rendőrök Milwaukee-ban",
+      "url": "https://telex.hu/kulfold/2026/12/11/egyesult-allamok-milwaukee-muszlim-imahely-lovoldozes",
+      "published": "2026-12-11T23:17:32+01:00",
+      "summary": "Legalább egy ember meghalt a támadásban."
      },
      {
-      "title": "Durván drágulnak az új mobilok: 3 felújított telefon karácsonyra (x)",
-      "url": "https://telex.hu/pr-cikk/2026/12/11/drasztikusan-dragulnak-az-uj-mobilok-ezen-a-3-felujitott-telefonon-erdemes-elgondolkodni-karacsony-elott-x",
-      "published": "2026-12-11T11:11:33+01:00",
-      "summary": "Az MI-adatközpontok miatt drágulnak a telefonok, az olcsó modellek kínálata szűkül. Mutatjuk a három legjobb felújított vételt karácsonyra!"
+      "title": "A Netflix megszerezhette a 2030-as és a 2034-es foci-vb közvetítési jogait az Egyesült Államokban",
+      "url": "https://telex.hu/after/2026/12/11/netflix-megszerezhette-2030-2034-foci-vb-kozvetitesi-jog-amerika",
+      "published": "2026-12-11T22:35:01+01:00",
+      "summary": "A két torna közvetítési jogaiért közel négymilliárd dollárt fizethetnek, igaz, a hírt még sem a streamingplatform, sem a FIFA nem erősítette meg."
      },
      {
-      "title": "Emberölés kísérletével vádolják azt a lányt, aki mellkason szúrta vele egykorú ismerősét egy szórakozóhely közelében",
-      "url": "https://telex.hu/belfold/2026/12/11/vademeles-nagymezo-utca",
-      "published": "2026-12-11T11:11:29+01:00",
-      "summary": "Végrehajtandó szabadságvesztést kér rá a főügyészség."
+      "title": "Nem képviselhetik országukat az orosz sportolók az unióban a legújabb EU-s szankció szerint",
+      "url": "https://telex.hu/kulfold/2026/12/11/europai-unio-oroszorszag-orosz-ukran-haboru-szankcio-sportolo",
+      "published": "2026-12-11T22:24:22+01:00",
+      "summary": "Ha a külügyminiszterek is megszavazzák, akkor az orosz katonák beutazását is korlátozza az unió."
      },
      {
-      "title": "Pálinger Katalin is kilépett a Győri ETO elnökségéből",
-      "url": "https://telex.hu/sport/2026/12/11/palinger-katalin-kilepett-gyori-eto-elnoksegebol",
-      "published": "2026-12-11T11:06:07+01:00",
-      "summary": "A kézilabdacsapat korábbi kapusa állítja, a klub gazdasági folyamataira nem volt rálátása."
+      "title": "Stratégiai váltás nem, de fontos változások jöhetnek a Netanjahu után új fejezetet ígérő izraeli kormánytól",
+      "url": "https://telex.hu/kulfold/2026/12/11/izrael-gadi-ejzenkot-miniszterelnok-kormanykoalicio-varakozasok-benjamin-netanjahu-megbukott",
+      "published": "2026-12-11T22:16:22+01:00",
+      "summary": "A megbukott Netanjahu ellentétének tartott új kormányfő kevéssé karizmatikus, de a koalíciós tárgyalások során ügyesen vette az akadályokat. Trump szerint javíthat Izrael külföldi megítélésén, és már meg is hívta a Fehér Házba. A világ óvatos optimizmussal várja a belső feszültségekkel teli kabinet…"
      },
      {
-      "title": "A háttérben dolgozik, de nélküle megállna a mindennapi élet – 35 éves az ABB Magyarországon",
-      "url": "https://telex.hu/tamogatott-tartalom/2026/12/11/a-hatterben-dolgozik-de-nelkule-megallna-a-mindennapi-elet-35-eves-az-abb-magyarorszagon",
-      "published": "2026-12-11T11:04:50+01:00",
-      "summary": "A vízművektől a villanykapcsolóig az ABB megoldásai megtalálhatók a Magyarország mindennapjait meghatározó technológiákban."
+      "title": "Több millió euróért kelt el Napóleon egyik kardja",
+      "url": "https://telex.hu/kulfold/2026/12/11/napoleon-kard-arveres-franciaorszag",
+      "published": "2026-12-11T21:53:04+01:00",
+      "summary": "A kard történelmi műkincsnek számít, ezért jár vele néhány kikötés."
      },
      {
-      "title": "Milyen a jó középiskola és hogyan találjuk meg? Mutatjuk",
-      "url": "https://telex.hu/tamogatott-tartalom/2026/12/11/milyen-a-jo-kozepiskola-es-hogy-talaljuk-meg-mutatjuk-suliguide-otp-junior",
-      "published": "2026-12-11T11:04:43+01:00",
-      "summary": "A SuliGuide az OTP Bank és a HISchool Alapítvány együttműködésében indult el. Az oldal célja, hogy a továbbtanulás előtt álló diákok és szüleik mindent egy helyen találjanak meg az iskolaválasztásról."
+      "title": "„A legjobb barátom, az örök tanácsnokom hagyott itt” – politikusok búcsúznak Gyürk Andrástól",
+      "url": "https://telex.hu/belfold/2026/12/11/legjobb-baratom-orok-tanacsnokom-hagyott-itt-politikusok-bucsuznak-gyurk-andras-meghalt",
+      "published": "2026-12-11T21:29:17+01:00",
+      "summary": "Magyar Péter részvétét fejezte ki a politikus családjának, párttársai Gyürk közösségépítő munkájáról és a Fidesz kampányaiban betöltött szerepéről emlékeztek meg."
      },
      {
-      "title": "Több mint 1500 termék árát tartja december végéig a Rossmann (x)",
-      "url": "https://telex.hu/g7/pr-cikk/2026/12/11/tobb-mint-1500-termek-arat-tartja-december-vegeig-a-rossmann-x",
-      "published": "2026-12-11T11:00:08+01:00",
-      "summary": "Az árrésstop kivezetését követően több mint 1500 termék alapárát tartja változatlanul 2026. december 31-ig a Rossmann."
+      "title": "A vadak bementek a temetőbe, és leették a sírokról a koszorúkat",
+      "url": "https://telex.hu/techtud/2026/12/11/nincs-gazdaja-egy-vadaszteruletnek-peldatlan-borsodszentgyorgy-vadkar",
+      "published": "2026-12-11T20:52:01+01:00",
+      "summary": "Borsodszentgyörgy mindennapjaihoz tartozik, hogy őzek és szarvasok szállják meg a települést. A vadkárt megszenvedi a nemzeti park és az erdészet is. Ennek az egyik oka, hogy szinte példa nélküli módon egy jogvita miatt hónapok óta nincs itt működő vadásztársaság több mint háromezer hektáron."
      },
      {
-      "title": "Szájkarate: Mócsing vs. pocaklakó",
-      "url": "https://telex.hu/karakter/kultura/2026/12/11/szajkarate-undorito-gyuloletes-utalatos-szo-mocsing-pocaklako",
-      "published": "2026-12-11T10:38:47+01:00",
-      "summary": "Keressük a legutálatosabb magyar szót. Melyik gyűlöltebb: a végtelen rágósság vagy a testben albérlő csöppség?"
+      "title": "Donald Trump meghívta Washingtonba az új izraeli miniszterelnököt",
+      "url": "https://telex.hu/kulfold/2026/12/11/donald-trump-amerika-washington-izrael-megvalasztott-miniszterelnok-gadi-ejzenkot-meghivas",
+      "published": "2026-12-11T20:42:56+01:00",
+      "summary": "Gratulált Gadi Ejzenkotnak, akiről úgy gondolja, javíthat Izrael nemzetközi megítélésén."
      }
     ],
     "note": "Automatikusan átvett legfrissebb címek a Telex RSS-csatornájából, időrendben – nem szerkesztői válogatás."
    },
-   "data_time": "2026-12-11T11:17:23+01:00",
-   "last_success": "2026-12-11T11:22:02+01:00",
-   "last_attempt": "2026-12-11T11:22:02+01:00",
+   "data_time": "2026-12-11T23:17:32+01:00",
+   "last_success": "2026-12-12T04:30:32+01:00",
+   "last_attempt": "2026-12-12T04:30:32+01:00",
    "error": null
   },
   "featured": {
@@ -2165,8 +2106,8 @@
     "link_ok": true
    },
    "data_time": "2026-12-03T08:38:00+01:00",
-   "last_success": "2026-12-11T11:22:02+01:00",
-   "last_attempt": "2026-12-11T11:22:02+01:00",
+   "last_success": "2026-12-12T04:30:32+01:00",
+   "last_attempt": "2026-12-12T04:30:32+01:00",
    "error": null
   }
  }
