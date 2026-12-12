@@ -1,6 +1,48 @@
 {
  "events": [
   {
+   "time": "2026-12-12T09:23:36+01:00",
+   "type": "törölt járat",
+   "text": "W6 2291 (Wizz Air, induló, Dortmund) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3512326966-W62291.html"
+  },
+  {
+   "time": "2026-12-12T09:23:36+01:00",
+   "type": "törölt járat",
+   "text": "W6 2301 (Wizz Air, induló, Dzsidda) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3512237959-W62301.html"
+  },
+  {
+   "time": "2026-12-12T09:23:36+01:00",
+   "type": "törölt járat",
+   "text": "W6 2487 (Wizz Air, induló, Ankara ESB) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3511856811-W62487A.html"
+  },
+  {
+   "time": "2026-12-12T09:23:36+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 1658 (Ryanair, érkező, London STN): 61 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3512042631-FR1658.html"
+  },
+  {
+   "time": "2026-12-12T09:23:36+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2340 (Wizz Air, érkező, Róma FCO): 64 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3512102492-W62340.html"
+  },
+  {
+   "time": "2026-12-12T09:23:36+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 1659 (Ryanair, induló, London STN): 70 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3512072024-FR1659.html"
+  },
+  {
+   "time": "2026-12-12T09:23:36+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2339 (Wizz Air, induló, Róma FCO): 95 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3511806805-W62339.html"
+  },
+  {
    "time": "2026-12-11T17:23:45+01:00",
    "type": "törölt járat",
    "text": "W6 3320 (Wizz Air, érkező, Berlin BER) törölve",
