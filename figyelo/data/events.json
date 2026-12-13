@@ -1,6 +1,12 @@
 {
  "events": [
   {
+   "time": "2026-12-13T14:48:19+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2326 (Wizz Air, érkező, Tel-Aviv TLV): 69 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3513870108-W62326.html"
+  },
+  {
    "time": "2026-12-13T01:26:53+01:00",
    "type": "törölt járat",
    "text": "W6 3485 (Wizz Air, induló, Marosvásárhely) törölve",
