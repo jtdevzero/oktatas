@@ -1,6 +1,30 @@
 {
  "events": [
   {
+   "time": "2026-12-13T08:45:57+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 5024 (Ryanair, Pisa → Budapest): 81 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3513516529-FR5024.html"
+  },
+  {
+   "time": "2026-12-13T08:45:57+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 5023 (Ryanair, Budapest → Pisa): 45 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3513562638-FR5023.html"
+  },
+  {
+   "time": "2026-12-13T08:45:57+01:00",
+   "group": "news",
+   "kind": "forrás",
+   "level": "info",
+   "text": "Friss címek: a forrás ismét elérhető.",
+   "url": null
+  },
+  {
    "time": "2026-12-12T19:48:22+01:00",
    "group": "flights",
    "kind": "késés",
@@ -615,31 +639,7 @@
    "level": "info",
    "text": "FR 3717 (Ryanair, London STN → Budapest): 90 perc várható késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3500309112-FR3717.html"
-  },
-  {
-   "time": "2026-12-04T22:05:39+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 8385 (Ryanair, Budapest → Barcelona): 78 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3500183864-FR8385.html"
-  },
-  {
-   "time": "2026-12-04T22:05:39+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 3718 (Ryanair, Budapest → London STN): 70 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3500310780-FR3718.html"
-  },
-  {
-   "time": "2026-12-04T22:05:39+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 7595 (Ryanair, Budapest → Athén): 60 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3500311335-FR7595.html"
   }
  ],
- "updated_at": "2026-12-12T19:48:22+01:00"
+ "updated_at": "2026-12-13T08:45:57+01:00"
 }
