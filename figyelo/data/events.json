@@ -1,6 +1,36 @@
 {
  "events": [
   {
+   "time": "2026-12-13T01:26:53+01:00",
+   "type": "törölt járat",
+   "text": "W6 3485 (Wizz Air, induló, Marosvásárhely) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3513410520-W63485A.html"
+  },
+  {
+   "time": "2026-12-13T01:26:53+01:00",
+   "type": "törölt járat",
+   "text": "W6 2391 (Wizz Air, induló, Madrid MAD) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3513286245-W62391.html"
+  },
+  {
+   "time": "2026-12-13T01:26:53+01:00",
+   "type": "törölt járat",
+   "text": "W6 2330 (Wizz Air, érkező, Tel-Aviv TLV) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3513030472-W62330.html"
+  },
+  {
+   "time": "2026-12-13T01:26:53+01:00",
+   "type": "törölt járat",
+   "text": "W6 2302 (Wizz Air, érkező, Dzsidda) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3513028256-W62302.html"
+  },
+  {
+   "time": "2026-12-13T01:26:53+01:00",
+   "type": "törölt járat",
+   "text": "W6 2292 (Wizz Air, érkező, Dortmund) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3513024925-W62292.html"
+  },
+  {
    "time": "2026-12-12T09:23:36+01:00",
    "type": "törölt járat",
    "text": "W6 2291 (Wizz Air, induló, Dortmund) törölve",
