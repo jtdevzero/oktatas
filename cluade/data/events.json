@@ -1,6 +1,70 @@
 {
  "events": [
   {
+   "time": "2026-12-14T11:44:32+01:00",
+   "group": "closures",
+   "kind": "új tétel",
+   "level": "info",
+   "text": "BKK: Karbantartás miatt pótlóbusz jár a 6-os villamos helyett december 14-én és 28-án éjszaka",
+   "url": "https://bkk.hu/menetrend-utazastervezes/forgalmi-hirek/karbantartas-miatt-potlobusz-jar-a-6-os-villamos-helyett-december-14-en-es-28-an-ejszaka.17724/"
+  },
+  {
+   "time": "2026-12-14T11:44:32+01:00",
+   "group": "closures",
+   "kind": "új tétel",
+   "level": "info",
+   "text": "police.hu (BRFK): Ideiglenes forgalomkorlátozás Zuglóban",
+   "url": "https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/ideiglenes-forgalomkorlatozas-zugloban-41"
+  },
+  {
+   "time": "2026-12-14T11:44:32+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 2203 (Ryanair, Málta → Budapest): 87 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3515494695-FR2203.html"
+  },
+  {
+   "time": "2026-12-14T11:44:32+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 2204 (Ryanair, Budapest → Málta): 75 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3515499704-FR2204.html"
+  },
+  {
+   "time": "2026-12-14T11:44:32+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 7600 (Ryanair, Stockholm ARN → Budapest): 56 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3515418075-FR7600.html"
+  },
+  {
+   "time": "2026-12-14T11:44:32+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 8859 (Ryanair, Budapest → Lisszabon): 35 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3515356794-FR8859.html"
+  },
+  {
+   "time": "2026-12-14T11:44:32+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W4 2360 (Wizz Air, Nápoly → Budapest): 32 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3515499149-W42360.html"
+  },
+  {
+   "time": "2026-12-14T11:44:32+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 9934 (Ryanair, Budapest → Birmingham): 31 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3515205921-FR9934.html"
+  },
+  {
    "time": "2026-12-14T00:12:57+01:00",
    "group": "flights",
    "kind": "késés",
@@ -575,71 +639,7 @@
    "level": "info",
    "text": "FR 6515 (Ryanair, Budapest → Róma CIA): 33 perc tényleges késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3501681967-FR6515.html"
-  },
-  {
-   "time": "2026-12-05T12:14:34+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "W6 3292 (Wizz Air, Budapest → Bukarest BBU): 106 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3500899263-W63292.html"
-  },
-  {
-   "time": "2026-12-05T12:14:34+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "W6 3291 (Wizz Air, Bukarest BBU → Budapest): 78 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3501152916-W63291.html"
-  },
-  {
-   "time": "2026-12-05T12:14:34+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "W6 2202 (Wizz Air, London LTN → Budapest): 61 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3501053263-W62202.html"
-  },
-  {
-   "time": "2026-12-05T12:14:34+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "W6 2242 (Wizz Air, Oslo → Budapest): 55 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3506556521-W62242.html"
-  },
-  {
-   "time": "2026-12-05T12:14:34+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 6240 (Ryanair, Budapest → Newcastle): 44 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3500934011-FR6240.html"
-  },
-  {
-   "time": "2026-12-05T12:14:34+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 9934 (Ryanair, Budapest → Birmingham): 36 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3500931791-FR9934.html"
-  },
-  {
-   "time": "2026-12-05T12:14:34+01:00",
-   "group": "news",
-   "kind": "forrás",
-   "level": "warn",
-   "text": "Friss címek: a forrás nem érhető el – a legutóbbi megbízható adat maradt kint. (HTTP 403 – https://telex.hu/rss)",
-   "url": null
-  },
-  {
-   "time": "2026-12-04T22:05:39+01:00",
-   "group": "closures",
-   "kind": "új tétel",
-   "level": "info",
-   "text": "BKK: Rövidített útvonalon jár vasárnap reggel az 50-es villamos",
-   "url": "https://bkk.hu/menetrend-utazastervezes/forgalmi-hirek/roviditett-utvonalon-jar-vasarnap-reggel-az-50-es-villamos.17676/"
   }
  ],
- "updated_at": "2026-12-14T00:12:57+01:00"
+ "updated_at": "2026-12-14T11:44:32+01:00"
 }
