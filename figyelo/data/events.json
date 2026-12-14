@@ -1,6 +1,42 @@
 {
  "events": [
   {
+   "time": "2026-12-14T22:46:22+01:00",
+   "type": "törölt járat",
+   "text": "W6 2330 (Wizz Air, érkező, Tel-Aviv TLV) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3516264227-W62330.html"
+  },
+  {
+   "time": "2026-12-14T22:46:22+01:00",
+   "type": "törölt járat",
+   "text": "W6 2496 (Wizz Air, érkező, Málta) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3516258681-W62496.html"
+  },
+  {
+   "time": "2026-12-14T22:46:22+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 8393 (Ryanair, induló, Barcelona): 70 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3516186342-FR8393.html"
+  },
+  {
+   "time": "2026-12-14T22:46:22+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 8394 (Ryanair, érkező, Barcelona): 99 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3516183012-FR8394.html"
+  },
+  {
+   "time": "2026-12-14T22:46:22+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 5712 (Ryanair, induló, Madrid MAD): 105 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3516184677-FR5712.html"
+  },
+  {
+   "time": "2026-12-14T22:46:22+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 5713 (Ryanair, érkező, Madrid MAD): 112 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3516183567-FR5713.html"
+  },
+  {
    "time": "2026-12-13T14:48:19+01:00",
    "type": "légi késés ≥60 perc",
    "text": "W6 2326 (Wizz Air, érkező, Tel-Aviv TLV): 69 perc tényleges késés",
@@ -562,24 +598,6 @@
    "time": "2026-12-04T14:51:37+01:00",
    "type": "forráshiba",
    "text": "Hírek: HTTP 403 – telex.hu",
-   "url": null
-  },
-  {
-   "time": "2026-12-04T14:50:06+01:00",
-   "type": "hajózás – Paks",
-   "text": "Új paksi hajózási hirdetmény: 115/Du/2026 – A 094/Du/2026. számú Hajósoknak szóló hirdetményben elrendelt hajózási zárlat ideiglenes feloldásáról",
-   "url": "https://pannonris.hu/pdf/115_Du_2026"
-  },
-  {
-   "time": "2026-12-04T14:50:06+01:00",
-   "type": "hajózás – Budapest",
-   "text": "Új budapesti hajózási hirdetmény: 063/Du/2026 – A magyarországi Duna-szakasz gázlóiról és hajóútszűkületeiről",
-   "url": "https://pannonris.hu/pdf/063_Du_2026"
-  },
-  {
-   "time": "2026-12-04T14:48:25+01:00",
-   "type": "forráshiba",
-   "text": "Átrepülések: a Hungária körút útgeometriája (OpenStreetMap/Overpass) még nem tölthető le: Expecting value: line 1 column 1 (char 0)",
    "url": null
   }
  ]
