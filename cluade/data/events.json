@@ -1,6 +1,22 @@
 {
  "events": [
   {
+   "time": "2026-12-15T09:00:46+01:00",
+   "group": "closures",
+   "kind": "új tétel",
+   "level": "info",
+   "text": "police.hu (BRFK): Ideiglenes forgalomkorlátozás Lipótvárosban",
+   "url": "https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/ideiglenes-forgalomkorlatozas-lipotvarosban-58"
+  },
+  {
+   "time": "2026-12-15T09:00:46+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2367 (Wizz Air, Budapest → Párizs ORY): 43 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3516592778-W62367.html"
+  },
+  {
    "time": "2026-12-14T11:44:32+01:00",
    "group": "closures",
    "kind": "új tétel",
@@ -623,23 +639,7 @@
    "level": "info",
    "text": "FR 1017 (Ryanair, Edinburgh → Budapest): 46 perc tényleges késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3501554258-FR1017.html"
-  },
-  {
-   "time": "2026-12-05T20:21:56+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 3165 (Ryanair, Budapest → Milánó BGY): 38 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3501680303-FR3165.html"
-  },
-  {
-   "time": "2026-12-05T20:21:56+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 6515 (Ryanair, Budapest → Róma CIA): 33 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3501681967-FR6515.html"
   }
  ],
- "updated_at": "2026-12-14T11:44:32+01:00"
+ "updated_at": "2026-12-15T09:00:46+01:00"
 }
