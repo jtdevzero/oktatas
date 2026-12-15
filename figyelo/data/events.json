@@ -1,6 +1,36 @@
 {
  "events": [
   {
+   "time": "2026-12-15T16:50:55+01:00",
+   "type": "törölt járat",
+   "text": "W6 2292 (Wizz Air, érkező, Dortmund) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3517816538-W62292.html"
+  },
+  {
+   "time": "2026-12-15T16:50:55+01:00",
+   "type": "törölt járat",
+   "text": "W6 2295 (Wizz Air, induló, Memmingen) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3517584395-W62295.html"
+  },
+  {
+   "time": "2026-12-15T16:50:55+01:00",
+   "type": "törölt járat",
+   "text": "W6 2428 (Wizz Air, érkező, Reykjavík KEF) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3517402636-W62428.html"
+  },
+  {
+   "time": "2026-12-15T16:50:55+01:00",
+   "type": "törölt járat",
+   "text": "W6 2499 (Wizz Air, induló, Baku) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3517220305-W62499.html"
+  },
+  {
+   "time": "2026-12-15T16:50:55+01:00",
+   "type": "törölt járat",
+   "text": "W6 2374 (Wizz Air, érkező, Ammán AMM) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3517149599-W62374.html"
+  },
+  {
    "time": "2026-12-14T22:46:22+01:00",
    "type": "törölt járat",
    "text": "W6 2330 (Wizz Air, érkező, Tel-Aviv TLV) törölve",
@@ -569,36 +599,6 @@
    "type": "légi késés ≥60 perc",
    "text": "FR 7595 (Ryanair, induló, Athén): 60 perc várható késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3500311335-FR7595.html"
-  },
-  {
-   "time": "2026-12-04T22:33:27+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 3718 (Ryanair, induló, London STN): 70 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3500310780-FR3718.html"
-  },
-  {
-   "time": "2026-12-04T22:33:27+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 8385 (Ryanair, induló, Barcelona): 78 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3500183864-FR8385.html"
-  },
-  {
-   "time": "2026-12-04T22:33:27+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 3717 (Ryanair, érkező, London STN): 83 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3500309112-FR3717.html"
-  },
-  {
-   "time": "2026-12-04T22:33:27+01:00",
-   "type": "helyreállt",
-   "text": "Hírek: a forrás ismét elérhető.",
-   "url": null
-  },
-  {
-   "time": "2026-12-04T14:51:37+01:00",
-   "type": "forráshiba",
-   "text": "Hírek: HTTP 403 – telex.hu",
-   "url": null
   }
  ]
 }
