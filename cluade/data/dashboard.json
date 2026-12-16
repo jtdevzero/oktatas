@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "generated_at": "2026-12-16T04:34:44+01:00",
- "heartbeat_at": "2026-12-16T04:34:44+01:00",
+ "generated_at": "2026-12-16T15:49:36+01:00",
+ "heartbeat_at": "2026-12-16T15:49:36+01:00",
  "agent": {
   "version": "1.0.0",
   "runner": "GitHub Actions",
-  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/49711151005",
+  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/49824441260",
   "schedule": "*/10 – GitHub Actions cron (best effort)"
  },
  "groups": {
@@ -22,83 +22,83 @@
    "status": "ok",
    "data": {
     "current": {
-     "time": "2026-12-16T04:30",
-     "temp": 2.9,
-     "apparent": 0.1,
+     "time": "2026-12-16T15:45",
+     "temp": 6.9,
+     "apparent": 4.6,
      "code": 3,
      "condition": "Borult",
-     "wind": 7.2,
-     "wind_dir": 163,
+     "wind": 6.8,
+     "wind_dir": 155,
      "gusts": 14.8,
-     "is_day": 0
+     "is_day": 1
     },
     "hourly": [
      {
-      "time": "2026-12-16T04:00",
-      "temp": 2.9,
+      "time": "2026-12-16T15:00",
+      "temp": 7.2,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-16T05:00",
-      "temp": 2.9,
+      "time": "2026-12-16T16:00",
+      "temp": 6.8,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-16T06:00",
-      "temp": 3.1,
+      "time": "2026-12-16T17:00",
+      "temp": 6.4,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-16T07:00",
-      "temp": 3.3,
+      "time": "2026-12-16T18:00",
+      "temp": 5.0,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-16T08:00",
-      "temp": 3.5,
+      "time": "2026-12-16T19:00",
+      "temp": 4.4,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-16T09:00",
+      "time": "2026-12-16T20:00",
+      "temp": 4.1,
+      "precip_prob": 0
+     },
+     {
+      "time": "2026-12-16T21:00",
       "temp": 4.0,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-16T10:00",
-      "temp": 4.2,
+      "time": "2026-12-16T22:00",
+      "temp": 4.1,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-16T11:00",
-      "temp": 4.6,
+      "time": "2026-12-16T23:00",
+      "temp": 3.6,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-16T12:00",
-      "temp": 5.8,
+      "time": "2026-12-17T00:00",
+      "temp": 3.0,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-16T13:00",
-      "temp": 6.3,
+      "time": "2026-12-17T01:00",
+      "temp": 2.7,
       "precip_prob": 0
      },
      {
-      "time": "2026-12-16T14:00",
-      "temp": 6.7,
-      "precip_prob": 0
-     },
-     {
-      "time": "2026-12-16T15:00",
-      "temp": 6.8,
+      "time": "2026-12-17T02:00",
+      "temp": 2.5,
       "precip_prob": 0
      }
     ],
     "note": "Modellalapú adat (Open-Meteo), nem állomási mérés."
    },
-   "data_time": "2026-12-16T04:30:00+01:00",
-   "last_success": "2026-12-16T04:34:44+01:00",
-   "last_attempt": "2026-12-16T04:34:44+01:00",
+   "data_time": "2026-12-16T15:45:00+01:00",
+   "last_success": "2026-12-16T15:49:36+01:00",
+   "last_attempt": "2026-12-16T15:49:36+01:00",
    "error": null
   },
   "hungaria": {
@@ -125,17 +125,16 @@
     "checked_sources": [
      "police.hu baleseti hírek",
      "police.hu forgalmirend-változások",
-     "BKK forgalmi hírek"
+     "BKK forgalmi hírek",
+     "Telex RSS (sajtó)"
     ],
-    "partial_errors": [
-     "HTTP 403 – https://telex.hu/rss"
-    ],
+    "partial_errors": [],
     "window_hours": 72,
     "note": "Kulcsszavas szűrés („Hungária”) a felsorolt forrásokban. Ha nincs találat, az csak azt jelenti, hogy ezek a források nem közöltek ilyen hírt – nem bizonyítja, hogy nincs baleset vagy korlátozás."
    },
-   "data_time": "2026-12-16T04:34:44+01:00",
-   "last_success": "2026-12-16T04:34:44+01:00",
-   "last_attempt": "2026-12-16T04:34:44+01:00",
+   "data_time": "2026-12-16T15:49:36+01:00",
+   "last_success": "2026-12-16T15:49:36+01:00",
+   "last_attempt": "2026-12-16T15:49:36+01:00",
    "error": null
   },
   "closures": {
@@ -234,6 +233,26 @@
       "details": "Delegáció miatt ideiglenes forgalomkorlátozás lesz 2026. december 17-én Budapest V. kerületében. A Budapesti Rendőr-főkapitányság értesíti a járművezetőket, hogy az alábbi forgalmirend-változás lép életbe a főváros területén. Tilos megállni: 2026. december 17-én 6 órától 16 óráig a Budapest V., Balassi Bálint utca park felőli oldalán a Stollár Béla utca és a Markó utca között."
      },
      {
+      "id": "b08dda0e47af",
+      "source": "police.hu (BRFK)",
+      "title": "Ideiglenes forgalomkorlátozás Budapest IV. és IX. kerületében",
+      "url": "https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/ideiglenes-forgalomkorlatozas-budapest-iv-es-5",
+      "published": "2026-12-16T08:14:00+01:00",
+      "category": "közúti lezárás / korlátozás",
+      "timing": {
+       "phase": "tervezett",
+       "start": "2026-12-18",
+       "end": "2026-12-19",
+       "dates": [
+        "2026-12-18",
+        "2026-12-19"
+       ],
+       "discrete": true
+      },
+      "summary": "Labdarúgó-mérkőzés miatt ideiglenes forgalomkorlátozás lesz 2026. december 18-án és december 19-én Budapest IV. és IX. kerületében.",
+      "details": "Labdarúgó-mérkőzés miatt ideiglenes forgalomkorlátozás lesz 2026. december 18-án és december 19-én Budapest IV. és IX. kerületében. A Budapesti Rendőr-főkapitányság értesíti a járművezetőket, hogy az alábbi forgalmirend-változás lép életbe a főváros területén. Szakaszosan és időszakosan lezárják: 2026. december 19-én 15 órától 23 óráig a Budapest IV., Irányi Dániel utcát a Baross utca és a Megyeri út között, Fülek utcát a Baross utca és a Labdarúgó utca között, Labdarúgó utcát a Fülek utca és a Gárdi Jenő utca között, Labdarúgó utca a Mildenberger utca és a Kisfaludy utca között, Megyeri utat a Váci út és a Fadrusz János utca között, Baross utcát a Károlyi István utca és a Fóti út között, Árpád utat az Aradi utca és a Váci út között, Temesvári utcát a Bocskai utca és az Árpád út között, Fóti utat az Attila utca és a Váci út között, Thaly Kálmán utcát a Baross utca és a Megyeri út…"
+     },
+     {
       "id": "16934664569c",
       "source": "police.hu (BRFK)",
       "title": "Ideiglenes forgalomkorlátozás Budapest VII. kerületében",
@@ -280,9 +299,9 @@
     "partial_errors": [],
     "note": "A rendőrségi tételek közül a budapesti, rendezvényhez köthető forgalmirend-változásokat mutatjuk; a BKK-tételek a közösségi közlekedés előre tervezett változásai. Az időszakot a közlemény szövegéből olvassuk ki – mindig a hivatkozott közlemény az irányadó."
    },
-   "data_time": "2026-12-16T04:34:44+01:00",
-   "last_success": "2026-12-16T04:34:44+01:00",
-   "last_attempt": "2026-12-16T04:34:44+01:00",
+   "data_time": "2026-12-16T15:49:36+01:00",
+   "last_success": "2026-12-16T15:49:36+01:00",
+   "last_attempt": "2026-12-16T15:49:36+01:00",
    "error": null
   },
   "danube": {
@@ -1852,9 +1871,9 @@
     ],
     "note": "A budapesti szakaszt kb. az 1630–1660 fkm közötti Duna-szakasznak és a fővárosi mellékágaknak tekintjük. A helyet a hirdetmény címéből és – ahol a PDF szövege feldolgozható volt – a hirdetmény szövegéből olvassuk ki; a visszavont hirdetményeket kihagyjuk."
    },
-   "data_time": "2026-12-16T04:34:44+01:00",
-   "last_success": "2026-12-16T04:34:44+01:00",
-   "last_attempt": "2026-12-16T04:34:44+01:00",
+   "data_time": "2026-12-16T15:49:36+01:00",
+   "last_success": "2026-12-16T15:49:36+01:00",
+   "last_attempt": "2026-12-16T15:49:36+01:00",
    "error": null
   },
   "flights": {
@@ -1869,24 +1888,123 @@
    "stale_after_min": 60,
    "status": "ok",
    "data": {
-    "delayed": [],
+    "delayed": [
+     {
+      "flight": "FR 9752",
+      "carrier": "Ryanair",
+      "direction": "indulás",
+      "route": "Budapest → Krakkó",
+      "scheduled": "2026-12-16T12:00:00+01:00",
+      "status": "Felszállt",
+      "status_type": "departed",
+      "source_updated": "15:49",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3518639959-FR9752.html",
+      "time": "2026-12-16T12:53:00+01:00",
+      "time_kind": "tényleges",
+      "delay_min": 53
+     },
+     {
+      "flight": "FR 2518",
+      "carrier": "Ryanair",
+      "direction": "érkezés",
+      "route": "London STN → Budapest",
+      "scheduled": "2026-12-16T15:40:00+01:00",
+      "status": "Késik",
+      "status_type": "delayed",
+      "source_updated": "15:50",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3518957342-FR2518.html",
+      "time": "2026-12-16T16:28:00+01:00",
+      "time_kind": "várható",
+      "delay_min": 48
+     },
+     {
+      "flight": "FR 9943",
+      "carrier": "Ryanair",
+      "direction": "indulás",
+      "route": "Budapest → Tenerife TFS",
+      "scheduled": "2026-12-16T12:35:00+01:00",
+      "status": "Felszállt",
+      "status_type": "departed",
+      "source_updated": "15:49",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3518643288-FR9943.html",
+      "time": "2026-12-16T13:13:00+01:00",
+      "time_kind": "tényleges",
+      "delay_min": 38
+     },
+     {
+      "flight": "W6 2202",
+      "carrier": "Wizz Air",
+      "direction": "érkezés",
+      "route": "London LTN → Budapest",
+      "scheduled": "2026-12-16T12:00:00+01:00",
+      "status": "Leszállt",
+      "status_type": "landed",
+      "source_updated": "15:50",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3518640514-W62202.html",
+      "time": "2026-12-16T12:36:00+01:00",
+      "time_kind": "tényleges",
+      "delay_min": 36
+     },
+     {
+      "flight": "FR 2517",
+      "carrier": "Ryanair",
+      "direction": "indulás",
+      "route": "Budapest → London STN",
+      "scheduled": "2026-12-16T16:05:00+01:00",
+      "status": "Várható",
+      "status_type": "expected",
+      "source_updated": "15:50",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3518959109-FR2517.html",
+      "time": "2026-12-16T16:40:00+01:00",
+      "time_kind": "várható",
+      "delay_min": 35
+     },
+     {
+      "flight": "FR 1023",
+      "carrier": "Ryanair",
+      "direction": "érkezés",
+      "route": "Dublin → Budapest",
+      "scheduled": "2026-12-16T14:30:00+01:00",
+      "status": "Leszállt",
+      "status_type": "landed",
+      "source_updated": "15:50",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3518828504-FR1023.html",
+      "time": "2026-12-16T15:02:00+01:00",
+      "time_kind": "tényleges",
+      "delay_min": 32
+     },
+     {
+      "flight": "W6 2214",
+      "carrier": "Wizz Air",
+      "direction": "érkezés",
+      "route": "Hurghada → Budapest",
+      "scheduled": "2026-12-16T14:35:00+01:00",
+      "status": "Leszállt",
+      "status_type": "landed",
+      "source_updated": "15:50",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3518829615-W62214.html",
+      "time": "2026-12-16T15:07:00+01:00",
+      "time_kind": "tényleges",
+      "delay_min": 32
+     }
+    ],
     "cancelled": [],
     "counts": {
-     "Wizz Air": 22,
-     "Ryanair": 8
+     "Wizz Air": 44,
+     "Ryanair": 24
     },
     "threshold_min": 30,
     "window": {
-     "from": "2026-12-16T02:00:00+01:00",
-     "to": "2026-12-16T10:00:00+01:00"
+     "from": "2026-12-16T12:00:00+01:00",
+     "to": "2026-12-16T20:00:00+01:00"
     },
     "requests_ok": 8,
     "partial_errors": [],
     "note": "A Budapest Airport nyilvános járatinformációs oldalának adatai (bud.hu). Felszállt/leszállt járatnál a repülőtér által közölt tényleges, egyébként a várható időt mutatjuk. A késés = (tényleges vagy várható idő) − menetrendi idő."
    },
-   "data_time": "2026-12-16T04:34:44+01:00",
-   "last_success": "2026-12-16T04:34:44+01:00",
-   "last_attempt": "2026-12-16T04:34:44+01:00",
+   "data_time": "2026-12-16T15:49:36+01:00",
+   "last_success": "2026-12-16T15:49:36+01:00",
+   "last_attempt": "2026-12-16T15:49:36+01:00",
    "error": null
   },
   "overflights": {
@@ -1910,7 +2028,7 @@
    "status": "ok",
    "data": {
     "snapshot": {
-     "time": "2026-12-16T04:36:18+01:00",
+     "time": "2026-12-16T15:51:13+01:00",
      "aircraft_in_radius": 0,
      "radius_nm": 4,
      "hits": [],
@@ -1922,9 +2040,9 @@
     "partial_errors": [],
     "note": "Mintavételes megfigyelés: csak a 10 percenkénti lekérdezés pillanatában a körút tengelyétől legfeljebb 300 m-re jelzett, levegőben lévő gépeket rögzítjük. A két lekérdezés közötti átrepülések kimaradnak; a pozíció a gép által sugárzott ADS-B (vagy MLAT) adat, pontatlansága a megadott értékig terjedhet. A lefedettség a közösségi vevőktől függ, katonai és nem sugárzó gépek hiányozhatnak."
    },
-   "data_time": "2026-12-16T04:36:18+01:00",
-   "last_success": "2026-12-16T04:34:44+01:00",
-   "last_attempt": "2026-12-16T04:34:44+01:00",
+   "data_time": "2026-12-16T15:51:13+01:00",
+   "last_success": "2026-12-16T15:49:36+01:00",
+   "last_attempt": "2026-12-16T15:49:36+01:00",
    "error": null
   },
   "cameras": {
@@ -1955,14 +2073,14 @@
      "configured": false,
      "cameras": [],
      "error": null,
-     "checked": "2026-12-16T04:34:44+01:00"
+     "checked": "2026-12-16T15:49:36+01:00"
     },
     "band_m": 400,
     "note": "Csak a kamera képét és időbélyegét mutatjuk; a képből nem vonunk le következtetést (különösen nem sérülések súlyosságára). A Windy-képlinkek rövid ideig érvényesek, ezért a kamera Windy-oldalára is hivatkozunk."
    },
-   "data_time": "2026-12-16T04:34:44+01:00",
-   "last_success": "2026-12-16T04:34:44+01:00",
-   "last_attempt": "2026-12-16T04:34:44+01:00",
+   "data_time": "2026-12-16T15:49:36+01:00",
+   "last_success": "2026-12-16T15:49:36+01:00",
+   "last_attempt": "2026-12-16T15:49:36+01:00",
    "error": null
   },
   "news": {
@@ -1975,64 +2093,64 @@
     }
    ],
    "stale_after_min": 120,
-   "status": "error",
-   "error": "HTTP 403 – https://telex.hu/rss",
-   "last_attempt": "2026-12-16T04:34:44+01:00",
+   "status": "ok",
    "data": {
     "items": [
      {
-      "title": "Bokáig érő szennyvízről, kézben cipelt lélegeztetett betegről beszéltek a 444-nek a János kórház dolgozói",
-      "url": "https://telex.hu/belfold/2026/12/15/szent-janos-korhaz-kef-egeszsegugy-szennyviz-lift-hibak",
-      "published": "2026-12-15T08:48:52+01:00",
-      "summary": "A lap részletesen ír a kórház épületeinek állapotáról, az intézmény szerint is ez az ország egyik legrosszabb állapotú kórháza."
+      "title": "Meghalt Pályi András író, műfordító",
+      "url": "https://telex.hu/karakter/konyvespolc/2026/12/16/meghalt-palyi-andras-iro-mufordito",
+      "published": "2026-12-16T15:38:55+01:00",
+      "summary": "Íróként az értelmiségi lét problémái foglalkoztatták, műfordítóként mások mellett Witold Gombrowicz műveit ültette át magyarra."
      },
      {
-      "title": "Több milliárdos taofelajánlással szerepel az MBH és Mészáros több cége a felcsúti futball támogatási irataiban",
-      "url": "https://telex.hu/gazdasag/2026/12/15/taofelajanlas-felcsut-mbh-meszaros-m1-utepito-v-hid",
-      "published": "2026-12-15T08:38:26+01:00",
-      "summary": "Kizárólag NER-közeli cégek felajánlásai szerepelnek az igazolásokban, amelyeket a Belügyminisztérium most közérdekű adatigénylésre adott ki."
+      "title": "A Tisza-kormány meghosszabbítja a tömeges bevándorlás okozta válsághelyzetet",
+      "url": "https://telex.hu/belfold/2026/12/16/a-tisza-kormany-meghosszabbitja-a-tomeges-bevandorlas-okozta-valsaghelyzetet",
+      "published": "2026-12-16T15:29:01+01:00",
+      "summary": "Magyar Péter szerint erre a szigorú határvédelmet és uniós megfelelést is garantáló szabályozás elfogadásáig van szükség."
      },
      {
-      "title": "Matolcsy Görgy lassan egyedül maradhat utolsó jegybanki alapítványában",
-      "url": "https://telex.hu/gazdasag/2026/12/15/matolcsy-gyorgy-eurazsia-penzugyi-kozpontjaert-alapitvany-kurator-tavozas",
-      "published": "2026-12-15T08:37:14+01:00",
-      "summary": "Távozott az Eurázsia Pénzügyi Központjáért Alapítvány egyik kurátora, aki korábban a Pallas Athéné Könyvkiadót is vezette."
+      "title": "Pár nappal a kijevi támadás után Odesszában is felrobbant egy autó",
+      "url": "https://telex.hu/kulfold/2026/12/16/ukrajna-odessza-auto-robbantas",
+      "published": "2026-12-16T14:48:06+01:00",
+      "summary": "Az SZBU mindkét esetet terrortámadásként kezeli."
      },
      {
-      "title": "Tarr Zoltán minisztériuma szerint nem etikus, hogy az FK Csíkszereda tulajdonosa másokat vádol luxizással",
-      "url": "https://telex.hu/sport/2026/12/15/fk-csikszereda-erdely-futball-tamogatas-tarsadalmi-kapcsolatokert-es-kulturaert-felelos-miniszterium-szondy-zoltan-tulajdonos",
-      "published": "2026-12-15T08:21:54+01:00",
-      "summary": "Az egyik leginkább túlméretezett klubnak nevezték az anyagi gondokkal küzdő erdélyi focicsapatot."
+      "title": "Repülő tárgyat lőtt le a román légierő",
+      "url": "https://telex.hu/kulfold/2026/12/16/repulo-targyat-lott-le-a-roman-legiero",
+      "published": "2026-12-16T14:45:37+01:00",
+      "summary": "A román védelmi minisztérium korábban azt közölte, hogy két tárgyat figyelnek, amiket vadászpilóták meteorológiai léggömbként azonosítottak."
      },
      {
-      "title": "Két tiszt ellen is vizsgálat folyt a 2022-es drónincidens miatt, de vádemelés nélkül lezárták az ügyet",
-      "url": "https://telex.hu/belfold/2026/12/15/magyarorszag-dronincidens-2022-marcius-10-tu-141-belso-vizsgalat-honvedseg-ugyeszseg-nyomozas-vademeles-nelkul-lezartak",
-      "published": "2026-12-15T07:36:25+01:00",
-      "summary": "A Tu–141-es felderítődrón több mint 40 percig volt magyar légtérben, majd Zágrábnál lezuhant."
+      "title": "Schadl György: Az átlaghoz képest rendkívül sok pénzt kerestem",
+      "url": "https://telex.hu/belfold/2026/12/16/schadl-volner-ugy-meghallgatas-december-16-schadl-gyorgy-es-volner-pal",
+      "published": "2026-12-16T14:19:33+01:00",
+      "summary": "Korábban arról beszélt, hogy az előző kormányhoz köthető szereplő volt a páncélszekrényben talált felvételen. Toroczkai kérdéseire Schadl nem akarta elmondani, hogy ki van rajta, mert akkor szerinte az érintett be tudná perelni. „Ha zsarolni akartam volna, tizenöt év alatt megtettem volna” –…"
      },
      {
-      "title": "Trump az ukrajnai háború befejezéséről: Kettőn áll a vásár",
-      "url": "https://telex.hu/kulfold/2026/12/15/donalt-trump-ukrajna-haboru-g20-ketton-all-a-vasar",
-      "published": "2026-12-15T07:35:01+01:00",
-      "summary": "Az amerikai elnök a G20-as csúcstalálkozóhoz kapcsolódó vacsorán kijelentette: „Vannak néhányan, akiket a legcsekélyebb mértékben sem tisztelek.”"
+      "title": "Holttesteket találtak egy lopott bérelhető teherautóban Kaliforniában",
+      "url": "https://telex.hu/kulfold/2026/12/16/holttesteket-talaltak-egy-lopott-koltozteto-teherautoban-kaliforniaban",
+      "published": "2026-12-16T14:19:15+01:00",
+      "summary": "A bérelhető járműben 15 holttestre, valamint 13 elhamvasztott maradványra bukkantak a rendőrök."
      },
      {
-      "title": "Nem akarták, hogy a gyerekük életének részei legyenek a nagyszülők, a gyámhivatal mégis erre kötelezte őket",
-      "url": "https://telex.hu/belfold/2026/12/15/nagyszuloi-lathatas-kapcsolattartas-ugyved-szulo-konfliktus-valas-birosag-gyamhivatal",
-      "published": "2026-12-15T07:19:25+01:00",
-      "summary": "Hiába gondolja úgy egyre több szülő, hogy a gyerekkori sérelmei miatt megóvná a gyerekét a saját szüleitől, ez nem elég indok, a nagyszülőknek joguk van az unokák láthatásához. A hatóságok a gyerek érdekét nézik, az érintett szülők a szabályok felülvizsgálatát kérik."
+      "title": "Toroczkai László: Ön szeretne bűnöző famíliát a szomszédba? Magyar Péter: 3-400 méterre lakik tőlem az Orbán család",
+      "url": "https://telex.hu/belfold/2026/12/16/magyar-peter-toroczkai-laszlo-buda-bunozokkel-vagyok-korulveve",
+      "published": "2026-12-16T13:36:41+01:00",
+      "summary": "A Mi Hazánk vezetője az önazonossági rendeletekkel összefüggésben kérdezte a miniszterelnököt, aki szerint rendelet ide vagy oda, ő bűnözőkkel van körbevéve."
      },
      {
-      "title": "Orbán Anita és Lannert Judit Bécsben magyar–német két tannyelvű iskola létrehozásáról egyeztetett",
-      "url": "https://telex.hu/belfold/2026/12/15/lannert-judit-orban-anita-magyar-nemet-kettannyelvu-iskola-becs",
-      "published": "2026-12-15T07:19:10+01:00",
-      "summary": "A miniszter szerint a kezdeményezés közel 3000 Bécsben élő magyar gyereket érinthet."
+      "title": "Dalos Eszter, Török Gábor felesége lett a Balaton-felvidéki Nemzeti Park igazgatója",
+      "url": "https://telex.hu/belfold/2026/12/16/nemzeti-park-igazgatok-gajdos-laszlo",
+      "published": "2026-12-16T13:35:52+01:00",
+      "summary": "Kinevezését Gajdos László jelentette be, a szakember korábban is a nemzeti parkban dolgozott."
      }
     ],
     "note": "Automatikusan átvett legfrissebb címek a Telex RSS-csatornájából, időrendben – nem szerkesztői válogatás."
    },
-   "data_time": "2026-12-15T08:48:52+01:00",
-   "last_success": "2026-12-15T09:00:46+01:00"
+   "data_time": "2026-12-16T15:38:55+01:00",
+   "last_success": "2026-12-16T15:49:36+01:00",
+   "last_attempt": "2026-12-16T15:49:36+01:00",
+   "error": null
   },
   "featured": {
    "id": "featured",
@@ -2056,8 +2174,8 @@
     "link_ok": true
    },
    "data_time": "2026-12-03T08:38:00+01:00",
-   "last_success": "2026-12-16T04:34:44+01:00",
-   "last_attempt": "2026-12-16T04:34:44+01:00",
+   "last_success": "2026-12-16T15:49:36+01:00",
+   "last_attempt": "2026-12-16T15:49:36+01:00",
    "error": null
   }
  }
