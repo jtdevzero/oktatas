@@ -1,6 +1,14 @@
 {
  "events": [
   {
+   "time": "2026-12-16T04:34:44+01:00",
+   "group": "news",
+   "kind": "forrás",
+   "level": "warn",
+   "text": "Friss címek: a forrás nem érhető el – a legutóbbi megbízható adat maradt kint. (HTTP 403 – https://telex.hu/rss)",
+   "url": null
+  },
+  {
    "time": "2026-12-15T09:00:46+01:00",
    "group": "closures",
    "kind": "új tétel",
@@ -631,15 +639,7 @@
    "level": "info",
    "text": "W4 2335 (Wizz Air, Budapest → Milánó MXP): 59 perc tényleges késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3501555923-W42335.html"
-  },
-  {
-   "time": "2026-12-05T20:21:56+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 1017 (Ryanair, Edinburgh → Budapest): 46 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3501554258-FR1017.html"
   }
  ],
- "updated_at": "2026-12-15T09:00:46+01:00"
+ "updated_at": "2026-12-16T04:34:44+01:00"
 }
