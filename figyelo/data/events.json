@@ -1,6 +1,18 @@
 {
  "events": [
   {
+   "time": "2026-12-17T07:36:11+01:00",
+   "type": "törölt járat",
+   "text": "W6 2301 (Wizz Air, induló, Dzsidda) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3520178135-W62301.html"
+  },
+  {
+   "time": "2026-12-17T07:36:11+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2387 (Wizz Air, induló, Alicante): 121 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3523920487-W62387.html"
+  },
+  {
    "time": "2026-12-17T01:33:17+01:00",
    "type": "törölt járat",
    "text": "W6 2367 (Wizz Air, induló, Párizs ORY) törölve",
@@ -587,18 +599,6 @@
    "type": "légi késés ≥60 perc",
    "text": "W6 3291 (Wizz Air, érkező, Bukarest BBU): 78 perc várható késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3501152916-W63291.html"
-  },
-  {
-   "time": "2026-12-05T12:51:20+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "W6 3292 (Wizz Air, induló, Bukarest BBU): 106 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3500899263-W63292.html"
-  },
-  {
-   "time": "2026-12-05T04:06:56+01:00",
-   "type": "törölt járat",
-   "text": "W6 2242 (Wizz Air, érkező, Oslo) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3500366375-W62242.html"
   }
  ]
 }
