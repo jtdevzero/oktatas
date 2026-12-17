@@ -1,6 +1,38 @@
 {
  "events": [
   {
+   "time": "2026-12-18T00:20:17+01:00",
+   "group": "danube",
+   "kind": "forrás",
+   "level": "warn",
+   "text": "Hajózás – PannonRIS hirdetmények: a forrás nem érhető el – a legutóbbi megbízható adat maradt kint. (URLError: <urlopen error timed out> – https://pannonris.hu/hszh)",
+   "url": null
+  },
+  {
+   "time": "2026-12-18T00:20:17+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2424 (Wizz Air, Tallinn → Budapest): 63 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3521061781-W62424.html"
+  },
+  {
+   "time": "2026-12-18T00:20:17+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2394 (Wizz Air, Lisszabon → Budapest): 48 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3521126697-W62394.html"
+  },
+  {
+   "time": "2026-12-18T00:20:17+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2292 (Wizz Air, Dortmund → Budapest): 32 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3521060671-W62292.html"
+  },
+  {
    "time": "2026-12-17T20:53:17+01:00",
    "group": "flights",
    "kind": "késés",
@@ -607,39 +639,7 @@
    "level": "info",
    "text": "FR 3165 (Ryanair, Budapest → Milánó BGY): 37 perc tényleges késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3506051087-FR3165.html"
-  },
-  {
-   "time": "2026-12-08T17:01:59+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "W6 2377 (Wizz Air, Budapest → Barcelona): 35 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3506202498-W62377.html"
-  },
-  {
-   "time": "2026-12-08T05:52:24+01:00",
-   "group": "danube",
-   "kind": "új hirdetmény",
-   "level": "info",
-   "text": "PannonRIS 043/Ti/2026 (tisza): 043/Ti/2026 - A Tisza 543+100 fkm térségében lévő Tokaji vasúti híd felújításával kapcsolatos hajózási tevékenységről",
-   "url": "https://pannonris.hu/pdf/043_Ti_2026"
-  },
-  {
-   "time": "2026-12-08T05:52:24+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "W6 2325 (Wizz Air, Budapest → Tel-Aviv TLV): 30 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3505298670-W62325.html"
-  },
-  {
-   "time": "2026-12-07T17:00:32+01:00",
-   "group": "danube",
-   "kind": "új hirdetmény",
-   "level": "info",
-   "text": "PannonRIS 046/Ti/2026 (tisza): 046/Ti/2026 - A Tisza 543+100 fkm térségében lévő Tokaji vasúti híd felújításával kapcsolatos hajózási tevékenységről",
-   "url": "https://pannonris.hu/pdf/046_Ti_2026"
   }
  ],
- "updated_at": "2026-12-17T20:53:17+01:00"
+ "updated_at": "2026-12-18T00:20:17+01:00"
 }
