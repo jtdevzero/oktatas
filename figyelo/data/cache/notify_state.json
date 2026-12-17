@@ -1,6 +1,14 @@
 {
  "log": [
   {
+   "time": "2026-12-17T14:47:03+01:00",
+   "kind": "alert",
+   "title": "8 kiemelt esemény (14:47)",
+   "channels": {
+    "GitHub-issue": "https://github.com/jtdevzero/oktatas/issues/33#issuecomment-7807976524"
+   }
+  },
+  {
    "time": "2026-12-17T07:36:11+01:00",
    "kind": "alert",
    "title": "1 kiemelt esemény (07:36)",
@@ -158,5 +166,5 @@
   "number": 33
  },
  "last_test_id": "proba-1",
- "updated_at": "2026-12-17T07:36:12+01:00"
+ "updated_at": "2026-12-17T14:47:03+01:00"
 }
