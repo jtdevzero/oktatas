@@ -1,6 +1,14 @@
 {
  "events": [
   {
+   "time": "2026-12-17T03:40:07+01:00",
+   "group": "news",
+   "kind": "forrás",
+   "level": "warn",
+   "text": "Friss címek: a forrás nem érhető el – a legutóbbi megbízható adat maradt kint. (HTTP 403 – https://telex.hu/rss)",
+   "url": null
+  },
+  {
    "time": "2026-12-16T23:23:58+01:00",
    "group": "flights",
    "kind": "késés",
@@ -631,15 +639,7 @@
    "level": "info",
    "text": "FR 2515 (Ryanair, Budapest → London STN): 61 perc tényleges késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3502896532-FR2515.html"
-  },
-  {
-   "time": "2026-12-06T18:29:15+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 9942 (Ryanair, Budapest → Alicante): 55 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3503012875-FR9942.html"
   }
  ],
- "updated_at": "2026-12-16T23:23:58+01:00"
+ "updated_at": "2026-12-17T03:40:07+01:00"
 }
