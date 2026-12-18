@@ -1,6 +1,30 @@
 {
  "events": [
   {
+   "time": "2026-12-19T00:09:40+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2414 (Wizz Air, Bilbao → Budapest): 33 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3522762011-W62414.html"
+  },
+  {
+   "time": "2026-12-19T00:09:40+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2562 (Wizz Air, Málta → Budapest): 33 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3522817821-W62562.html"
+  },
+  {
+   "time": "2026-12-19T00:09:40+01:00",
+   "group": "news",
+   "kind": "forrás",
+   "level": "info",
+   "text": "Friss címek: a forrás ismét elérhető.",
+   "url": null
+  },
+  {
    "time": "2026-12-18T20:49:42+01:00",
    "group": "danube",
    "kind": "új hirdetmény",
@@ -615,31 +639,7 @@
    "level": "info",
    "text": "police.hu (BRFK): Ideiglenes forgalomkorlátozás Zuglóban",
    "url": "https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/ideiglenes-forgalomkorlatozas-zugloban-41"
-  },
-  {
-   "time": "2026-12-14T11:44:32+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 2203 (Ryanair, Málta → Budapest): 87 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3515494695-FR2203.html"
-  },
-  {
-   "time": "2026-12-14T11:44:32+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 2204 (Ryanair, Budapest → Málta): 75 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3515499704-FR2204.html"
-  },
-  {
-   "time": "2026-12-14T11:44:32+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 7600 (Ryanair, Stockholm ARN → Budapest): 56 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3515418075-FR7600.html"
   }
  ],
- "updated_at": "2026-12-18T20:49:42+01:00"
+ "updated_at": "2026-12-19T00:09:40+01:00"
 }
