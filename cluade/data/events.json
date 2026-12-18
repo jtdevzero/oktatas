@@ -1,6 +1,14 @@
 {
  "events": [
   {
+   "time": "2026-12-18T03:30:06+01:00",
+   "group": "danube",
+   "kind": "forrás",
+   "level": "info",
+   "text": "Hajózás – PannonRIS hirdetmények: a forrás ismét elérhető.",
+   "url": null
+  },
+  {
    "time": "2026-12-18T00:20:17+01:00",
    "group": "danube",
    "kind": "forrás",
@@ -631,15 +639,7 @@
    "level": "info",
    "text": "FR 5713 (Ryanair, Madrid MAD → Budapest): 48 perc tényleges késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3506098999-FR5713.html"
-  },
-  {
-   "time": "2026-12-08T17:01:59+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 3165 (Ryanair, Budapest → Milánó BGY): 37 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3506051087-FR3165.html"
   }
  ],
- "updated_at": "2026-12-18T00:20:17+01:00"
+ "updated_at": "2026-12-18T03:30:06+01:00"
 }
