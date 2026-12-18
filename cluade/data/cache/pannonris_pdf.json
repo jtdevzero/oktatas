@@ -530,5 +530,24 @@
   "excerpt": "Hajósoknak szóló hirdetmény Közlekedési és Beruházási Minisztérium, Hajózási Hatósági Főosztály 1117 Budapest, Október huszonharmadika u. 18., Postacím:1442 Budapest, Pf. 89. Telefon: (+36 1) 815 9646 Iktatószám: KAT/28105-4/2026/HHFO 122/Du/2026. számú Hajósoknak szóló hirdetmény Ideiglenes közlekedési rend a Duna 1542,5 fkm és 1516 fkm közötti szakaszán A víziközlekedésről szóló 2000. évi XLII. törvény 56.§ -ában megfogalmazott felhatalmazás, valamint az Országos Vízügyi Főigazgatóság bejelentése alapján, a Paksi Atomerőmű üzembiztonságának biztosításához szükséges vízgazdálkodási…",
   "mentions_revocation": true,
   "budapest_words": []
+ },
+ "022/Du/2025|2025-04-15T12:39:13+02:00": {
+  "fkm": [
+   1433.0,
+   1449.0,
+   1479.2,
+   1480.22,
+   1481.2,
+   1559.5,
+   1560.55,
+   1561.5,
+   1632.0,
+   1652.0,
+   1708.0
+  ],
+  "checked": "2026-12-18T20:49:42+01:00",
+  "excerpt": "Hajósoknak szóló hirdetmény Építési és Közlekedési Minisztérium, Hajózási Hatósági Főosztály 1138 Budapest, Váci út 188., Postacím:1442 Budapest, Pf. 89. Telefon: (+36 1) 815 9646. Iktatószám: KÖFÁT/24849/2025/HHF 022/Du/2025 számú Hajósoknak szóló hirdetmény A Duna 1708 fkm és 1433 fkm közötti szakaszának kiegészítő közlekedési rendjéről. (Über die zusätzliche Verkehrsregelung der Donaustrecke km 1708 – 1433) A víziközlekedésről szóló 2000. évi XLII. törvény 56.§ -nak, valamint a 57/2011. (XI. 22.) NFM rendelet mellékleteként kiadott Hajózási Szabályzat (a továbbiakban: HSZ) I. rész 1.06…",
+  "mentions_revocation": true,
+  "budapest_words": []
  }
 }
