@@ -1,6 +1,30 @@
 {
  "events": [
   {
+   "time": "2026-12-19T21:37:47+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 2518 (Ryanair, érkező, London STN): 65 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3524253465-FR2518.html"
+  },
+  {
+   "time": "2026-12-19T21:37:47+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 5713 (Ryanair, érkező, Madrid MAD): 66 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3524315746-FR5713.html"
+  },
+  {
+   "time": "2026-12-19T21:37:47+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 5248 (Ryanair, induló, Cagliari): 68 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3524122199-FR5248.html"
+  },
+  {
+   "time": "2026-12-19T21:37:47+01:00",
+   "type": "helyreállt",
+   "text": "Hírek: a forrás ismét elérhető.",
+   "url": null
+  },
+  {
    "time": "2026-12-19T18:43:45+01:00",
    "type": "törölt járat",
    "text": "W6 2330 (Wizz Air, érkező, Tel-Aviv TLV) törölve",
@@ -575,30 +599,6 @@
    "type": "törölt járat",
    "text": "W6 2368 (Wizz Air, érkező, Párizs ORY) törölve",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3507292647-W62368.html"
-  },
-  {
-   "time": "2026-12-09T05:34:54+01:00",
-   "type": "törölt járat",
-   "text": "W6 2251 (Wizz Air, induló, Koppenhága) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3506941952-W62251.html"
-  },
-  {
-   "time": "2026-12-09T05:34:54+01:00",
-   "type": "törölt járat",
-   "text": "W6 2269 (Wizz Air, induló, Bázel) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3506941397-W62269.html"
-  },
-  {
-   "time": "2026-12-09T05:34:54+01:00",
-   "type": "törölt járat",
-   "text": "W6 2367 (Wizz Air, induló, Párizs ORY) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3506925746-W62367.html"
-  },
-  {
-   "time": "2026-12-09T05:34:54+01:00",
-   "type": "törölt járat",
-   "text": "W6 2441 (Wizz Air, induló, Athén) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3506926301-W62441A.html"
   }
  ]
 }
