@@ -1,6 +1,12 @@
 {
  "events": [
   {
+   "time": "2026-12-19T02:46:20+01:00",
+   "type": "törölt járat",
+   "text": "W6 2487 (Wizz Air, induló, Ankara ESB) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3523160669-W62487A.html"
+  },
+  {
    "time": "2026-12-18T23:45:39+01:00",
    "type": "légi késés ≥60 perc",
    "text": "FR 7595 (Ryanair, induló, Athén): 70 perc tényleges késés",
@@ -593,12 +599,6 @@
    "type": "törölt járat",
    "text": "W6 2374 (Wizz Air, érkező, Ammán AMM) törölve",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3505903752-W62374.html"
-  },
-  {
-   "time": "2026-12-08T08:47:33+01:00",
-   "type": "törölt járat",
-   "text": "W6 2301 (Wizz Air, induló, Dzsidda) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3505777831-W62301.html"
   }
  ]
 }
