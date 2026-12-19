@@ -1,6 +1,14 @@
 {
  "events": [
   {
+   "time": "2026-12-20T00:28:33+01:00",
+   "group": "news",
+   "kind": "forrás",
+   "level": "warn",
+   "text": "Friss címek: a forrás nem érhető el – a legutóbbi megbízható adat maradt kint. (HTTP 403 – https://telex.hu/rss)",
+   "url": null
+  },
+  {
    "time": "2026-12-19T21:37:07+01:00",
    "group": "flights",
    "kind": "késés",
@@ -631,15 +639,7 @@
    "level": "info",
    "text": "W6 2423 (Wizz Air, Budapest → Tallinn): 45 perc várható késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3520662361-W62423.html"
-  },
-  {
-   "time": "2026-12-17T16:26:32+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "W6 2329 (Wizz Air, Budapest → Tel-Aviv TLV): 44 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3520511354-W62329.html"
   }
  ],
- "updated_at": "2026-12-19T21:37:07+01:00"
+ "updated_at": "2026-12-20T00:28:33+01:00"
 }
