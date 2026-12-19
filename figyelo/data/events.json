@@ -1,6 +1,24 @@
 {
  "events": [
   {
+   "time": "2026-12-19T08:05:14+01:00",
+   "type": "törölt járat",
+   "text": "W6 2301 (Wizz Air, induló, Dzsidda) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3523527590-W62301.html"
+  },
+  {
+   "time": "2026-12-19T08:05:14+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2221 (Wizz Air, induló, London LGW): 110 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3523262110-W62221.html"
+  },
+  {
+   "time": "2026-12-19T08:05:14+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 4349 (Wizz Air, érkező, Szófia): 235 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3523188758-W64349.html"
+  },
+  {
    "time": "2026-12-19T02:46:20+01:00",
    "type": "törölt járat",
    "text": "W6 2487 (Wizz Air, induló, Ankara ESB) törölve",
@@ -581,24 +599,6 @@
    "type": "légi késés ≥60 perc",
    "text": "W6 2377 (Wizz Air, induló, Barcelona): 95 perc tényleges késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3506202498-W62377.html"
-  },
-  {
-   "time": "2026-12-08T20:52:29+01:00",
-   "type": "hajózás – Budapest",
-   "text": "Új budapesti hajózási hirdetmény: 118/Du/2026 – Búvármunkával járó vízi munkavégzésről a Duna 1644+100 fkm térségében, a jobb part mellett.",
-   "url": "https://pannonris.hu/pdf/118_Du_2026"
-  },
-  {
-   "time": "2026-12-08T08:47:33+01:00",
-   "type": "törölt járat",
-   "text": "W6 2499 (Wizz Air, induló, Baku) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3506044980-W62499.html"
-  },
-  {
-   "time": "2026-12-08T08:47:33+01:00",
-   "type": "törölt járat",
-   "text": "W6 2374 (Wizz Air, érkező, Ammán AMM) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3505903752-W62374.html"
   }
  ]
 }
