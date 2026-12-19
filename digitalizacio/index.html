@@ -1,0 +1,34 @@
+<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Digitalizáció · Perspektíva</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eaf4f5;background:#071221;font:16px/1.6 system-ui}main{max-width:1100px;margin:auto;padding:5vh 5vw}header,section,label{display:flex;align-items:center;justify-content:space-between;gap:12px}small,output{color:#ffd492;font:12px monospace;letter-spacing:.13em}h1{font:clamp(38px,6vw,78px)/1.04 Georgia;letter-spacing:-.04em;margin:.48em 0}p{max-width:70ch;color:#b9c9de}canvas{display:block;width:100%;height:clamp(240px,45vh,500px);border:1px solid #365064;border-radius:20px;touch-action:pan-y}button{cursor:pointer;padding:12px 19px;border:1px solid #51637c;color:#fff4dc;border-radius:32px;background:#11243a}button:hover{background:#324763}section{margin:22px 0;align-items:stretch}div{flex:1;background:#0e2034;padding:18px;border-radius:14px}input{width:100%;accent-color:#f6cb80;margin:20px 0 0}strong{color:#ffda99}code{color:#85e0d7}@media(max-width:610px){section{flex-direction:column}main{padding-top:22px}}
+</style></head>
+<body><main><header><small>01　 /　 DIGITALIZÁCIÓ</small><button id="reset">Alaphelyzet</button></header>
+<h1>Mitől lesz mélysége a képnek?</h1>
+<p>Mindhárom gyűrű ugyanakkora. Húzd a kamerát előre, és figyeld meg, hogyan változik a közeli arany és a távoli türkiz gyűrű mérete.</p>
+<canvas aria-label="Három azonos sugarú gyűrű térbeli vetülete"></canvas>
+<section><div><label for="travel">Kamera előre <output id="distance"></output></label><input id="travel" type="range" min="0" max="3" step=".01" value="0"></div>
+<div><label for="focus">Gyújtótávolság <output id="lens"></output></label><input id="focus" type="range" min="120" max="420" value="240"></div></section>
+<p id="result" aria-live="polite"></p><p><strong>Kísérlet</strong>　Állítsd a kamerát 2 méterre. Az arany gyűrű távolsága 4 méterről 2-re csökken, így a vetített sugara kétszeresére nő. Ezután változtasd a gyújtótávolságot. A két gyűrű méretaránya ekkor állandó marad.</p>
+<p><code>vetített sugár = gyújtótávolság × sugár / távolság</code><br>A gyűrűk sugara 1 méter. A számítás a 800 képpont széles virtuális képteret használja.</p>
+</main><script>
+const el=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,k=Math.min(2,devicePixelRatio)
+ canvas.width=w*k;canvas.height=h*k;ctx.setTransform(w*k/800,0,0,w*k/800,w*k/2,h*k/2)
+ const s=+el('travel').value,f=+el('focus').value,H=h/w*800
+ let g=ctx.createRadialGradient(0,0,1,0,0,470);g.addColorStop(0,'#1c4960');g.addColorStop(1,'#040c1b')
+ ctx.fillStyle=g;ctx.fillRect(-400,-H/2,800,H)
+ for(let i=0;i<320;i++){ctx.fillStyle=i%3?'#a1e2ed80':'#fbe3ab';ctx.fillRect(393*Math.sin(i*81),H*.5*Math.cos(i*13.9),1.2,1.2)}
+ for(const [z,color] of [[12,'#72eee0'],[7,'#c7ceff'],[4,'#ffcb71']]){
+ const r=f/(z-s)
+ ctx.save();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.shadowBlur=10;ctx.shadowColor=color
+ ctx.beginPath();ctx.arc(0,0,r,0,2*Math.PI);ctx.stroke();ctx.shadowBlur=0;ctx.lineWidth=.85
+ for(let i=0;i<60;i++){ctx.rotate(Math.PI/30);ctx.beginPath();ctx.moveTo(r,0);ctx.lineTo(r*(i%5?.956:.88),0);ctx.stroke()}ctx.restore()
+ }
+ el('distance').value=s.toFixed(2).replace('.',',')+' m';el('lens').value=f+' px'
+ el('result').textContent='Vetített sugár • arany '+(f/(4-s)).toFixed(1)+' px  /  türkiz '+(f/(12-s)).toFixed(1)+' px  /  arány '+((12-s)/(4-s)).toFixed(2)+'×'
+}
+el('travel').oninput=el('focus').oninput=draw
+el('reset').onclick=()=>{el('travel').value=0;el('focus').value=240;draw()}
+window.addEventListener('resize',draw);draw()
+</script></body></html>
