@@ -1,6 +1,38 @@
 {
  "events": [
   {
+   "time": "2026-12-19T08:42:59+01:00",
+   "group": "closures",
+   "kind": "új tétel",
+   "level": "info",
+   "text": "police.hu (BRFK): Szombat forgalomkorlátozások Budapesten",
+   "url": "https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/szombat-forgalomkorlatozasok-budapesten"
+  },
+  {
+   "time": "2026-12-19T08:42:59+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 4349 (Wizz Air, Szófia → Budapest): 235 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3523188758-W64349.html"
+  },
+  {
+   "time": "2026-12-19T08:42:59+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2221 (Wizz Air, Budapest → London LGW): 110 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3523262110-W62221.html"
+  },
+  {
+   "time": "2026-12-19T08:42:59+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2493 (Wizz Air, Budapest → Tenerife TFS): 40 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3523518249-W62493.html"
+  },
+  {
    "time": "2026-12-19T00:09:40+01:00",
    "group": "flights",
    "kind": "késés",
@@ -607,39 +639,7 @@
    "level": "warn",
    "text": "Friss címek: a forrás nem érhető el – a legutóbbi megbízható adat maradt kint. (HTTP 403 – https://telex.hu/rss)",
    "url": null
-  },
-  {
-   "time": "2026-12-15T09:00:46+01:00",
-   "group": "closures",
-   "kind": "új tétel",
-   "level": "info",
-   "text": "police.hu (BRFK): Ideiglenes forgalomkorlátozás Lipótvárosban",
-   "url": "https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/ideiglenes-forgalomkorlatozas-lipotvarosban-58"
-  },
-  {
-   "time": "2026-12-15T09:00:46+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "W6 2367 (Wizz Air, Budapest → Párizs ORY): 43 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3516592778-W62367.html"
-  },
-  {
-   "time": "2026-12-14T11:44:32+01:00",
-   "group": "closures",
-   "kind": "új tétel",
-   "level": "info",
-   "text": "BKK: Karbantartás miatt pótlóbusz jár a 6-os villamos helyett december 14-én és 28-án éjszaka",
-   "url": "https://bkk.hu/menetrend-utazastervezes/forgalmi-hirek/karbantartas-miatt-potlobusz-jar-a-6-os-villamos-helyett-december-14-en-es-28-an-ejszaka.17724/"
-  },
-  {
-   "time": "2026-12-14T11:44:32+01:00",
-   "group": "closures",
-   "kind": "új tétel",
-   "level": "info",
-   "text": "police.hu (BRFK): Ideiglenes forgalomkorlátozás Zuglóban",
-   "url": "https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/ideiglenes-forgalomkorlatozas-zugloban-41"
   }
  ],
- "updated_at": "2026-12-19T00:09:40+01:00"
+ "updated_at": "2026-12-19T08:42:59+01:00"
 }
