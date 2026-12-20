@@ -1,6 +1,72 @@
 {
  "events": [
   {
+   "time": "2026-12-20T23:20:40+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 6279 (Ryanair, érkező, Catania CTA): 60 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3525885384-FR6279.html"
+  },
+  {
+   "time": "2026-12-20T23:20:40+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2386 (Wizz Air, érkező, Valencia): 65 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3525879835-W62386.html"
+  },
+  {
+   "time": "2026-12-20T23:20:40+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 1690 (Wizz Air, induló, Gdańsk): 69 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3525870303-W61690.html"
+  },
+  {
+   "time": "2026-12-20T23:20:40+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 1689 (Wizz Air, érkező, Gdańsk): 73 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3525783030-W61689.html"
+  },
+  {
+   "time": "2026-12-20T23:20:40+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 1027 (Ryanair, induló, Dublin): 80 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3525868638-FR1027.html"
+  },
+  {
+   "time": "2026-12-20T23:20:40+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2206 (Wizz Air, érkező, London LTN): 93 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3525884273-W62206.html"
+  },
+  {
+   "time": "2026-12-20T23:20:40+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2394 (Wizz Air, érkező, Lisszabon): 96 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3525905342-W62394.html"
+  },
+  {
+   "time": "2026-12-20T23:20:40+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2308 (Wizz Air, érkező, Kairó Giza SPX): 104 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3524362457-W62308.html"
+  },
+  {
+   "time": "2026-12-20T23:20:40+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2378 (Wizz Air, érkező, Barcelona): 117 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3525883718-W62378.html"
+  },
+  {
+   "time": "2026-12-20T23:20:40+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 1422 (Ryanair, induló, Barcelona): 135 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3525869193-FR1422.html"
+  },
+  {
+   "time": "2026-12-20T23:20:40+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2344 (Wizz Air, érkező, Róma FCO): 165 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3525880943-W62344.html"
+  },
+  {
    "time": "2026-12-20T20:03:59+01:00",
    "type": "légi késés ≥60 perc",
    "text": "W6 2365 (Wizz Air, induló, Baku): 63 perc tényleges késés",
@@ -533,72 +599,6 @@
    "type": "törölt járat",
    "text": "W6 2374 (Wizz Air, érkező, Ammán AMM) törölve",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3517149599-W62374.html"
-  },
-  {
-   "time": "2026-12-14T22:46:22+01:00",
-   "type": "törölt járat",
-   "text": "W6 2330 (Wizz Air, érkező, Tel-Aviv TLV) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3516264227-W62330.html"
-  },
-  {
-   "time": "2026-12-14T22:46:22+01:00",
-   "type": "törölt járat",
-   "text": "W6 2496 (Wizz Air, érkező, Málta) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3516258681-W62496.html"
-  },
-  {
-   "time": "2026-12-14T22:46:22+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 8393 (Ryanair, induló, Barcelona): 70 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3516186342-FR8393.html"
-  },
-  {
-   "time": "2026-12-14T22:46:22+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 8394 (Ryanair, érkező, Barcelona): 99 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3516183012-FR8394.html"
-  },
-  {
-   "time": "2026-12-14T22:46:22+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 5712 (Ryanair, induló, Madrid MAD): 105 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3516184677-FR5712.html"
-  },
-  {
-   "time": "2026-12-14T22:46:22+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 5713 (Ryanair, érkező, Madrid MAD): 112 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3516183567-FR5713.html"
-  },
-  {
-   "time": "2026-12-13T14:48:19+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "W6 2326 (Wizz Air, érkező, Tel-Aviv TLV): 69 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3513870108-W62326.html"
-  },
-  {
-   "time": "2026-12-13T01:26:53+01:00",
-   "type": "törölt járat",
-   "text": "W6 3485 (Wizz Air, induló, Marosvásárhely) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3513410520-W63485A.html"
-  },
-  {
-   "time": "2026-12-13T01:26:53+01:00",
-   "type": "törölt járat",
-   "text": "W6 2391 (Wizz Air, induló, Madrid MAD) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3513286245-W62391.html"
-  },
-  {
-   "time": "2026-12-13T01:26:53+01:00",
-   "type": "törölt járat",
-   "text": "W6 2330 (Wizz Air, érkező, Tel-Aviv TLV) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3513030472-W62330.html"
-  },
-  {
-   "time": "2026-12-13T01:26:53+01:00",
-   "type": "törölt járat",
-   "text": "W6 2302 (Wizz Air, érkező, Dzsidda) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3513028256-W62302.html"
   }
  ]
 }
