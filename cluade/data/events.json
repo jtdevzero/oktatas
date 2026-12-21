@@ -1,6 +1,30 @@
 {
  "events": [
   {
+   "time": "2026-12-21T01:45:58+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2344 (Wizz Air, Róma FCO → Budapest): 185 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3525880943-W62344.html"
+  },
+  {
+   "time": "2026-12-21T01:45:58+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2394 (Wizz Air, Lisszabon → Budapest): 86 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3525905342-W62394.html"
+  },
+  {
+   "time": "2026-12-21T01:45:58+01:00",
+   "group": "news",
+   "kind": "forrás",
+   "level": "warn",
+   "text": "Friss címek: a forrás nem érhető el – a legutóbbi megbízható adat maradt kint. (HTTP 403 – https://telex.hu/rss)",
+   "url": null
+  },
+  {
    "time": "2026-12-20T22:43:16+01:00",
    "group": "flights",
    "kind": "késés",
@@ -615,31 +639,7 @@
    "level": "info",
    "text": "W6 2452 (Wizz Air, Larnaca → Budapest): 54 perc tényleges késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3523532031-W62452.html"
-  },
-  {
-   "time": "2026-12-19T14:35:43+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 6713 (Ryanair, Madrid MAD → Budapest): 42 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3523609309-FR6713.html"
-  },
-  {
-   "time": "2026-12-19T14:35:43+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 2515 (Ryanair, Budapest → London STN): 35 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3523719879-FR2515.html"
-  },
-  {
-   "time": "2026-12-19T14:35:43+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "W6 2320 (Wizz Air, Billund → Budapest): 35 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3523950175-W62320.html"
   }
  ],
- "updated_at": "2026-12-20T22:43:16+01:00"
+ "updated_at": "2026-12-21T01:45:58+01:00"
 }
