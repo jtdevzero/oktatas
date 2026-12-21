@@ -1,6 +1,22 @@
 {
  "events": [
   {
+   "time": "2026-12-21T07:27:23+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W4 6709 (Wizz Air, Velence → Budapest): 35 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3526296632-W46709.html"
+  },
+  {
+   "time": "2026-12-21T07:27:23+01:00",
+   "group": "news",
+   "kind": "forrás",
+   "level": "info",
+   "text": "Friss címek: a forrás ismét elérhető.",
+   "url": null
+  },
+  {
    "time": "2026-12-21T01:45:58+01:00",
    "group": "flights",
    "kind": "késés",
@@ -623,23 +639,7 @@
    "level": "info",
    "text": "W6 2222 (Wizz Air, London LGW → Budapest): 107 perc várható késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3523723209-W62222.html"
-  },
-  {
-   "time": "2026-12-19T14:35:43+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "W6 2319 (Wizz Air, Budapest → Billund): 56 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3523531476-W62319.html"
-  },
-  {
-   "time": "2026-12-19T14:35:43+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "W6 2452 (Wizz Air, Larnaca → Budapest): 54 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3523532031-W62452.html"
   }
  ],
- "updated_at": "2026-12-21T01:45:58+01:00"
+ "updated_at": "2026-12-21T07:27:23+01:00"
 }
