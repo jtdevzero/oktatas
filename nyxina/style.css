@@ -1,0 +1,60 @@
+*{box-sizing:border-box}
+html{background:#030409;color:white;font:16px Arial,sans-serif;scroll-behavior:smooth;--hot:#ff365b}
+body,h1,h2,p{margin:0}
+a{color:inherit;text-decoration:none}
+a:hover,a:focus-visible,span{color:var(--hot)}
+header,nav,footer,.track,.photos{display:flex;align-items:center}
+header,footer,p,.pill,.scroll,small{text-transform:uppercase;letter-spacing:.18em;font:bold 11px/1.5 monospace;letter-spacing:.17em}
+header{position:fixed;inset:0 0 auto;padding:24px 5%;z-index:5;gap:4vw;background:linear-gradient(#0009,transparent)}
+.n{margin-right:auto;overflow:hidden;width:51px;height:40px;mix-blend-mode:screen}
+.n img{height:80px;transform:translate(-10px,-20px)}
+nav,footer{gap:4vw}
+.pill{display:inline-block;border:1px solid #fff9;border-radius:40px;padding:13px 22px;background:#06061555}
+.pill:hover{background:white;color:black}
+#world,.stage,.face,canvas{position:fixed;inset:0;pointer-events:none}
+#world{overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#164688,#050b19 57%,#010206 85%)}
+.face{background:center 25% / auto max(122svh,55vw) no-repeat url(7c72317d6bed4bd9.webp);mask-image:radial-gradient(ellipse min(45svh,28vw) 80% at 50% 38%,black 45%,transparent);transform-origin:50% 40%}
+.stage{background:linear-gradient(90deg,#030208dc,transparent),url(c5d1e974aba92b8b.avif) center 38%/cover;opacity:0}
+canvas{width:100%;height:100%}
+section{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:110px 9vw 60px}
+.hero{text-align:center;display:block;padding:0;mix-blend-mode:screen}
+h1{position:absolute;top:66%;left:50%;width:min(73vw,112svh);transform:translate(-50%,-50%);transform-origin:center}
+h1 img{display:block;width:100%}
+.hero p,.scroll{position:absolute;left:0;right:0;top:78%;letter-spacing:.43em}
+.scroll{top:auto;bottom:4%;font-size:10px;letter-spacing:.22em}
+.scroll span{display:block;font:24px Arial;margin-top:6px}
+h2{font-size:clamp(64px,12vw,180px);letter-spacing:-.08em;line-height:1;margin:14px 0 34px}
+#live{justify-content:space-between;padding-top:24svh;background:linear-gradient(transparent 65%,#030409)}
+.photos{gap:1vw;margin-top:40px;justify-content:flex-end}
+.photos img{width:min(19vw,24svh);aspect-ratio:1.55;object-fit:cover;object-position:50% 37%;transition:transform .35s}
+.photos img:hover{transform:translateY(-8px)}
+#music{background:linear-gradient(#030409,#030409ee 75%,#03040999)}
+.track{border-top:1px solid #fff4;gap:3vw;padding:12px 0;font-weight:bold;font-size:clamp(16px,3vw,42px);letter-spacing:-.04em}
+.track img{width:clamp(48px,6vw,82px)}
+small{margin-left:auto;white-space:nowrap}
+#booking{text-align:center;background:linear-gradient(#03040999,transparent)}
+.email{font-size:clamp(22px,3vw,48px);border-bottom:1px solid var(--hot);padding-bottom:8px}
+footer{justify-content:center;margin-top:14vh}
+@media(max-width:700px){
+header{gap:5vw;padding-top:16px}nav{gap:5vw}
+header,.pill,small,footer{font-size:10px;letter-spacing:.09em}
+.pill{padding:10px 14px}
+.face{background-size:auto 103svh;background-position:49% 0;mask-image:linear-gradient(black 55%,transparent 99%)}
+h1{width:99vw;top:63%}.hero p{top:71%;font-size:10px}
+section{padding-inline:6vw}.photos img{width:28vw;aspect-ratio:.72}
+.stage{background-position:60% 50%}
+h2{font-size:19vw}#live{padding-top:40svh}#booking h2{font-size:18vw}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.photos img{transition:none}}
+.hero{overflow:clip}
+blockquote{font-size:clamp(16px,1.6vw,26px);line-height:1.35;margin:0 0 24px}
+#live .pill{margin:5px 5px 0 0}
+.stage{filter:hue-rotate(52deg);background-image:linear-gradient(90deg,#030208ec,transparent),url(c5d1e974aba92b8b.avif)}
+.photos img{filter:hue-rotate(52deg)}
+.photos img:first-child{filter:hue-rotate(-128deg)}
+@media(max-width:700px){.hero p{letter-spacing:.25em}#live{padding-top:31svh}}
+.n{width:45px}h1{pointer-events:none}
+.intro{position:absolute;inset:0;pointer-events:none}
+#world{height:100lvh}
+.stage,.face,canvas{position:absolute}
+@media (prefers-reduced-motion:reduce){.intro,.face{transform:none!important}}
