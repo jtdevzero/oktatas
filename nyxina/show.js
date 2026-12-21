@@ -62,14 +62,16 @@ button.onclick=async()=>{
  button.setAttribute('aria-pressed',String(tilted))
  }catch{button.hidden=true}
 }
-const video=$('video')
-let playing=false
-function playback(visible){
- if(visible===playing)return
- playing=visible
- if(visible)video.play().catch(()=>{video.poster='eclipse.avif'})
- else video.pause()
+const video=$('.ghost video'),second=$('.stage video'),clubFirst=video.classList.contains('club')
+const active=new Set()
+function control(el,visible){
+ if(visible===active.has(el))return
+ if(!visible){active.delete(el);el.pause();return}
+ active.add(el)
+ el.muted=true
+ el.play().catch(()=>{if(active.has(el))el.classList.add('still')})
 }
+function playback(visible){control(video,visible);if(document.hidden)control(second,false)}
 let w,h,stops,position,prev,frame=0,time=0
 const tracks=[...document.querySelectorAll('.track img')]
 function request(){if(!frame&&!document.hidden)frame=requestAnimationFrame(render)}
@@ -95,20 +97,21 @@ function render(ms){
  let pulse=0
  if(audio&&!reduce){analyser.getByteTimeDomainData(data);for(const n of data)pulse=Math.max(pulse,Math.abs(n-128)/34)}
  const tunnel=reduce?0:fade(.06,.32)*(1-fade(.63,.98))+.48*fade(1.7,1.94)*(1-fade(2.21,2.77))
- const ring=1-fade(.05,.4)+fade(2.28,2.94)
+ const ring=(clubFirst?0:1-fade(.05,.4))+fade(2.28,2.94)
  dust(time,p,x,y,pulse,ring,tunnel,reduce)
  const marker=String(1+(p>.8)+(p>1.91)+(p>2.82)).padStart(2,'0')
  if($('.markers span').textContent!==marker)$('.markers span').textContent=marker
  if(p<1.28||p>1.7){const paint=sky.hidden?fallback:gpu;paint(time,p*17,x,y,tunnel,pulse,ring)}
  const iris=fade(.06,.56)
  playback(!document.hidden&&!reduce&&p<.65)
- $('.ghost').style.opacity=1-fade(.26,.64)
- $('.ghost').style.transform='scale('+(reduce?1:1+iris*1.1)+')'
+ control(second,!document.hidden&&!reduce&&p>1.01&&p<1.53)
+ $('.ghost').style.opacity=1-fade(clubFirst ? .11:.26,.62)
+ $('.ghost').style.transform='scale('+(reduce?1:1+iris*(clubFirst ? .45:1.1))+')'
  const face=fade(.48,.91)*(1-fade(1,1.31))
  $('.face').style.opacity=face
  $('.face').style.transform='translate3d('+x*14+'px,'+y*10+'px,0) scale('+(reduce?1:1+.32*(1-face))+')'
  $('.stage').style.opacity=fade(1.03,1.24)*(1-fade(1.4,1.52))
- $('.stage').style.transform='scale('+(reduce?1:1+fade(1.14,1.75)*.46)+')'
+ $('.stage').style.transform='scale('+(reduce?1:1+fade(1.14,1.75)*.18)+')'
  $('.booth').style.opacity=fade(1.54,1.66)*(1-fade(1.76,1.96))
  $('.booth').style.transform='scale('+(reduce?1:1+fade(1.47,1.96)*.27)+')'
  const red=$('.red')
