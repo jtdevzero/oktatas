@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="hu"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NYXINA — Szőke Rebeka | Tech House & Bass House</title>
 <meta name="description" content="Szőke Rebeka DJ-projektje. Fellépések, megjelenések és booking.">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <header><a class="n" href="#start" aria-label="NYXINA kezdőlap"><img src="nyxina.jpg" alt=""></a>
-<nav><a href="#live">Live</a><a href="#music">Zenék</a></nav><a class="pill" href="#booking">Booking ↗</a></header>
+<button id="sound" aria-pressed="false">Beat</button><button id="tilt" hidden aria-pressed="false">Dőlés</button><nav><a href="#live">Live</a><a href="#music">Zenék</a></nav><a class="pill" href="#booking">Booking ↗</a></header>
 <main id="start">
-<div id="world"><div class="stage"></div><div class="face"></div><canvas aria-hidden="true"></canvas></div>
-<section class="hero"><div class="intro"><h1><img src="nyxina.jpg" alt="NYXINA"></h1><p>Tech House　/　Bass House</p></div><a class="scroll" href="#live">Görgess <span>↓</span></a></section>
-<section id="live"><div><p>01　/　Szőke Rebeka</p><h2>Live<span>.</span></h2><blockquote>NYX &nbsp; / &nbsp; Eclipse of darkness.<br>Eternal fusion of sound &amp; atmosphere.</blockquote><a class="pill" href="https://www.instagram.com/nyxina.dj/">@nyxina.dj ↗</a> 
+<div id="world"><canvas id="space"></canvas><div class="ghost"></div><div class="stage"></div><div class="face"></div><canvas id="floor"></canvas><div id="deck"><canvas id="mixer"></canvas></div></div>
+<section class="hero"><div class="intro"><div class="tag">NYX　 /　 ECLIPSE OF DARKNESS</div><h1><img src="nyxina.jpg" alt="NYXINA"></h1><p>Tech House　/　Bass House</p></div><a class="scroll" href="#live">Görgess <span>↓</span></a></section>
+<div class="passage"></div><section id="live"><div><p>01　/　Szőke Rebeka</p><h2>Live<span>.</span></h2><blockquote>NYX &nbsp; / &nbsp; Eclipse of darkness.<br>Eternal fusion of sound &amp; atmosphere.</blockquote><a class="pill" href="https://www.instagram.com/nyxina.dj/">@nyxina.dj ↗</a> 
 <a class="pill" href="https://www.youtube.com/watch?v=WNVX4TYjj5g" target="_blank" rel="noopener">▶　Sz_Becca archívum ↗</a></div>
-<div class="photos"><img src="b32a6e5e2173c839.avif" alt="Rebeka a DJ-pult mögött"><img src="9d1183e75fe61371.avif" alt="DJ-szett vörös fényben"><img src="6da9c223ea4deeb4.avif" alt="A klub közönsége a pultból"></div></section>
-<section id="music"><div><p>02　/　Korábbi kiadványok<br>Sz_Becca × Edo Denova</p><h2>Zenék<span>.</span></h2>
+<div class="photos"><button><img src="night.avif" alt="Kék klubfények a pultnál"></button><button><img src="red.avif" alt="Rebeka vörös színpadi füstben"></button><button><img src="booth.avif" alt="A keverő mögött"></button><button><img src="live.avif" alt="Szőke Rebeka a színpadon"></button></div></section>
+<div class="club"></div><section id="music"><div><p>02　/　Korábbi kiadványok<br>Sz_Becca × Edo Denova</p><h2>Zenék<span>.</span></h2>
 <a class="track" href="https://open.spotify.com/track/7ep8WTnYBvvCEMrSayfMTu" target="_blank" rel="noopener"><img src="0a29670042e09102.webp" alt="">Like A Prayer<small>Spotify ↗</small></a>
 <a class="track" href="https://open.spotify.com/track/4exhvKSMXquMIz0KgKUyLR" target="_blank" rel="noopener"><img src="7509206730474110.webp" alt="">Shoulda<small>Spotify ↗</small></a>
 <a class="track" href="https://open.spotify.com/track/34bS6Vpf0xEnZw8YOIUYfA" target="_blank" rel="noopener"><img src="31b266a4c064f4d6.webp" alt="">So Hooked On Your Lovin<small>Spotify ↗</small></a>
@@ -19,4 +19,4 @@
 <section id="booking"><div><p>03　/　Fellépésszervezés</p><h2>Booking<span>.</span></h2>
 <a class="email" href="mailto:booking@himusic.hu?subject=NYXINA%20%E2%80%93%20Szőke%20Rebeka">booking@himusic.hu ↗</a>
 <footer><a href="https://www.instagram.com/nyxina.dj/">Instagram ↗</a><a href="https://open.spotify.com/artist/1s3yGnPax0rulMTRBv8nrm">Spotify ↗</a><a href="https://jtdevzero.github.io/rebi-mediakit/v5/">Médiakit ↗</a></footer></div></section>
-</main><script src="show.js"></script></html>
+</main><dialog><button aria-label="Bezárás" class="close">×</button><button aria-label="Előző fotó" class="prev">‹</button><img alt=""><button aria-label="Következő fotó" class="next">›</button></dialog><script src="space.js?v=2"></script><script src="show.js?v=2"></script></html>
