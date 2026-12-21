@@ -1,6 +1,12 @@
 {
  "events": [
   {
+   "time": "2026-12-21T02:29:52+01:00",
+   "type": "törölt járat",
+   "text": "W6 2229 (Wizz Air, induló, Szkopje) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3526206680-W62229A.html"
+  },
+  {
    "time": "2026-12-20T23:20:40+01:00",
    "type": "légi késés ≥60 perc",
    "text": "FR 6279 (Ryanair, érkező, Catania CTA): 60 perc várható késés",
@@ -593,12 +599,6 @@
    "type": "törölt járat",
    "text": "W6 2499 (Wizz Air, induló, Baku) törölve",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3517220305-W62499.html"
-  },
-  {
-   "time": "2026-12-15T16:50:55+01:00",
-   "type": "törölt járat",
-   "text": "W6 2374 (Wizz Air, érkező, Ammán AMM) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3517149599-W62374.html"
   }
  ]
 }
