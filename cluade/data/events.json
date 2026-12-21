@@ -1,6 +1,54 @@
 {
  "events": [
   {
+   "time": "2026-12-21T16:56:52+01:00",
+   "group": "closures",
+   "kind": "új tétel",
+   "level": "info",
+   "text": "police.hu (BRFK): Ideiglenes forgalomkorlátozás Budapest V. kerületében",
+   "url": "https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok/ideiglenes-forgalomkorlatozas-budapest-v-280"
+  },
+  {
+   "time": "2026-12-21T16:56:52+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2292 (Wizz Air, Dortmund → Budapest): 80 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3533380730-W62292A.html"
+  },
+  {
+   "time": "2026-12-21T16:56:52+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2327 (Wizz Air, Budapest → Tel-Aviv TLV): 72 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3526884345-W62327.html"
+  },
+  {
+   "time": "2026-12-21T16:56:52+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 6069 (Ryanair, Catania CTA → Budapest): 59 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3527018684-FR6069.html"
+  },
+  {
+   "time": "2026-12-21T16:56:52+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 8011 (Ryanair, Alicante → Budapest): 54 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3527377848-FR8011.html"
+  },
+  {
+   "time": "2026-12-21T16:56:52+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 1243 (Ryanair, Budapest → Athén): 31 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3526985949-FR1243.html"
+  },
+  {
    "time": "2026-12-21T07:27:23+01:00",
    "group": "flights",
    "kind": "késés",
@@ -591,55 +639,7 @@
    "level": "info",
    "text": "W6 2416 (Wizz Air, Barcelona → Budapest): 47 perc tényleges késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3524026018-W62416.html"
-  },
-  {
-   "time": "2026-12-19T18:52:18+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 5249 (Ryanair, Cagliari → Budapest): 47 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3524118216-FR5249.html"
-  },
-  {
-   "time": "2026-12-19T18:52:18+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 8325 (Ryanair, Budapest → Milánó MXP): 45 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3524121091-FR8325.html"
-  },
-  {
-   "time": "2026-12-19T18:52:18+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 5712 (Ryanair, Budapest → Madrid MAD): 34 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3523945733-FR5712.html"
-  },
-  {
-   "time": "2026-12-19T18:52:18+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "W6 2307 (Wizz Air, Budapest → Kairó Giza SPX): 33 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3523954616-W62307.html"
-  },
-  {
-   "time": "2026-12-19T18:52:18+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "W4 2335 (Wizz Air, Budapest → Milánó MXP): 32 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3524023243-W42335.html"
-  },
-  {
-   "time": "2026-12-19T14:35:43+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "W6 2222 (Wizz Air, London LGW → Budapest): 107 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3523723209-W62222.html"
   }
  ],
- "updated_at": "2026-12-21T07:27:23+01:00"
+ "updated_at": "2026-12-21T16:56:52+01:00"
 }
