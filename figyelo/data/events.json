@@ -1,6 +1,30 @@
 {
  "events": [
   {
+   "time": "2026-12-22T00:50:46+01:00",
+   "type": "törölt járat",
+   "text": "W6 2427 (Wizz Air, induló, Reykjavík KEF) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3527903990-W62427.html"
+  },
+  {
+   "time": "2026-12-22T00:50:46+01:00",
+   "type": "törölt járat",
+   "text": "W6 2373 (Wizz Air, induló, Ammán AMM) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3527840898-W62373.html"
+  },
+  {
+   "time": "2026-12-22T00:50:46+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 5712 (Ryanair, induló, Madrid MAD): 79 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3527448182-FR5712.html"
+  },
+  {
+   "time": "2026-12-22T00:50:46+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2292 (Wizz Air, érkező, Dortmund): 83 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3527496847-W62292.html"
+  },
+  {
    "time": "2026-12-21T18:36:33+01:00",
    "type": "törölt járat",
    "text": "W6 2496 (Wizz Air, érkező, Málta) törölve",
@@ -575,30 +599,6 @@
    "type": "légi késés ≥60 perc",
    "text": "W6 2222 (Wizz Air, érkező, London LGW): 119 perc várható késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3520458668-W62222.html"
-  },
-  {
-   "time": "2026-12-17T14:47:03+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "W6 2388 (Wizz Air, érkező, Alicante): 120 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3520192757-W62388.html"
-  },
-  {
-   "time": "2026-12-17T07:36:11+01:00",
-   "type": "törölt járat",
-   "text": "W6 2301 (Wizz Air, induló, Dzsidda) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3520178135-W62301.html"
-  },
-  {
-   "time": "2026-12-17T07:36:11+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "W6 2387 (Wizz Air, induló, Alicante): 121 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3523920487-W62387.html"
-  },
-  {
-   "time": "2026-12-17T01:33:17+01:00",
-   "type": "törölt járat",
-   "text": "W6 2367 (Wizz Air, induló, Párizs ORY) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3519647408-W62367A.html"
   }
  ]
 }
