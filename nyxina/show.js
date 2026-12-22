@@ -81,25 +81,25 @@ function measure(){
  const ratio=Math.min(devicePixelRatio,(el===sky?1050:1400)/Math.max(w,h))
  el.width=Math.round(w*ratio);el.height=Math.round(h*ratio)
  }
- stops=['#live','#music','#booking'].map(q=>$(q).offsetTop)
+ stops=['#live','#music','#sets','#tour','#social','#press','#booking'].map(q=>$(q).offsetTop)
  request()
 }
 function render(ms){
  frame=0
  const dt=prev==null?0:Math.min(.055,(ms-prev)/1000);prev=ms
- const [a,b,d]=stops,s=Math.max(0,scrollY),reduce=motion.matches
- const target=s<a?s/a:s<b?1+(s-a)/(b-a):2+clamp((s-b)/(d-b))
+ const [a,b,,,,press,d]=stops,s=Math.max(0,scrollY),reduce=motion.matches
+ const target=s<a?s/a:s<b?1+(s-a)/(b-a):s<press?2+.32*clamp((s-b)/(press-b)):2.32+.68*clamp((s-press)/(d-press))
  if(reduce||position==null)position=target
  position+=(target-position)*(-Math.expm1(-dt/.092))
  const p=position,fade=(a,b)=>ease((p-a)/(b-a))
- if(!reduce){time+=dt;x+=(tx-x)*dt*6;y+=(ty-y)*dt*6;request()}
+ if(!reduce){time+=dt;x+=(tx-x)*dt*6;y+=(ty-y)*dt*6;if(s<stops[2]||s+h>press||Math.abs(position-target)>.0005)request()}
  else{x=y=0}
  let pulse=0
  if(audio&&!reduce){analyser.getByteTimeDomainData(data);for(const n of data)pulse=Math.max(pulse,Math.abs(n-128)/34)}
  const tunnel=reduce?0:fade(.06,.32)*(1-fade(.63,.98))+.48*fade(1.7,1.94)*(1-fade(2.21,2.77))
  const ring=(clubFirst?0:1-fade(.05,.4))+fade(2.28,2.94)
  dust(time,p,x,y,pulse,ring,tunnel,reduce)
- const marker=String(1+(p>.8)+(p>1.91)+(p>2.82)).padStart(2,'0')
+ const marker=String(stops.filter(offset=>s+h*.44>=offset).length+1).padStart(2,'0')
  if($('.markers span').textContent!==marker)$('.markers span').textContent=marker
  if(p<1.28||p>1.7){const paint=sky.hidden?fallback:gpu;paint(time,p*17,x,y,tunnel,pulse,ring)}
  const iris=fade(.06,.56)
@@ -124,7 +124,7 @@ function render(ms){
  intro.style.opacity=1-fade(.05,.3)
  intro.style.transform='translateY('+Math.min(s,h)*.75+'px)'
  $('h1').style.transform='translate(-50%,-50%) scale('+(reduce?1:1+fade(0,.35)*2.5)+')'
- $('.rail i').style.transform='scaleY('+p/3+')'
+ $('.rail i').style.transform='scaleY('+clamp(s/Math.max(1,document.documentElement.scrollHeight-h))+')'
  $('.sleeve').style.transform=reduce?'none':'translateY('+((2-p)*12)+'vh) rotate('+((p-2)*18)+'deg)'
  $('.disc').style.transform=reduce?'none':'rotate('+(time*14+p*120)+'deg)'
 }
@@ -163,7 +163,7 @@ function vinyl(index){
  const next=(index+tracks.length)%tracks.length
  if(next===chosen)return
  chosen=next
- const track=tracks[next],btn=track.closest('button')
+ document.querySelector('#embed').replaceChildren();const track=tracks[next],btn=track.closest('button')
  for(const img of tracks)img.parentNode.setAttribute('aria-pressed',String(img===track))
  $('#number').textContent='0'+(next+1)+' / 0'+tracks.length
  $('#listen').href=btn.dataset.url
@@ -188,7 +188,7 @@ vinyl(0)
 let noticeTimer
 $('#copy').onclick=async()=>{
  const status=$('#notice')
- try{await navigator.clipboard.writeText($('.email').href.slice(7).split('?')[0]);status.textContent='E-mail-cím másolva'}
- catch{status.textContent='Jelöld ki a fenti címet a másoláshoz.'}
+ try{await navigator.clipboard.writeText($('.email').href.slice(7).split('?')[0]);status.textContent=document.documentElement.lang==='en'?'Email copied':'E-mail-cím másolva'}
+ catch{status.textContent=document.documentElement.lang==='en'?'Select the email above.':'Jelöld ki a fenti címet a másoláshoz.'}
  clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>status.textContent='',2600)
 }
