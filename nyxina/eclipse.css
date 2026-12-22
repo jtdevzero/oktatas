@@ -14,8 +14,6 @@ body{font-family:Orbit,Arial,sans-serif}
 .hero .intro{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 6vw}
 .hero .intro :is(h1,.tag,p){position:relative;inset:auto;margin:0}
 .hero .intro h1{width:min(46vw,90vh);transform-origin:left center;margin:1vh 0}
-h1 img{opacity:0}
-h1:before{content:'';position:absolute;inset:0;mask:url(nyxina.jpg) center/100% no-repeat;mask-mode:luminance;background:linear-gradient(173deg,#919eaf 8%,white 37%,#d1e4ff 47%,#8c9fb7 51%,white 64%,#9fb0ce 86%);animation:write 1.15s .26s both}
 @keyframes write{0%{clip-path:inset(0 100% 0 0);filter:brightness(3)}100%{clip-path:inset(0);filter:brightness(1)}}
 .hero .intro .tag{font:500 11px Orbit,Arial;letter-spacing:.35em;color:#ffd9df;display:flex;align-items:center}
 .tag:before{content:'';width:36px;height:1px;background:#ff254f;box-shadow:0 0 9px #ff1447;margin-right:15px}
@@ -83,8 +81,6 @@ header{background:linear-gradient(#020513b5,transparent)}
 @media(max-height:500px) and (orientation:landscape){.hero .intro{padding-top:12vh}.heroLinks{margin-top:5px}.hero .scroll{display:none}.hero .intro .tag{display:none}}
 .heroLinks i{width:0;height:0;border-left:10px solid #ff3a63;border-block:6px solid transparent}
 .heroLinks svg{vertical-align:middle;margin-left:4px}
-.n{background:white;mask:url(nyxina.jpg) -10px -20px / auto 80px no-repeat;mask-mode:luminance}
-.n img{visibility:hidden}
 #jump #tilt:not([hidden]){display:block;color:#ff839d}
 #jump #tilt[aria-pressed=true]:before{content:'● '}
 #world .ghost:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 29% 78%,#296fe335,transparent 42%),radial-gradient(ellipse at 87% 24%,#ff12482b,transparent 32%);mix-blend-mode:screen;animation:haze 8s ease-in-out infinite alternate}
@@ -98,9 +94,18 @@ header{background:linear-gradient(#020513b5,transparent)}
 @media(prefers-reduced-motion:no-preference){
  .passage{height:232svh}
  .hero .scroll span:last-child{animation:drift 1.65s ease-in-out infinite alternate}
- .hero .intro h1:before{background-size:100% 160%;animation:write 1s .14s both,chrome 4s infinite alternate ease-in-out}
  .heroLinks i{animation:beat 1.8s infinite ease-in-out}
 }
-@keyframes chrome{to{background-position:0 90%}}
 @keyframes drift{to{transform:translateY(8px)}}
 @keyframes beat{50%{filter:drop-shadow(0 0 6px #ff1c55);transform:scale(1.25)}}
+.n{mix-blend-mode:normal}
+.hero .intro h1 img{animation:write .85s .1s both}
+@media (pointer:coarse),(max-width:760px){
+ #world{height:100lvh}
+ .hero{min-height:100svh}
+ #world #depth{mix-blend-mode:normal}
+ #world .ghost:before{animation:none;opacity:.5}
+ #world .fly img{box-shadow:0 6px 16px #02000788}
+ #world .clubshot:before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(112deg,transparent 23%,#599cff35 33%,transparent 42%),linear-gradient(248deg,transparent 23%,#ff305134 33%,transparent 43%);transform-origin:50% 0;animation:sweep 3s ease-in-out infinite alternate}
+ @keyframes sweep{from{transform:skewX(-11deg)}to{transform:skewX(11deg)}}
+}

@@ -21,7 +21,7 @@ function slide(sign){
 }
 $('#gnext').onclick=()=>slide(1)
 $('#gprev').onclick=()=>slide(-1)
-const bursts=[],surface=$('#dust'),ink=surface.getContext('2d')
+const bursts=[],surface=$(lightMode?'#depth':'#dust'),ink=surface.getContext('2d')
 addEventListener('pointerdown',e=>{
  if(motion.matches||e.target.closest('button,a,input,dialog,summary,textarea')||scrollY>labTop)return
  const x=e.clientX/innerWidth,y=e.clientY/innerHeight

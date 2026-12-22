@@ -5,6 +5,7 @@ function createDepth(canvas,wall){
  const clamp=v=>min(1,max(0,v))
  const ease=v=>{v=clamp(v);return v*v*(3-2*v)}
  const cards=Array.from(wall.children)
+ cards.forEach((card,i)=>card.style.zIndex=String(7-i))
  let W,H,f,ox,oy,time,beat,previous=-1,lastP=-1
  function line(points,color,alpha,width=1,closed=false){
   if(alpha<.005)return
@@ -33,8 +34,8 @@ function createDepth(canvas,wall){
  function corridor(p,amount,dx,dy){
   const z=36*p+.86*time,roll=.15*sin(z*.45)+dx*.12
   const radius=min(W*.97,H*.82)
-  const sections=[],strands=36
-  for(let j=0;j<=27;j++){
+  const sections=[],strands=lightMode?24:36
+  for(let j=0;j<=(lightMode?16:27);j++){
    const id=Math.floor(z)+j+1,d=id-z
    const scale=radius/d
    const twist=roll+id*.103+time*.19
@@ -58,10 +59,11 @@ function createDepth(canvas,wall){
    line(path,hue,amount*(i%3===0?.37:.11),i%3===0?1.4:.75)
   }
   for(const {id,d,pts} of sections.slice().reverse()){
-   const strength=amount*ease((d-.55)/1.8)*ease((27-d)/19)
+   const strength=amount*ease((d-.55)/1.8)*ease((sections.length-1-d)/(lightMode?11:19))
+   if(strength<.005)continue
    const hue=id%4<2?'#ff144d':'#266dff'
    const w=min(4,6/d)
-   line(pts,hue,strength*.065,22*w,true)
+   if(!lightMode||d<4)line(pts,hue,strength*.065,22*w,true)
    line(pts,hue,strength*.21,5*w,true)
    line(pts,hue,strength*.85,w*1.8,true)
    for(let j=0;j<6;j++){
@@ -102,7 +104,7 @@ function createDepth(canvas,wall){
     }
    }
   }
-  for(let i=0;i<200;i++){
+  for(let i=0;i<(lightMode?94:200);i++){
    const u=(i*.618+time*(.17+.08*sin(i)))%1
    const a=i*2.4+u*.36+time*.12,dist=r*(1.02+u*u*.89)
    const alpha=level*sin(u*Math.PI)*ease((abs(cos(a))-.25)*3)
@@ -111,10 +113,10 @@ function createDepth(canvas,wall){
   g.restore()
   // Crossing wave ribbons are kept below the wordmark.
   for(let k=0;k<2;k++){
-   for(let j=0;j<13;j++){
+   for(let j=0;j<(lightMode?8:13);j++){
     const pts=[]
     for(let i=0;i<=72;i++){
-     const u=i/72,f=j/13
+     const u=i/72,f=j/(lightMode?8:13)
      const phase=u*8+time*(k?1.18:-1.38)+f*1.6
      const v=(narrow?.895:.81)+(.035+.021*beat)*sin(phase)+.016*cos(phase*1.7)+f*.037
      pts.push([W*u,H*v])
@@ -142,7 +144,7 @@ function createDepth(canvas,wall){
    const delta=(p-.492-i*.057)*6.45
    const node=cards[i],side=i%2?1:-1
    const visible=!still&&delta>-.71&&delta<.87
-   node.hidden=!visible;node.style.zIndex=String(7-i)
+   if(node.hidden===visible)node.hidden=!visible
    if(!visible)continue
    const opacity=ease((delta+.71)/.5)*ease((.87-delta)/.53)
    const distance=1-delta*.77
@@ -154,7 +156,7 @@ function createDepth(canvas,wall){
  }
  return (t,p,x,y,power,ring,tunnel,still,hero,stage,zoom)=>{
 
-  if(!still&&abs(lastP-p)<.00015&&t-previous<1/30)return
+  if(!still&&t-previous<.007&&abs(lastP-p)<.00015)return
   previous=t;lastP=p
   W=canvas.width;H=canvas.height;f=min(W,H)*.65
   ox=W*.5-x*H*.028;oy=H*.48+y*H*.028;time=t;beat=power
@@ -168,5 +170,15 @@ function createDepth(canvas,wall){
    wave(-1,level,x*.11);wave(1,level,x*.11)
   }
   if(tunnel>.004&&!still)corridor(p,tunnel,x,y)
+  if(lightMode&&!still&&p<2.3){
+   // A single transparent canvas handles sparks and atmospheric dust on touch screens.
+   g.globalAlpha=.55
+   for(let j=0;j<90;j++){
+    const u=(j*.618+t*.009)%1,v=(j*.317+30-t*.022-p*.55)%1
+    g.fillStyle=j%3?'#97c2ff':'#ff7688'
+    g.fillRect(u*W,v*H,1+beat,1+beat)
+   }
+   g.globalAlpha=1
+  }
  }
 }

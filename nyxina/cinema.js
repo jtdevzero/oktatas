@@ -74,26 +74,6 @@ function lettering(){
 }
 lettering()
 document.addEventListener('translated',lettering)
-if(!motion.matches&&!navigator.connection?.saveData)import('./flight.js').then(m=>{
+if(!lightMode&&!motion.matches&&!navigator.connection?.saveData)import('./flight.js').then(m=>{
  flight=m.createFlight($('#rays'));request()
 }).catch(()=>{$('#rays').hidden=true})
-// Ease discrete mouse-wheel steps. Trackpads and touch keep their native momentum.
-let destination=0,glide=0,stamp=0
-function stopGlide(){cancelAnimationFrame(glide);glide=0}
-function advance(now){
- const remaining=destination-scrollY
- const step=1-Math.exp(-Math.min(64,now-stamp)/84)
- stamp=now
- if(Math.abs(remaining)<2){scrollTo({top:destination,behavior:'instant'});glide=0;return}
- scrollBy({top:Math.sign(remaining)*Math.max(1,Math.abs(remaining)*step),behavior:'instant'})
- glide=requestAnimationFrame(advance)
-}
-addEventListener('wheel',e=>{
- if(!e.cancelable||motion.matches||e.ctrlKey||e.shiftKey||e.metaKey||e.deltaX||gallery.open||e.target.closest('textarea,input,#jump,.photos')||(!e.deltaMode&&Math.abs(e.deltaY)<85))return stopGlide()
- const delta=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?innerHeight:1)
- e.preventDefault()
- if(!glide||delta*(destination-scrollY)<0)destination=scrollY
- destination=Math.min(Math.max(0,destination+delta),document.documentElement.scrollHeight-innerHeight)
- if(!glide){stamp=performance.now();glide=requestAnimationFrame(advance)}
-},{passive:false})
-for(const event of ['pointerdown','keydown','touchstart','resize','hashchange'])addEventListener(event,stopGlide,{passive:true})
