@@ -1,6 +1,14 @@
 {
  "events": [
   {
+   "time": "2026-12-22T04:34:41+01:00",
+   "group": "news",
+   "kind": "forrás",
+   "level": "warn",
+   "text": "Friss címek: a forrás nem érhető el – a legutóbbi megbízható adat maradt kint. (HTTP 403 – https://telex.hu/rss)",
+   "url": null
+  },
+  {
    "time": "2026-12-21T23:49:46+01:00",
    "group": "danube",
    "kind": "új hirdetmény",
@@ -631,15 +639,7 @@
    "level": "info",
    "text": "FR 2518 (Ryanair, London STN → Budapest): 65 perc várható késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3524253465-FR2518.html"
-  },
-  {
-   "time": "2026-12-19T21:37:07+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "W6 2206 (Wizz Air, London LTN → Budapest): 47 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3524317966-W62206.html"
   }
  ],
- "updated_at": "2026-12-21T23:49:46+01:00"
+ "updated_at": "2026-12-22T04:34:41+01:00"
 }
