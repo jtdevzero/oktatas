@@ -1,6 +1,30 @@
 {
  "events": [
   {
+   "time": "2026-12-22T11:44:38+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2415 (Wizz Air, Budapest → Barcelona): 34 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3528273029-W62415.html"
+  },
+  {
+   "time": "2026-12-22T11:44:38+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2326 (Wizz Air, Tel-Aviv TLV → Budapest): 33 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3528413557-W62326.html"
+  },
+  {
+   "time": "2026-12-22T11:44:38+01:00",
+   "group": "news",
+   "kind": "forrás",
+   "level": "info",
+   "text": "Friss címek: a forrás ismét elérhető.",
+   "url": null
+  },
+  {
    "time": "2026-12-22T04:34:41+01:00",
    "group": "news",
    "kind": "forrás",
@@ -615,31 +639,7 @@
    "level": "info",
    "text": "Friss címek: a forrás ismét elérhető.",
    "url": null
-  },
-  {
-   "time": "2026-12-20T00:28:33+01:00",
-   "group": "news",
-   "kind": "forrás",
-   "level": "warn",
-   "text": "Friss címek: a forrás nem érhető el – a legutóbbi megbízható adat maradt kint. (HTTP 403 – https://telex.hu/rss)",
-   "url": null
-  },
-  {
-   "time": "2026-12-19T21:37:07+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 5713 (Ryanair, Madrid MAD → Budapest): 66 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3524315746-FR5713.html"
-  },
-  {
-   "time": "2026-12-19T21:37:07+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 2518 (Ryanair, London STN → Budapest): 65 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3524253465-FR2518.html"
   }
  ],
- "updated_at": "2026-12-22T04:34:41+01:00"
+ "updated_at": "2026-12-22T11:44:38+01:00"
 }
