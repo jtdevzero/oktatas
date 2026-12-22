@@ -1,6 +1,70 @@
 {
  "events": [
   {
+   "time": "2026-12-22T18:43:54+01:00",
+   "group": "danube",
+   "kind": "új hirdetmény",
+   "level": "info",
+   "text": "PannonRIS 123/Du/2026 (egyéb): 123/Du/2026 - A téli kitűzésre történő átállásról a Duna 1708 fkm – 1560 fkm közötti szakaszán",
+   "url": "https://pannonris.hu/pdf/123_Du_2026"
+  },
+  {
+   "time": "2026-12-22T18:43:54+01:00",
+   "group": "danube",
+   "kind": "új hirdetmény",
+   "level": "info",
+   "text": "PannonRIS 039/DuM/2026 (ismeretlen): 039/DuM/2026 - A téli kitűzésre történő átállásról a Szentendrei Duna-ágban",
+   "url": "https://pannonris.hu/pdf/039_DuM_2026"
+  },
+  {
+   "time": "2026-12-22T18:43:54+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2320 (Wizz Air, Billund → Budapest): 81 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3528853622-W62320.html"
+  },
+  {
+   "time": "2026-12-22T18:43:54+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2291 (Wizz Air, Budapest → Dortmund): 60 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3528858617-W62291.html"
+  },
+  {
+   "time": "2026-12-22T18:43:54+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 3571 (Ryanair, Budapest → Málaga): 57 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3528723696-FR3571.html"
+  },
+  {
+   "time": "2026-12-22T18:43:54+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 2273 (Ryanair, Budapest → Málaga): 45 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3529067579-FR2273.html"
+  },
+  {
+   "time": "2026-12-22T18:43:54+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 2274 (Ryanair, Málaga → Budapest): 38 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3529027347-FR2274.html"
+  },
+  {
+   "time": "2026-12-22T18:43:54+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 9944 (Ryanair, Tenerife TFS → Budapest): 33 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3528930361-FR9944.html"
+  },
+  {
    "time": "2026-12-22T11:44:38+01:00",
    "group": "flights",
    "kind": "késés",
@@ -575,71 +639,7 @@
    "level": "info",
    "text": "W6 4349 (Wizz Air, Szófia → Budapest): 32 perc tényleges késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3525124649-W64349.html"
-  },
-  {
-   "time": "2026-12-20T15:03:05+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 4092 (Ryanair, Prága PRG → Budapest): 32 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3525341454-FR4092.html"
-  },
-  {
-   "time": "2026-12-20T15:03:05+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "W6 2327 (Wizz Air, Budapest → Tel-Aviv TLV): 30 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3525268305-W62327.html"
-  },
-  {
-   "time": "2026-12-20T15:03:05+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "W6 2573 (Wizz Air, Budapest → Reykjavík KEF): 30 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3525274967-W62573.html"
-  },
-  {
-   "time": "2026-12-20T15:03:05+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 207 (Ryanair, Budapest → Berlin BER): 30 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3525342009-FR207.html"
-  },
-  {
-   "time": "2026-12-20T08:58:06+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 197 (Ryanair, Budapest → Berlin BER): 65 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3524958550-FR197.html"
-  },
-  {
-   "time": "2026-12-20T08:58:06+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "W6 2423 (Wizz Air, Budapest → Tallinn): 35 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3524956885-W62423.html"
-  },
-  {
-   "time": "2026-12-20T08:58:06+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "W6 2201 (Wizz Air, Budapest → London LTN): 31 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3524626234-W62201.html"
-  },
-  {
-   "time": "2026-12-20T08:58:06+01:00",
-   "group": "news",
-   "kind": "forrás",
-   "level": "info",
-   "text": "Friss címek: a forrás ismét elérhető.",
-   "url": null
   }
  ],
- "updated_at": "2026-12-22T11:44:38+01:00"
+ "updated_at": "2026-12-22T18:43:54+01:00"
 }

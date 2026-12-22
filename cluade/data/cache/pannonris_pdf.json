@@ -558,5 +558,22 @@
   "excerpt": "Hajósoknak szóló hirdetmény Hajózási Engedélyezési és Ellenőrzési Osztály 1124 Budapest, Németvölgyi út 37 -39. - 1525 Budapest, Pf.: 39. - telefon: +36 1 468 0948 - KRID: 645240704 E-mail: heo@bfkh.gov.hu - Honlap: www.kormanyhivatal ok.hu Iktatószám: BP/0805/01835-3/2026. 040/DuM/2026. számú Hajósoknak szóló hirdetmény A Duna 1587+700 fkm szelvényéből nyíló Rácalmási-mellékág 2+500 km jobb parti térségében lévő úszóműves kikötőhely kotrási munkálataival kapcsolatos hajózási tevékenységről Nachricht für die Binnenschifffahrt Nr. 040/DuM/2026. über Baggerarbeiten im Nebenarm Rácalmási, beim…",
   "mentions_revocation": false,
   "budapest_words": []
+ },
+ "039/DuM/2026|2026-12-22T14:47:30+01:00": {
+  "fkm": [],
+  "checked": "2026-12-22T18:43:54+01:00",
+  "excerpt": "Hajósoknak szóló hirdetmény Hajózási Engedélyezési és Ellenőrzési Osztály 1124 Budapest, Németvölgyi út 37 -39. - 1525 Budapest, Pf.: 39. - Telefon: +36 1 468 0948 - KRID: 645240704 E-mail: heo@bfkh.gov.hu - Honlap: www.kormanyhivatalok.hu Iktatószám: BP/0805/01896-2/2026. 039/DuM/2026. számú Hajósoknak szóló hirdetmény A téli kitűzésre történő átállásról a Szentendrei Duna-ágban Nachricht für Binnenschifffahrt Nr. 039/DuM/2026. über die Umstellung der schwimmenden Schifffahrtszeichen gemäß dem Winterplan der Wasserstraße am Donau-Arm Szentendrei A víziközlekedésről szóló 2000. évi XLII.…",
+  "mentions_revocation": true,
+  "budapest_words": []
+ },
+ "123/Du/2026|2026-12-22T15:00:41+01:00": {
+  "fkm": [
+   1560.0,
+   1708.0
+  ],
+  "checked": "2026-12-22T18:43:54+01:00",
+  "excerpt": "Hajósoknak szóló hirdetmény Hajózási Engedélyezési és Ellenőrzési Osztály 1124 Budapest, Németvölgyi út 37 -39. - 1525 Budapest, Pf.: 39. - Telefon: +36 1 468 0948 - KRID: 645240704 E-mail: heo@bfkh.gov.hu - Honlap: www.kormanyhivatal ok.hu Iktatószám: BP/0805/01890-2/2026. 123/Du/2026. számú Hajósoknak szóló hirdetmény A téli kitűzésre történő átállásról a Duna 1708 fkm – 1560 fkm közötti szakaszán Nachricht für Binnenschifffahrt Nr. 123/Du/2026. über die Umstellung der schwimmenden Schifffahrtszeichen gemäß dem Winterplan der Wasserstraße auf der Donaustrecke zwischen Donau-km 1708 und 1560…",
+  "mentions_revocation": true,
+  "budapest_words": []
  }
 }
