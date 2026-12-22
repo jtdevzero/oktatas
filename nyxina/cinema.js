@@ -1,7 +1,7 @@
 const opening=$('#opening')
 function enter(){opening.classList.add('done')}
-video.addEventListener('loadeddata',enter,{once:true})
-if(video.readyState>=2||motion.matches||location.hash)enter()
+$('.halo').decode().then(enter,enter)
+if(motion.matches||location.hash)enter()
 setTimeout(enter,1450)
 
 for(const [key,name,min,max,stepSize,unit] of [['tempo','Tempo',95,155,1,'BPM'],['cut','Low pass',100,16000,50,'Hz'],['volume','Master',0,100,1,'%']]){

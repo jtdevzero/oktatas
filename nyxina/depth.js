@@ -1,10 +1,10 @@
 // Camera-space projection shared by the glass ribs, light rails and the photo planes.
-function createDepth(canvas,wall){
+function createDepth(canvas){
  const g=canvas.getContext('2d'),tau=Math.PI*2
  const {sin,cos,min,max,abs}=Math
  const clamp=v=>min(1,max(0,v))
  const ease=v=>{v=clamp(v);return v*v*(3-2*v)}
- const cards=Array.from(wall.children)
+
  let W,H,f,ox,oy,time,beat,previous=-1,lastP=-1
  function line(points,color,alpha,width=1,closed=false){
   if(alpha<.005)return
@@ -71,24 +71,8 @@ function createDepth(canvas,wall){
   }
   g.restore()
  }
- function photos(p,dx,dy,still){
-  const small=W/H<.85
-  for(let i=0;i<cards.length;i++){
-   const delta=(p-.34-i*.071)*4.6
-   const node=cards[i],side=i%2?1:-1
-   const visible=!still&&delta>-.71&&delta<.87
-   node.hidden=!visible
-   if(!visible)continue
-   const opacity=ease((delta+.71)/.5)*ease((.87-delta)/.53)
-   const distance=1-delta*.77
-   const x=(small?24:29)*side/distance+dx*3
-   const y=((i%3-1)*7+dy*5)/distance
-   node.style.opacity=opacity
-   node.style.transform='translate3d(calc(-50% + '+x+'vw),calc(-50% + '+y+'vh),0) scale('+(1/distance)+') perspective(760px) rotateY('+(-side*(34+delta*8))+'deg) rotateZ('+(side*3)+'deg)'
-  }
- }
  return (t,p,x,y,power,ring,tunnel,still)=>{
-  photos(p,x,y,still)
+
   if(!still&&abs(lastP-p)<.00015&&t-previous<1/30)return
   previous=t;lastP=p
   W=canvas.width;H=canvas.height;f=min(W,H)*.65

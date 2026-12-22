@@ -1,7 +1,7 @@
 const $=q=>document.querySelector(q),motion=matchMedia('(prefers-reduced-motion: reduce)')
 const clamp=x=>Math.max(0,Math.min(x,1)),ease=x=>clamp(x)**2*(3-2*clamp(x))
 const dust=atmosphere($('#dust'))
-const depth=createDepth($('#depth'),$('.fly'))
+const depth=createDepth($('#depth'))
 const world=$('#world'),sky=$('#space')
 let gpu
 try{gpu=space(sky)}catch(e){console.warn(e)}
@@ -64,6 +64,7 @@ let tx=0,ty=0,x=0,y=0,tilted=false
 addEventListener('pointermove',e=>{if(!tilted&&e.pointerType==='mouse'){tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5}})
 function tilt(e){tx=clamp(.5+e.gamma/48)-.5;ty=clamp(.5+(e.beta-50)/75)-.5}
 const button=$('#tilt')
+if(innerWidth<440)$('#jump').prepend(button)
 button.hidden=!window.DeviceOrientationEvent||!navigator.maxTouchPoints
 button.onclick=async()=>{
  try{
@@ -76,6 +77,7 @@ button.onclick=async()=>{
 }
 const video=$('.ghost video'),second=$('.stage video'),clubFirst=video.classList.contains('club')
 const transition=$('.clubshot video')
+$('.face').append(video)
 const active=new Set()
 function control(el,visible){
  if(visible===active.has(el))return
@@ -119,31 +121,30 @@ function render(ms){
  }
  low+=(pulse-low)*Math.min(1,dt*14)
  if(window.meterPaint)window.meterPaint(low,time)
- const progress=fade(.06,.68)
- if(flight)flight(w,h,quality,progress,x,y,time,low,reduce?0:fade(.04,.18)*(1-fade(.71,.91)))
+ const progress=fade(.14,.81)
+ if(flight)flight(w,h,quality,progress,x,y,time,low,reduce?0:fade(.13,.28)*(1-fade(.69,.86)))
  const tunnel=reduce?0:fade(.06,.32)*(1-fade(.63,.98))+.48*fade(1.7,1.94)*(1-fade(2.21,2.77))
- const ring=(clubFirst?0:1-fade(.05,.4))+fade(2.28,2.94)
- depth(time,p,x,y,pulse,ring,flight&&p<1?0:tunnel,reduce)
+ const ring=fade(2.28,2.94)
+ depth(time,p,x,y,pulse,ring,p<1?0:tunnel,reduce)
  dust(time,p,x,y,pulse,ring,tunnel,reduce)
  const marker=String(stops.filter(offset=>s+h*.44>=offset).length+1+Number(s+h*.44>=labTop)).padStart(2,'0')
  if($('.markers span').textContent!==marker)$('.markers span').textContent=marker
- if(p<1.28||p>1.7){const paint=sky.hidden?fallback:gpu;paint(time,p*17,x,y,0,pulse,ring)}
- const iris=fade(.01,.18)
- playback(!document.hidden&&!reduce&&p<.33)
+ if((p>.54&&p<1.28)||p>1.7){const paint=sky.hidden?fallback:gpu;paint(time,p*17,x,y,0,pulse,ring)}
+ const iris=fade(.04,.3),focus=w/h<1.04?50:71
+ playback(!document.hidden&&!reduce&&p>.92&&p<1.14)
  control(second,!document.hidden&&!reduce&&p>1.01&&p<1.53)
- control(transition,!document.hidden&&!reduce&&p>.045&&p<.65)
- $('.clubshot').style.opacity=reduce?0:fade(.12,.29)*(1-fade(.36,.65))
- $('.clubshot').style.transform='scale('+(1+.25*progress)+')'
- $('.ghost').style.opacity=1-fade(.14,.32)
- const radius=Math.max(1,Math.min(w*.437,h*.36))
- const size=radius+iris*Math.hypot(w,h)*.60
- $('.ghost').style.clipPath=reduce?'none':'circle('+size+'px at 50% 46%)'
- const initial=Math.max(radius*2.15/h,radius*2.12/(w*(w/h<.8?2.1:1)))
- video.style.transform='scale('+(reduce?1:initial+(1.07-initial)*Math.min(1,iris*2.8))+')'
- const edge=$('#edge')
- edge.style.opacity=reduce?0:1-fade(.01,.17)
- edge.style.transform='translate(-50%,-50%) scale('+(size/radius)+')'
- const face=fade(.65,.97)*(1-fade(1,1.31))
+ control(transition,!document.hidden&&!reduce&&p>.62&&p<.92)
+ const arena=$('.clubshot'),portrait=$('.ghost')
+ arena.style.opacity=reduce?0:1-fade(.72,.93)
+ arena.style.clipPath=iris>=1?'none':'circle('+(iris*100)+'% at '+(focus+(50-focus)*iris)+'% 39%)'
+ arena.style.transform='translate3d('+x*14+'px,'+y*10+'px,0) scale('+(1.025+.62*progress)+')'
+ transition.style.opacity=fade(.63,.78)
+ portrait.style.opacity=1-fade(.21,.32)
+ portrait.style.transform='translate3d('+x*12+'px,'+y*10+'px,0) scale('+(1.022+.48*iris)+')'
+ $('.face').style.setProperty('--video',reduce?0:fade(.96,1.04)*(1-fade(1.05,1.15)))
+ if(window.sparks)window.sparks(time,low,reduce)
+ if(window.shelfMotion)window.shelfMotion(reduce?1:fade(1.76,2))
+ const face=fade(.75,.97)*(1-fade(1,1.31))
  $('.face').style.opacity=face
  $('.face').style.transform='translate3d('+x*14+'px,'+y*10+'px,0) scale('+(reduce?1:1+.32*(1-face))+')'
  $('.stage').style.opacity=fade(1.03,1.24)*(1-fade(1.4,1.52))
@@ -158,9 +159,9 @@ function render(ms){
  $('.film').style.opacity=fade(1.18,1.34)*(1-fade(1.68,1.86))
  const intro=$('.intro')
  $('.scroll').style.opacity=1-fade(0,.068)
- intro.style.opacity=1-fade(.02,.16)
+ intro.style.opacity=1-fade(.02,.14);intro.inert=p>.155
  intro.style.transform='translateY('+Math.min(s,h)*.75+'px)'
- $('h1').style.transform='translate(-50%,-50%) scale('+(reduce?1:1+fade(0,.19)*.34)+')'
+ $('h1').style.transform='scale('+(reduce?1:1+fade(0,.19)*.34)+')'
  $('.rail i').style.transform='scaleY('+clamp(s/Math.max(1,document.documentElement.scrollHeight-h))+')'
  const drift=clamp((2-p)*3)
  $('.sleeve').style.transform=reduce?'none':'translateY('+(drift*16)+'vh) rotateX('+(10+drift*35-y*9)+'deg) rotateY('+(-9+drift*24+x*14)+'deg) rotateZ('+(-4-drift*11)+'deg)'
@@ -201,7 +202,7 @@ let chosen=-1
 function vinyl(index){
  const next=(index+tracks.length)%tracks.length
  if(next===chosen)return
- chosen=next
+ chosen=next;window.updateShelf?.(next)
  document.querySelector('#embed').replaceChildren();const track=tracks[next],btn=track.closest('button')
  for(const img of tracks)img.parentNode.setAttribute('aria-pressed',String(img===track))
  $('#number').textContent='0'+(next+1)+' / 0'+tracks.length

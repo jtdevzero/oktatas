@@ -17,6 +17,8 @@ const stopsHU=[
 let pin=0
 function locate(i){
  pin=i
+ const dot=document.querySelector('#points [data-pin="'+i+'"]')
+ if(dot){$('#locator').style.left=dot.style.left;$('#locator').style.top=dot.style.top}
  for(const btn of document.querySelectorAll('[data-pin]'))btn.setAttribute('aria-pressed',String(Number(btn.dataset.pin)===i))
  const [city,,,show,link]=stopsHU[i]
  const action=document.createElement('a')
