@@ -58,7 +58,7 @@ function translate(en){
  if(expired.length)past.querySelector('summary').textContent=tr('Korábbi dátumok','Past dates')
  if(allPast)$('#dates').textContent=tr('Az új időpontokért kövesd NYXINA oldalát.','Follow NYXINA for new dates.')
  $('#rider').href='mailto:booking@himusic.hu?subject=NYXINA%20%2F%20Technical%20rider&body='+encodeURIComponent(tr('Helyszín: \nDátum: \nKérem a technikai ridert.','Venue: \nDate: \nPlease send the technical rider.'))
- locate(pin);measure()
+ locate(pin);measure();document.dispatchEvent(new Event('translated'))
 }
 $('#lang').onclick=()=>{translate(!english());try{localStorage.setItem('nx-lang',document.documentElement.lang)}catch{}}
 let pref='hu'
@@ -68,14 +68,16 @@ function loadPlayer(mode){
  silence()
  const link=$('#listen').href
  const spotify=mode==='spotify',host=spotify?$('#embed'):$('#setPlayer')
- const url=spotify?link.replace('/track/','/embed/track/'):mode==='mix'?'https://www.mixcloud.com/widget/iframe/?hide_cover=1&feed='+encodeURIComponent(new URL($('#mixurl').href).pathname):'https://www.youtube-nocookie.com/embed/-ZvqLeiP_qo'
+ const clip=mode==='yt2'?'WNVX4TYjj5g':'-ZvqLeiP_qo'
+ $('#direct').href='https://youtu.be/'+clip
+ const url=spotify?link.replace('/track/','/embed/track/'):mode==='mix'?'https://www.mixcloud.com/widget/iframe/?hide_cover=1&feed='+encodeURIComponent(new URL($('#mixurl').href).pathname):'https://www.youtube-nocookie.com/embed/'+clip
  const iframe=document.createElement('iframe')
  iframe.title=spotify?'Spotify':mode==='mix'?'Mixcloud':'YouTube'
  iframe.allow='autoplay; encrypted-media; fullscreen; picture-in-picture'
  iframe.height=spotify?152:mode==='mix'?180:320
- iframe.src=url
+ iframe.allowFullscreen=true;iframe.src=url
  $('#embed').replaceChildren();$('#setPlayer').replaceChildren()
- $('#screen').hidden=mode==='yt'
+ $('#screen').hidden=mode.startsWith('yt')
  const close=document.createElement('button')
  close.textContent=tr('Lejátszó bezárása ×','Close player ×')
  close.onclick=()=>{host.replaceChildren();$('#screen').hidden=false}
@@ -86,8 +88,8 @@ $('#player').onclick=()=>loadPlayer('spotify')
 for(const btn of document.querySelectorAll('[data-play]'))btn.onclick=()=>loadPlayer(btn.dataset.play)
 const form=$('#request')
 function brief(){
- const vals=['person','reply','venue','date','notes'].map(key=>fields.namedItem(key).value.trim())
- return tr('Kedves H! Music!\n\nAjánlatot szeretnék kérni NYXINA fellépésére.','Hello H! Music,\n\nPlease send a quote for a NYXINA performance.')+'\n\n'+vals.map((v,i)=>[tr('Név','Name'),'Email',tr('Helyszín','Venue'),tr('Dátum','Date'),tr('Részletek','Details')][i]+': '+(v||'—')).join('\n')
+ const vals=['person','reply','venue','date','duration','guests','notes'].map(key=>fields.namedItem(key).value.trim())
+ return tr('Kedves H! Music!\n\nAjánlatot szeretnék kérni NYXINA fellépésére.','Hello H! Music,\n\nPlease send a quote for a NYXINA performance.')+'\n\n'+vals.map((v,i)=>[tr('Név','Name'),'Email',tr('Helyszín','Venue'),tr('Dátum','Date'),tr('Szett (perc)','Set (minutes)'),tr('Létszám','Audience'),tr('Részletek','Details')][i]+': '+(v||'—')).join('\n')
 }
 form.onsubmit=e=>{
  e.preventDefault()
