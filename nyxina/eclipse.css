@@ -90,3 +90,17 @@ header{background:linear-gradient(#020513b5,transparent)}
 #world .ghost:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 29% 78%,#296fe335,transparent 42%),radial-gradient(ellipse at 87% 24%,#ff12482b,transparent 32%);mix-blend-mode:screen;animation:haze 8s ease-in-out infinite alternate}
 @keyframes haze{from{transform:translate(-5%,2%);opacity:.28}to{transform:translate(6%,-5%);opacity:.94}}
 @media(prefers-reduced-motion:reduce){#world .ghost:before{display:none}}
+#world #depth{z-index:2;mix-blend-mode:screen}
+#world .fly{z-index:3}
+#world #dust{z-index:4}
+#world .fly img{border-radius:1px;border-color:#ffcbb691;box-shadow:0 12px 35px #020007c9,0 0 24px #f0194873}
+#world .fly img:nth-child(even){border-color:#b4edff96;box-shadow:0 12px 35px #020007c9,0 0 24px #1e68ff75}
+@media(prefers-reduced-motion:no-preference){
+ .passage{height:232svh}
+ .hero .scroll span:last-child{animation:drift 1.65s ease-in-out infinite alternate}
+ .hero .intro h1:before{background-size:100% 160%;animation:write 1s .14s both,chrome 4s infinite alternate ease-in-out}
+ .heroLinks i{animation:beat 1.8s infinite ease-in-out}
+}
+@keyframes chrome{to{background-position:0 90%}}
+@keyframes drift{to{transform:translateY(8px)}}
+@keyframes beat{50%{filter:drop-shadow(0 0 6px #ff1c55);transform:scale(1.25)}}

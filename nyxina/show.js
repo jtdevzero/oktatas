@@ -1,7 +1,7 @@
 const $=q=>document.querySelector(q),motion=matchMedia('(prefers-reduced-motion: reduce)')
 const clamp=x=>Math.max(0,Math.min(x,1)),ease=x=>clamp(x)**2*(3-2*clamp(x))
 const dust=atmosphere($('#dust'))
-const depth=createDepth($('#depth'))
+const depth=createDepth($('#depth'),$('.fly'))
 const world=$('#world'),sky=$('#space')
 let gpu
 try{gpu=space(sky)}catch(e){console.warn(e)}
@@ -121,26 +121,29 @@ function render(ms){
  }
  low+=(pulse-low)*Math.min(1,dt*14)
  if(window.meterPaint)window.meterPaint(low,time)
- const progress=fade(.14,.81)
- if(flight)flight(w,h,quality,progress,x,y,time,low,reduce?0:fade(.13,.28)*(1-fade(.69,.86)))
+ const progress=fade(.12,.58)
+ const iris=fade(.038,.24),focus=w/h<1.04?50:71
+ const zoom=reduce?1:1.033+.48*iris+.025*Math.sin(time*1.09)+low*.018
+ const flightIn=fade(.37,.56)*(1-fade(.77,.925))
+ if(flight)flight(w,h,quality,progress,x,y,time,low,reduce?0:fade(.07,.22)*(1-fade(.43,.58)))
  const tunnel=reduce?0:fade(.06,.32)*(1-fade(.63,.98))+.48*fade(1.7,1.94)*(1-fade(2.21,2.77))
  const ring=fade(2.28,2.94)
- depth(time,p,x,y,pulse,ring,p<1?0:tunnel,reduce)
+ depth(time,p,x,y,pulse,ring,p<1?flightIn:tunnel,reduce,1-fade(.065,.19),fade(.12,.25)*(1-fade(.39,.5)),zoom)
  dust(time,p,x,y,pulse,ring,tunnel,reduce)
  const marker=String(stops.filter(offset=>s+h*.44>=offset).length+1+Number(s+h*.44>=labTop)).padStart(2,'0')
  if($('.markers span').textContent!==marker)$('.markers span').textContent=marker
- if((p>.54&&p<1.28)||p>1.7){const paint=sky.hidden?fallback:gpu;paint(time,p*17,x,y,0,pulse,ring)}
- const iris=fade(.04,.3),focus=w/h<1.04?50:71
+ if((p>.37&&p<1.28)||p>1.7){const paint=sky.hidden?fallback:gpu;paint(time,p*17,x,y,0,pulse,ring)}
+
  playback(!document.hidden&&!reduce&&p>.92&&p<1.14)
  control(second,!document.hidden&&!reduce&&p>1.01&&p<1.53)
- control(transition,!document.hidden&&!reduce&&p>.62&&p<.92)
+ control(transition,!document.hidden&&!reduce&&p>.24&&p<.61)
  const arena=$('.clubshot'),portrait=$('.ghost')
- arena.style.opacity=reduce?0:1-fade(.72,.93)
+ arena.style.opacity=reduce?0:(1-fade(.44,.67))
  arena.style.clipPath=iris>=1?'none':'circle('+(iris*100)+'% at '+(focus+(50-focus)*iris)+'% 39%)'
  arena.style.transform='translate3d('+x*14+'px,'+y*10+'px,0) scale('+(1.025+.62*progress)+')'
- transition.style.opacity=fade(.63,.78)
- portrait.style.opacity=1-fade(.21,.32)
- portrait.style.transform='translate3d('+x*12+'px,'+y*10+'px,0) scale('+(1.022+.48*iris)+')'
+ transition.style.opacity=fade(.31,.47)
+ portrait.style.opacity=1-fade(.17,.26)
+ portrait.style.transform='translate3d('+x*12+'px,'+y*10+'px,0) scale('+zoom+')'
  $('.face').style.setProperty('--video',reduce?0:fade(.96,1.04)*(1-fade(1.05,1.15)))
  if(window.sparks)window.sparks(time,low,reduce)
  if(window.shelfMotion)window.shelfMotion(reduce?1:fade(1.76,2))
