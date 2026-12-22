@@ -1,6 +1,12 @@
 {
  "events": [
   {
+   "time": "2026-12-22T06:32:46+01:00",
+   "type": "törölt járat",
+   "text": "W6 2301 (Wizz Air, induló, Dzsidda) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3528337931-W62301.html"
+  },
+  {
    "time": "2026-12-22T00:50:46+01:00",
    "type": "törölt járat",
    "text": "W6 2427 (Wizz Air, induló, Reykjavík KEF) törölve",
@@ -593,12 +599,6 @@
    "type": "légi késés ≥60 perc",
    "text": "W6 2267 (Wizz Air, induló, Bázel): 103 perc tényleges késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3520164240-W62267.html"
-  },
-  {
-   "time": "2026-12-17T14:47:03+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "W6 2222 (Wizz Air, érkező, London LGW): 119 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3520458668-W62222.html"
   }
  ]
 }
