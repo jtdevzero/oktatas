@@ -1,6 +1,7 @@
 const $=q=>document.querySelector(q),motion=matchMedia('(prefers-reduced-motion: reduce)')
 const clamp=x=>Math.max(0,Math.min(x,1)),ease=x=>clamp(x)**2*(3-2*clamp(x))
 const dust=atmosphere($('#dust'))
+const depth=createDepth($('#depth'),$('.fly'))
 const world=$('#world'),sky=$('#space')
 let gpu
 try{gpu=space(sky)}catch(e){console.warn(e)}
@@ -77,9 +78,10 @@ const tracks=[...document.querySelectorAll('.track img')]
 function request(){if(!frame&&!document.hidden)frame=requestAnimationFrame(render)}
 function measure(){
  w=world.clientWidth;h=world.clientHeight
- for(const el of [sky,backup,$('#dust')]){
+ for(const el of [sky,backup,$('#dust'),$('#depth')]){
  const ratio=Math.min(devicePixelRatio,(el===sky?1050:1400)/Math.max(w,h))
- el.width=Math.round(w*ratio);el.height=Math.round(h*ratio)
+ if(el.width!==Math.round(w*ratio))el.width=Math.round(w*ratio)
+  if(el.height!==Math.round(h*ratio))el.height=Math.round(h*ratio)
  }
  stops=['#live','#music','#sets','#tour','#social','#press','#booking'].map(q=>$(q).offsetTop)
  request()
@@ -98,16 +100,17 @@ function render(ms){
  if(audio&&!reduce){analyser.getByteTimeDomainData(data);for(const n of data)pulse=Math.max(pulse,Math.abs(n-128)/34)}
  const tunnel=reduce?0:fade(.06,.32)*(1-fade(.63,.98))+.48*fade(1.7,1.94)*(1-fade(2.21,2.77))
  const ring=(clubFirst?0:1-fade(.05,.4))+fade(2.28,2.94)
+ depth(time,p,x,y,pulse,ring,tunnel,reduce)
  dust(time,p,x,y,pulse,ring,tunnel,reduce)
  const marker=String(stops.filter(offset=>s+h*.44>=offset).length+1).padStart(2,'0')
  if($('.markers span').textContent!==marker)$('.markers span').textContent=marker
- if(p<1.28||p>1.7){const paint=sky.hidden?fallback:gpu;paint(time,p*17,x,y,tunnel,pulse,ring)}
- const iris=fade(.06,.56)
+ if(p<1.28||p>1.7){const paint=sky.hidden?fallback:gpu;paint(time,p*17,x,y,0,pulse,ring)}
+ const iris=fade(.035,.46)
  playback(!document.hidden&&!reduce&&p<.65)
  control(second,!document.hidden&&!reduce&&p>1.01&&p<1.53)
- $('.ghost').style.opacity=1-fade(clubFirst ? .11:.26,.62)
+ $('.ghost').style.opacity=1-fade(clubFirst ? .11:.12,.39)
  $('.ghost').style.transform='scale('+(reduce?1:1+iris*(clubFirst ? .45:1.1))+')'
- const face=fade(.48,.91)*(1-fade(1,1.31))
+ const face=fade(.65,.97)*(1-fade(1,1.31))
  $('.face').style.opacity=face
  $('.face').style.transform='translate3d('+x*14+'px,'+y*10+'px,0) scale('+(reduce?1:1+.32*(1-face))+')'
  $('.stage').style.opacity=fade(1.03,1.24)*(1-fade(1.4,1.52))
@@ -125,7 +128,8 @@ function render(ms){
  intro.style.transform='translateY('+Math.min(s,h)*.75+'px)'
  $('h1').style.transform='translate(-50%,-50%) scale('+(reduce?1:1+fade(0,.35)*2.5)+')'
  $('.rail i').style.transform='scaleY('+clamp(s/Math.max(1,document.documentElement.scrollHeight-h))+')'
- $('.sleeve').style.transform=reduce?'none':'translateY('+((2-p)*12)+'vh) rotate('+((p-2)*18)+'deg)'
+ const drift=clamp((2-p)*3)
+ $('.sleeve').style.transform=reduce?'none':'translateY('+(drift*16)+'vh) rotateX('+(10+drift*35-y*9)+'deg) rotateY('+(-9+drift*24+x*14)+'deg) rotateZ('+(-4-drift*11)+'deg)'
  $('.disc').style.transform=reduce?'none':'rotate('+(time*14+p*120)+'deg)'
 }
 new ResizeObserver(measure).observe($('main'))
@@ -169,7 +173,8 @@ function vinyl(index){
  $('#listen').href=btn.dataset.url
  $('#listen span').textContent=btn.textContent
  sleeve.src=track.src
- if(!motion.matches)sleeve.animate([{opacity:.38,transform:'rotateY(-24deg) rotateZ(-11deg)'},{opacity:1,transform:'rotateY(10deg) rotateZ(-6deg)'}],{duration:420,easing:'ease-out'})
+ $('.label').style.backgroundImage='url("'+track.src+'")'
+ if(!motion.matches&&!$('.sleeve').classList.contains('open'))sleeve.animate([{opacity:.38,transform:'rotateY(-24deg) rotateZ(-11deg)'},{opacity:1,transform:'rotateY(10deg) rotateZ(-6deg)'}],{duration:420,easing:'ease-out'})
 }
 tracks.forEach((img,i)=>img.parentNode.onclick=()=>vinyl(i))
 $('#forward').onclick=()=>vinyl(chosen+1)
@@ -184,6 +189,10 @@ cover.onpointerup=e=>{
  origin=undefined
 }
 cover.onpointercancel=()=>origin=undefined
+$('#flip').onclick=()=>{
+ const open=cover.classList.toggle('open')
+ $('#flip').setAttribute('aria-pressed',String(open))
+}
 vinyl(0)
 let noticeTimer
 $('#copy').onclick=async()=>{
