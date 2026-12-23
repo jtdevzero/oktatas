@@ -1,6 +1,72 @@
 {
  "events": [
   {
+   "time": "2026-12-23T20:57:09+01:00",
+   "type": "törölt járat",
+   "text": "W6 2372 (Wizz Air, érkező, Madrid MAD) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3530906197-W62372.html"
+  },
+  {
+   "time": "2026-12-23T20:57:09+01:00",
+   "type": "törölt járat",
+   "text": "W6 2292 (Wizz Air, érkező, Dortmund) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3530896819-W62292A.html"
+  },
+  {
+   "time": "2026-12-23T20:57:09+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2377 (Wizz Air, induló, Barcelona): 61 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530535984-W62377.html"
+  },
+  {
+   "time": "2026-12-23T20:57:09+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2574 (Wizz Air, érkező, Reykjavík KEF): 71 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3530899594-W62574.html"
+  },
+  {
+   "time": "2026-12-23T20:57:09+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W4 2335 (Wizz Air, induló, Milánó MXP): 75 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530727620-W42335.html"
+  },
+  {
+   "time": "2026-12-23T20:57:09+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2495 (Wizz Air, induló, Málta): 87 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530539415-W62495.html"
+  },
+  {
+   "time": "2026-12-23T20:57:09+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2205 (Wizz Air, induló, London LTN): 88 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530536639-W62205.html"
+  },
+  {
+   "time": "2026-12-23T20:57:09+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 2273 (Ryanair, induló, Málaga): 101 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530554417-FR2273.html"
+  },
+  {
+   "time": "2026-12-23T20:57:09+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2343 (Wizz Air, induló, Róma FCO): 110 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530731506-W62343.html"
+  },
+  {
+   "time": "2026-12-23T20:57:09+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2353 (Wizz Air, induló, Catania CTA): 121 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530729840-W62353.html"
+  },
+  {
+   "time": "2026-12-23T20:57:09+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2264 (Wizz Air, érkező, Nizza): 127 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3530729285-W62264.html"
+  },
+  {
    "time": "2026-12-23T15:02:15+01:00",
    "type": "légi késés ≥60 perc",
    "text": "W6 2422 (Wizz Air, érkező, Bergen): 60 perc várható késés",
@@ -533,72 +599,6 @@
    "type": "törölt járat",
    "text": "W6 2330 (Wizz Air, érkező, Tel-Aviv TLV) törölve",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3522769847-W62330.html"
-  },
-  {
-   "time": "2026-12-18T20:03:26+01:00",
-   "type": "törölt járat",
-   "text": "W6 2328 (Wizz Air, érkező, Tel-Aviv TLV) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3522758119-W62328.html"
-  },
-  {
-   "time": "2026-12-18T20:03:26+01:00",
-   "type": "törölt járat",
-   "text": "W6 3320 (Wizz Air, érkező, Berlin BER) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3522757009-W63320A.html"
-  },
-  {
-   "time": "2026-12-18T20:03:26+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 8492 (Ryanair, induló, Milánó MXP): 64 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3522407326-FR8492.html"
-  },
-  {
-   "time": "2026-12-18T20:03:26+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 8374 (Ryanair, induló, Manchester): 65 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3522680378-FR8374.html"
-  },
-  {
-   "time": "2026-12-18T20:03:26+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 8375 (Ryanair, érkező, Manchester): 67 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3522677600-FR8375.html"
-  },
-  {
-   "time": "2026-12-18T20:03:26+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 7596 (Ryanair, érkező, Athén): 69 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3522684259-FR7596.html"
-  },
-  {
-   "time": "2026-12-18T20:03:26+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 4275 (Ryanair, induló, Marseille): 78 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3522343432-FR4275.html"
-  },
-  {
-   "time": "2026-12-18T20:03:26+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 8394 (Ryanair, érkező, Barcelona): 83 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3522405105-FR8394.html"
-  },
-  {
-   "time": "2026-12-18T20:03:26+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 8393 (Ryanair, induló, Barcelona): 108 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3522409546-FR8393.html"
-  },
-  {
-   "time": "2026-12-18T20:03:26+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 2108 (Ryanair, induló, Milánó BGY): 130 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3522674270-FR2108.html"
-  },
-  {
-   "time": "2026-12-18T20:03:26+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 2107 (Ryanair, érkező, Milánó BGY): 133 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3522669174-FR2107.html"
   }
  ]
 }

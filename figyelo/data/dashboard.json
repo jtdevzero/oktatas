@@ -4,46 +4,16 @@
    "status": "ok",
    "data": {
     "current": {
-     "time": "2026-12-23T14:45",
-     "temp": 7.9,
-     "apparent": 4.5,
-     "code": 2,
-     "text": "Változóan felhős",
-     "wind": 14.0,
-     "wind_dir": 309,
-     "gust": 29.5
+     "time": "2026-12-23T20:45",
+     "temp": 5.3,
+     "apparent": 2.5,
+     "code": 0,
+     "text": "Derült",
+     "wind": 7.9,
+     "wind_dir": 328,
+     "gust": 18.7
     },
     "hourly": [
-     {
-      "time": "2026-12-23T14:00",
-      "temp": 8.1,
-      "pop": 5
-     },
-     {
-      "time": "2026-12-23T15:00",
-      "temp": 7.8,
-      "pop": 2
-     },
-     {
-      "time": "2026-12-23T16:00",
-      "temp": 7.2,
-      "pop": 0
-     },
-     {
-      "time": "2026-12-23T17:00",
-      "temp": 6.6,
-      "pop": 0
-     },
-     {
-      "time": "2026-12-23T18:00",
-      "temp": 6.2,
-      "pop": 0
-     },
-     {
-      "time": "2026-12-23T19:00",
-      "temp": 5.9,
-      "pop": 0
-     },
      {
       "time": "2026-12-23T20:00",
       "temp": 5.6,
@@ -56,38 +26,68 @@
      },
      {
       "time": "2026-12-23T22:00",
-      "temp": 4.8,
+      "temp": 5.1,
       "pop": 0
      },
      {
       "time": "2026-12-23T23:00",
-      "temp": 4.9,
+      "temp": 5.1,
       "pop": 0
      },
      {
       "time": "2026-12-24T00:00",
-      "temp": 4.0,
+      "temp": 4.5,
       "pop": 0
      },
      {
       "time": "2026-12-24T01:00",
-      "temp": 3.8,
+      "temp": 3.7,
       "pop": 0
      },
      {
       "time": "2026-12-24T02:00",
-      "temp": 4.0,
+      "temp": 4.4,
       "pop": 0
      },
      {
       "time": "2026-12-24T03:00",
-      "temp": 4.2,
+      "temp": 4.4,
+      "pop": 0
+     },
+     {
+      "time": "2026-12-24T04:00",
+      "temp": 4.5,
+      "pop": 0
+     },
+     {
+      "time": "2026-12-24T05:00",
+      "temp": 4.7,
+      "pop": 0
+     },
+     {
+      "time": "2026-12-24T06:00",
+      "temp": 4.4,
+      "pop": 0
+     },
+     {
+      "time": "2026-12-24T07:00",
+      "temp": 4.1,
+      "pop": 0
+     },
+     {
+      "time": "2026-12-24T08:00",
+      "temp": 3.7,
+      "pop": 0
+     },
+     {
+      "time": "2026-12-24T09:00",
+      "temp": 5.0,
       "pop": 0
      }
     ]
    },
-   "data_time": "2026-12-23T14:45:00",
-   "last_success": "2026-12-23T14:59:24+01:00",
+   "data_time": "2026-12-23T20:45:00",
+   "last_success": "2026-12-23T20:54:47+01:00",
    "fail_count": 0,
    "stale_after_min": 60,
    "sources": [
@@ -97,7 +97,7 @@
     ]
    ],
    "label": "Időjárás",
-   "last_attempt": "2026-12-23T14:59:24+01:00",
+   "last_attempt": "2026-12-23T20:54:47+01:00",
    "error": null
   },
   "hungaria": {
@@ -120,14 +120,17 @@
       "source": "BKK forgalmi hírek (tervezett változások)",
       "items": 48,
       "bodies": 0
+     },
+     {
+      "source": "Telex RSS",
+      "items": 50,
+      "bodies": 0
      }
     ],
-    "partial_errors": [
-     "Telex RSS: HTTP 403 – telex.hu"
-    ]
+    "partial_errors": []
    },
    "data_time": null,
-   "last_success": "2026-12-23T14:59:36+01:00",
+   "last_success": "2026-12-23T20:54:56+01:00",
    "fail_count": 0,
    "stale_after_min": 50,
    "sources": [
@@ -145,7 +148,7 @@
     ]
    ],
    "label": "Hungária körút",
-   "last_attempt": "2026-12-23T14:59:36+01:00",
+   "last_attempt": "2026-12-23T20:54:56+01:00",
    "error": null
   },
   "closures": {
@@ -280,7 +283,7 @@
     "partial_errors": []
    },
    "data_time": "2026-12-21T11:45:00",
-   "last_success": "2026-12-23T14:59:36+01:00",
+   "last_success": "2026-12-23T20:54:56+01:00",
    "fail_count": 0,
    "stale_after_min": 50,
    "sources": [
@@ -294,7 +297,7 @@
     ]
    ],
    "label": "Lezárások és BKK-változások",
-   "last_attempt": "2026-12-23T14:59:36+01:00",
+   "last_attempt": "2026-12-23T20:54:56+01:00",
    "error": null
   },
   "danube": {
@@ -1111,7 +1114,7 @@
     }
    },
    "data_time": "2026-12-22T15:00:41+01:00",
-   "last_success": "2026-12-23T14:59:39+01:00",
+   "last_success": "2026-12-23T20:54:57+01:00",
    "fail_count": 0,
    "stale_after_min": 60,
    "sources": [
@@ -1125,7 +1128,7 @@
     ]
    ],
    "label": "Hajózás",
-   "last_attempt": "2026-12-23T14:59:39+01:00",
+   "last_attempt": "2026-12-23T20:54:57+01:00",
    "error": null
   },
   "flights": {
@@ -1133,200 +1136,60 @@
    "data": {
     "delayed": [
      {
-      "id": "M3530187198",
-      "flight": "W6 2326",
+      "id": "M3530729285",
+      "flight": "W6 2264",
       "airline": "Wizz Air",
       "direction": "érkező",
-      "city": "Tel-Aviv TLV",
-      "planned": "2026-12-23T12:45:00+01:00",
-      "status": "Leszállt",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3530187198-W62326.html",
-      "last_update": "15:00",
-      "expected": "14:32",
-      "delay_min": 107,
-      "basis": "tényleges"
-     },
-     {
-      "id": "M3530344427",
-      "flight": "FR 7600",
-      "airline": "Ryanair",
-      "direction": "érkező",
-      "city": "Stockholm ARN",
-      "planned": "2026-12-23T15:30:00+01:00",
-      "status": "Késik",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3530344427-FR7600.html",
-      "last_update": "15:01",
-      "expected": "17:05",
-      "delay_min": 95,
-      "basis": "várható"
-     },
-     {
-      "id": "M3530051170",
-      "flight": "FR 4656",
-      "airline": "Ryanair",
-      "direction": "induló",
-      "city": "Marrakesh",
-      "planned": "2026-12-23T11:45:00+01:00",
-      "status": "Felszállt",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530051170-FR4656.html",
-      "last_update": "14:59",
-      "expected": "13:03",
-      "delay_min": 78,
-      "basis": "tényleges"
-     },
-     {
-      "id": "M3530199619",
-      "flight": "W6 2263",
-      "airline": "Wizz Air",
-      "direction": "induló",
       "city": "Nizza",
-      "planned": "2026-12-23T13:50:00+01:00",
-      "status": "Várható",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530199619-W62263.html",
-      "last_update": "15:00",
-      "expected": "15:00",
-      "delay_min": 70,
-      "basis": "várható"
-     },
-     {
-      "id": "M3530279745",
-      "flight": "W6 2327",
-      "airline": "Wizz Air",
-      "direction": "induló",
-      "city": "Tel-Aviv TLV",
-      "planned": "2026-12-23T14:20:00+01:00",
-      "status": "Várható",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530279745-W62327.html",
-      "last_update": "15:00",
-      "expected": "15:30",
-      "delay_min": 70,
-      "basis": "várható"
-     },
-     {
-      "id": "M3530196836",
-      "flight": "W6 3291",
-      "airline": "Wizz Air",
-      "direction": "érkező",
-      "city": "Bukarest BBU",
-      "planned": "2026-12-23T13:35:00+01:00",
+      "planned": "2026-12-23T18:25:00+01:00",
       "status": "Leszállt",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3530196836-W63291.html",
-      "last_update": "15:00",
-      "expected": "14:44",
-      "delay_min": 69,
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3530729285-W62264.html",
+      "last_update": "20:55",
+      "expected": "20:32",
+      "delay_min": 127,
       "basis": "tényleges"
      },
      {
-      "id": "M3530052280",
-      "flight": "W6 2291",
+      "id": "M3530729840",
+      "flight": "W6 2353",
       "airline": "Wizz Air",
       "direction": "induló",
-      "city": "Dortmund",
-      "planned": "2026-12-23T11:55:00+01:00",
+      "city": "Catania CTA",
+      "planned": "2026-12-23T18:40:00+01:00",
       "status": "Felszállt",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530052280-W62291.html",
-      "last_update": "14:59",
-      "expected": "13:01",
-      "delay_min": 66,
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530729840-W62353.html",
+      "last_update": "20:55",
+      "expected": "20:41",
+      "delay_min": 121,
       "basis": "tényleges"
      },
      {
-      "id": "M3530433984",
-      "flight": "W6 2422",
-      "airline": "Wizz Air",
-      "direction": "érkező",
-      "city": "Bergen",
-      "planned": "2026-12-23T16:45:00+01:00",
-      "status": "Késik",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3530433984-W62422.html",
-      "last_update": "15:01",
-      "expected": "17:45",
-      "delay_min": 60,
-      "basis": "várható"
-     },
-     {
-      "id": "M3530188308",
-      "flight": "W6 2483",
+      "id": "M3530731506",
+      "flight": "W6 2343",
       "airline": "Wizz Air",
       "direction": "induló",
-      "city": "Brassó",
-      "planned": "2026-12-23T12:55:00+01:00",
-      "status": "Felszállt",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530188308-W62483.html",
-      "last_update": "15:00",
-      "expected": "13:48",
-      "delay_min": 53,
-      "basis": "tényleges"
-     },
-     {
-      "id": "M3530277527",
-      "flight": "FR 8326",
-      "airline": "Ryanair",
-      "direction": "érkező",
-      "city": "Milánó MXP",
-      "planned": "2026-12-23T14:00:00+01:00",
-      "status": "Leszállt",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3530277527-FR8326.html",
-      "last_update": "15:00",
-      "expected": "14:53",
-      "delay_min": 53,
-      "basis": "tényleges"
-     },
-     {
-      "id": "M3530280300",
-      "flight": "FR 8325",
-      "airline": "Ryanair",
-      "direction": "induló",
-      "city": "Milánó MXP",
-      "planned": "2026-12-23T14:25:00+01:00",
+      "city": "Róma FCO",
+      "planned": "2026-12-23T19:00:00+01:00",
       "status": "Várható",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530280300-FR8325.html",
-      "last_update": "15:00",
-      "expected": "15:15",
-      "delay_min": 50,
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530731506-W62343.html",
+      "last_update": "20:55",
+      "expected": "20:50",
+      "delay_min": 110,
       "basis": "várható"
      },
      {
-      "id": "M3530450221",
-      "flight": "FR 2277",
+      "id": "M3530554417",
+      "flight": "FR 2273",
       "airline": "Ryanair",
       "direction": "induló",
-      "city": "Málta",
-      "planned": "2026-12-23T16:55:00+01:00",
-      "status": "Késik",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530450221-FR2277.html",
-      "last_update": "15:01",
-      "expected": "17:30",
-      "delay_min": 35,
-      "basis": "várható"
-     },
-     {
-      "id": "M3530278635",
-      "flight": "FR 80",
-      "airline": "Ryanair",
-      "direction": "induló",
-      "city": "Koppenhága",
-      "planned": "2026-12-23T14:10:00+01:00",
+      "city": "Málaga",
+      "planned": "2026-12-23T17:50:00+01:00",
       "status": "Felszállt",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530278635-FR80.html",
-      "last_update": "15:00",
-      "expected": "14:41",
-      "delay_min": 31,
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530554417-FR2273.html",
+      "last_update": "20:54",
+      "expected": "19:31",
+      "delay_min": 101,
       "basis": "tényleges"
-     },
-     {
-      "id": "M3530532656",
-      "flight": "FR 1421",
-      "airline": "Ryanair",
-      "direction": "érkező",
-      "city": "Barcelona",
-      "planned": "2026-12-23T17:10:00+01:00",
-      "status": "Késik",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3530532656-FR1421.html",
-      "last_update": "15:01",
-      "expected": "17:41",
-      "delay_min": 31,
-      "basis": "várható"
      },
      {
       "id": "M3530536639",
@@ -1335,27 +1198,232 @@
       "direction": "induló",
       "city": "London LTN",
       "planned": "2026-12-23T17:30:00+01:00",
-      "status": "Késik",
+      "status": "Felszállt",
       "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530536639-W62205.html",
-      "last_update": "15:01",
-      "expected": "18:00",
+      "last_update": "20:54",
+      "expected": "18:58",
+      "delay_min": 88,
+      "basis": "tényleges"
+     },
+     {
+      "id": "M3530539415",
+      "flight": "W6 2495",
+      "airline": "Wizz Air",
+      "direction": "induló",
+      "city": "Málta",
+      "planned": "2026-12-23T17:40:00+01:00",
+      "status": "Felszállt",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530539415-W62495.html",
+      "last_update": "20:54",
+      "expected": "19:07",
+      "delay_min": 87,
+      "basis": "tényleges"
+     },
+     {
+      "id": "M3530727620",
+      "flight": "W4 2335",
+      "airline": "Wizz Air",
+      "direction": "induló",
+      "city": "Milánó MXP",
+      "planned": "2026-12-23T18:10:00+01:00",
+      "status": "Felszállt",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530727620-W42335.html",
+      "last_update": "20:55",
+      "expected": "19:25",
+      "delay_min": 75,
+      "basis": "tényleges"
+     },
+     {
+      "id": "M3530899594",
+      "flight": "W6 2574",
+      "airline": "Wizz Air",
+      "direction": "érkező",
+      "city": "Reykjavík KEF",
+      "planned": "2026-12-23T22:30:00+01:00",
+      "status": "Késik",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3530899594-W62574.html",
+      "last_update": "20:56",
+      "expected": "23:41",
+      "delay_min": 71,
+      "basis": "várható"
+     },
+     {
+      "id": "M3530535984",
+      "flight": "W6 2377",
+      "airline": "Wizz Air",
+      "direction": "induló",
+      "city": "Barcelona",
+      "planned": "2026-12-23T17:25:00+01:00",
+      "status": "Felszállt",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530535984-W62377.html",
+      "last_update": "20:54",
+      "expected": "18:26",
+      "delay_min": 61,
+      "basis": "tényleges"
+     },
+     {
+      "id": "M3530538305",
+      "flight": "FR 1422",
+      "airline": "Ryanair",
+      "direction": "induló",
+      "city": "Barcelona",
+      "planned": "2026-12-23T17:35:00+01:00",
+      "status": "Felszállt",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530538305-FR1422.html",
+      "last_update": "20:54",
+      "expected": "18:34",
+      "delay_min": 59,
+      "basis": "tényleges"
+     },
+     {
+      "id": "M3530450221",
+      "flight": "FR 2277",
+      "airline": "Ryanair",
+      "direction": "induló",
+      "city": "Málta",
+      "planned": "2026-12-23T16:55:00+01:00",
+      "status": "Felszállt",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530450221-FR2277.html",
+      "last_update": "20:54",
+      "expected": "17:52",
+      "delay_min": 57,
+      "basis": "tényleges"
+     },
+     {
+      "id": "M3530902926",
+      "flight": "W6 2496",
+      "airline": "Wizz Air",
+      "direction": "érkező",
+      "city": "Málta",
+      "planned": "2026-12-23T22:55:00+01:00",
+      "status": "Késik",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3530902926-W62496.html",
+      "last_update": "20:56",
+      "expected": "23:47",
+      "delay_min": 52,
+      "basis": "várható"
+     },
+     {
+      "id": "M3530538860",
+      "flight": "W4 2336",
+      "airline": "Wizz Air",
+      "direction": "érkező",
+      "city": "Milánó MXP",
+      "planned": "2026-12-23T17:35:00+01:00",
+      "status": "Leszállt",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3530538860-W42336.html",
+      "last_update": "20:55",
+      "expected": "18:17",
+      "delay_min": 42,
+      "basis": "tényleges"
+     },
+     {
+      "id": "M3530733727",
+      "flight": "W6 2315",
+      "airline": "Wizz Air",
+      "direction": "induló",
+      "city": "Berlin BER",
+      "planned": "2026-12-23T19:50:00+01:00",
+      "status": "Felszállt",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530733727-W62315.html",
+      "last_update": "20:55",
+      "expected": "20:29",
+      "delay_min": 39,
+      "basis": "tényleges"
+     },
+     {
+      "id": "M3530897929",
+      "flight": "FR 2278",
+      "airline": "Ryanair",
+      "direction": "érkező",
+      "city": "Málta",
+      "planned": "2026-12-23T22:00:00+01:00",
+      "status": "Késik",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3530897929-FR2278.html",
+      "last_update": "20:56",
+      "expected": "22:38",
+      "delay_min": 38,
+      "basis": "várható"
+     },
+     {
+      "id": "M3530533764",
+      "flight": "FR 8012",
+      "airline": "Ryanair",
+      "direction": "induló",
+      "city": "Alicante",
+      "planned": "2026-12-23T17:20:00+01:00",
+      "status": "Felszállt",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530533764-FR8012.html",
+      "last_update": "20:54",
+      "expected": "17:56",
+      "delay_min": 36,
+      "basis": "tényleges"
+     },
+     {
+      "id": "M3530537194",
+      "flight": "W6 2403",
+      "airline": "Wizz Air",
+      "direction": "induló",
+      "city": "Stockholm ARN",
+      "planned": "2026-12-23T17:30:00+01:00",
+      "status": "Felszállt",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530537194-W62403.html",
+      "last_update": "20:54",
+      "expected": "18:05",
+      "delay_min": 35,
+      "basis": "tényleges"
+     },
+     {
+      "id": "M3530907307",
+      "flight": "W6 2316",
+      "airline": "Wizz Air",
+      "direction": "érkező",
+      "city": "Berlin BER",
+      "planned": "2026-12-23T23:25:00+01:00",
+      "status": "Késik",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3530907307-W62316.html",
+      "last_update": "20:56",
+      "expected": "23:55",
       "delay_min": 30,
       "basis": "várható"
      }
     ],
-    "cancelled": [],
+    "cancelled": [
+     {
+      "id": "M3530896819",
+      "flight": "W6 2292",
+      "airline": "Wizz Air",
+      "direction": "érkező",
+      "city": "Dortmund",
+      "planned": "2026-12-23T22:00:00+01:00",
+      "status": "Törölve",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3530896819-W62292A.html",
+      "last_update": "20:56"
+     },
+     {
+      "id": "M3530906197",
+      "flight": "W6 2372",
+      "airline": "Wizz Air",
+      "direction": "érkező",
+      "city": "Madrid MAD",
+      "planned": "2026-12-23T23:15:00+01:00",
+      "status": "Törölve",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3530906197-W62372.html",
+      "last_update": "20:56"
+     }
+    ],
     "checked_counts": {
-     "Wizz Air": 68,
-     "Ryanair": 69
+     "Wizz Air": 36,
+     "Ryanair": 35
     },
     "threshold_min": 30,
-    "window_from": "2026-12-23T10:59:24+01:00",
-    "window_to": "2026-12-23T20:59:24+01:00",
-    "source_last_update": "15:02",
+    "window_from": "2026-12-23T16:54:46+01:00",
+    "window_to": "2026-12-24T02:54:46+01:00",
+    "source_last_update": "20:56",
     "partial_errors": []
    },
-   "data_time": "2026-12-23T15:02:15+01:00",
-   "last_success": "2026-12-23T15:02:15+01:00",
+   "data_time": "2026-12-23T20:57:08+01:00",
+   "last_success": "2026-12-23T20:57:08+01:00",
    "fail_count": 0,
    "stale_after_min": 50,
    "sources": [
@@ -1365,15 +1433,15 @@
     ]
    ],
    "label": "Légi késések",
-   "last_attempt": "2026-12-23T15:02:15+01:00",
+   "last_attempt": "2026-12-23T20:57:08+01:00",
    "error": null
   },
   "overflights": {
    "status": "ok",
    "data": {
-    "snapshot_time": "2026-12-23T15:02:15+01:00",
+    "snapshot_time": "2026-12-23T20:57:09+01:00",
     "source": "adsb.lol",
-    "airborne_checked": 2,
+    "airborne_checked": 0,
     "hits": [],
     "recent": [],
     "max_dist_m": 300,
@@ -1382,8 +1450,8 @@
      "length_km": 9.43
     }
    },
-   "data_time": "2026-12-23T15:02:15+01:00",
-   "last_success": "2026-12-23T15:02:15+01:00",
+   "data_time": "2026-12-23T20:57:09+01:00",
+   "last_success": "2026-12-23T20:57:09+01:00",
    "fail_count": 0,
    "stale_after_min": 50,
    "sources": [
@@ -1401,7 +1469,7 @@
     ]
    ],
    "label": "Átrepülések",
-   "last_attempt": "2026-12-23T15:02:15+01:00",
+   "last_attempt": "2026-12-23T20:57:09+01:00",
    "error": null
   },
   "cameras": {
@@ -1432,74 +1500,74 @@
    "error": null
   },
   "news": {
-   "status": "error",
+   "status": "ok",
    "data": {
     "items": [
      {
-      "title": "Orosz légicsapásokban legkevesebb heten meghaltak a karácsonyi tűzszünet előestéjén Ukrajnában",
-      "url": "https://telex.hu/kulfold/2026/12/23/orosz-legicsapasokban-legkevesebb-heten-meghaltak-a-karacsonyi-tuzszunet-eloestejen-ukrajnaban",
-      "published": "2026-12-23T06:38:32+01:00",
+      "title": "Baka András aláírta a GVH átalakításáról szóló törvényt, januárban távozik a hivatal vezetése",
+      "url": "https://telex.hu/belfold/2026/12/23/baka-andras-alairta-gvh-atalakitas-torveny-januar",
+      "published": "2026-12-23T20:53:23+01:00",
+      "category": "Belföld"
+     },
+     {
+      "title": "Nyolc év börtönre ítélték a volt holland válogatott focistát kokaincsempészet és késelés miatt",
+      "url": "https://telex.hu/kulfold/2026/12/23/nyolc-ev-borton-holland-valogatott-focista-kokaincsempeszet-keseles",
+      "published": "2026-12-23T20:31:37+01:00",
       "category": "Külföld"
      },
      {
-      "title": "Annyira részeg volt Bam Margera, a Jackass egykori sztárja, hogy a benzinkútnál rendőrt hívtak rá",
-      "url": "https://telex.hu/after/2026/12/23/annyira-reszeg-volt-bam-margera-a-jackass-egykori-sztarja-hogy-a-benzinkutnal-rendort-hivtak-ra",
-      "published": "2026-12-23T06:29:15+01:00",
+      "title": "Idén is szétosztja a megmaradt egészségügyi forrásokat a NEAK, kiderült, ki kap belőle",
+      "url": "https://telex.hu/belfold/2026/12/23/neak-halottszallitas-betegszallitas-tamogatas-dontes",
+      "published": "2026-12-23T20:23:52+01:00",
+      "category": "Belföld"
+     },
+     {
+      "title": "„Látszott, hogy nem tud ülni már a széken” – meghalt egy 47 éves nő a Bajcsy-Zsilinszky Kórház sürgősségi osztályának várójában",
+      "url": "https://telex.hu/belfold/2026/12/23/bajcsy-zsilinszky-korhaz-varo-halaleset-surgossegi-47-eves-no",
+      "published": "2026-12-23T20:03:52+01:00",
+      "category": "Belföld"
+     },
+     {
+      "title": "Mit lehet kezdeni a Harry Potterrel az alkotója ámokfutása után?",
+      "url": "https://telex.hu/after/2026/12/23/harry-potter-sorozat-jk-rowling-botrany-bojkott-iro",
+      "published": "2026-12-23T20:01:53+01:00",
       "category": "After"
      },
      {
-      "title": "Az USA nem készül azonnali beavatkozásra Iránnal szemben, közölte Trump az új izraeli vezetővel való találkozása után",
-      "url": "https://telex.hu/kulfold/2026/12/23/az-usa-nem-keszul-azonnali-beavatkozasra-irannal-szemben-kozolte-trump-az-uj-izraeli-vezetovel-valo-talalkozasa-utan",
-      "published": "2026-12-23T06:05:16+01:00",
+      "title": "Magyar Péter: Lehet, hogy én is vágyom titkon a normális, hétköznapi életre",
+      "url": "https://telex.hu/belfold/2026/12/23/magyar-peter-keri-laszlo-interju-hetkoznapi-elet-kontroll",
+      "published": "2026-12-23T19:53:52+01:00",
+      "category": "Belföld"
+     },
+     {
+      "title": "Kibérelte a kapubeállót elálló kocsit, így oldotta meg a patthelyzetet egy zuglói rendész",
+      "url": "https://telex.hu/zacc/2026/12/23/zuglo-onkormanyzat-rendeszet-autoberles-megoldas",
+      "published": "2026-12-23T19:14:23+01:00",
+      "category": "Zacc"
+     },
+     {
+      "title": "Egy magyar férfi 36 év után találkozott az életét megmentő ausztrál sebésszel",
+      "url": "https://telex.hu/kulfold/2026/12/23/magyar-ferfi-brisbane-mutet-talalkozik-orvos-ausztralia",
+      "published": "2026-12-23T19:13:06+01:00",
       "category": "Külföld"
      },
      {
-      "title": "Clint Eastwood nemcsak filmsztár volt, ő maga volt Hollywood",
-      "url": "https://telex.hu/after/2026/12/23/clint-eastwood-nemcsak-filmsztar-volt-o-maga-volt-hollywood",
-      "published": "2026-12-23T05:48:34+01:00",
+      "title": "Ha el akarjuk mesélni a gyerekeinknek, hogy miben éltünk, ezeket a zenéket mutatjuk nekik",
+      "url": "https://telex.hu/after/2026/12/23/2026-a-magyar-zeneben-beton-hofi-dzsudlo-pogany-indulo-krubi-sisi-abase-carson-coma",
+      "published": "2026-12-23T18:41:42+01:00",
       "category": "After"
      },
      {
-      "title": "Meghalt Clint Eastwood",
-      "url": "https://telex.hu/after/2026/12/23/meghalt-clint-eastwood",
-      "published": "2026-12-23T05:09:48+01:00",
-      "category": "After"
-     },
-     {
-      "title": "Hogyan lett a Jézuskából ajándékhozó, és hol várják az angyalt karácsonykor a gyerekek?",
-      "url": "https://telex.hu/eszkombajn/2026/12/23/angyaljaras-jezuska-karacsony-ajandekozas-hagyomany-erdely",
-      "published": "2026-12-23T04:59:48+01:00",
-      "category": "Észkombájn"
-     },
-     {
-      "title": "Új mérföldkő: először sikerült a SpaceX-nek befognia a Starship mindkét fokozatát egyetlen tesztrepülés során",
-      "url": "https://telex.hu/techtud/2026/12/23/spacex-starship-hordozoraketa-sikeres-befogas-tesztrepules-soran",
-      "published": "2026-12-23T04:50:02+01:00",
-      "category": "Techtud"
-     },
-     {
-      "title": "Itthon is tiltakoztak ellenük, de az uniós vezetők szerint a függetlenségünk múlik rajtuk",
-      "url": "https://telex.hu/g7/vallalat/2026/12/23/eu-adatkozpont-szamitasi-kapacitas-mesterseges-intelligencia-geopolitika-fuggetlenseg-fenntarthatosag",
-      "published": "2026-12-23T04:50:01+01:00",
-      "category": "Vállalat"
-     },
-     {
-      "title": "Mesterséges intelligenciával módosították a Michael Jackson-filmet, miután ki kellett vágni belőle a molesztálási vádakat",
-      "url": "https://telex.hu/after/2026/12/22/michael-jackson-michael-eletrajzi-film-mesterseges-intelligencia-deadline",
-      "published": "2026-12-22T22:29:15+01:00",
-      "category": "After"
-     },
-     {
-      "title": "Szerbiai robbanás: nem biztos, hogy a távozó vagy az új szerb vezetésnek érdeke felvállalnia a konfliktust",
-      "url": "https://telex.hu/kulfold/2026/12/22/prva-iskra-baric-szerbiai-robbanoanyag-robbanas-jojart-orosz-szal-new-york-times",
-      "published": "2026-12-22T22:17:12+01:00",
-      "category": "Külföld"
+      "title": "Minden karácsonyi receptünk, egyben",
+      "url": "https://telex.hu/gasztro/2026/12/23/minden-karacsonyi-receptunk-egyben",
+      "published": "2026-12-23T18:35:17+01:00",
+      "category": "Gasztro"
      }
     ]
    },
-   "data_time": "2026-12-23T06:38:32+01:00",
-   "last_success": "2026-12-23T07:15:14+01:00",
-   "fail_count": 1,
+   "data_time": "2026-12-23T20:53:23+01:00",
+   "last_success": "2026-12-23T20:57:09+01:00",
+   "fail_count": 0,
    "stale_after_min": 60,
    "sources": [
     [
@@ -1508,18 +1576,18 @@
     ]
    ],
    "label": "Hírek",
-   "last_attempt": "2026-12-23T15:02:15+01:00",
-   "error": "HTTP 403 – telex.hu"
+   "last_attempt": "2026-12-23T20:57:09+01:00",
+   "error": null
   }
  },
  "schema": 1,
- "generated_at": "2026-12-23T15:02:15+01:00",
- "fingerprint": "a458257020f30eb3",
+ "generated_at": "2026-12-23T20:57:09+01:00",
+ "fingerprint": "37b97d543191b808",
  "write_reason": "érdemi változás",
  "agent": {
   "interval_min": 10,
   "heartbeat_min": 30,
   "page": "https://jtdevzero.github.io/oktatas/figyelo/",
-  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/51350053337"
+  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/51424255164"
  }
 }
