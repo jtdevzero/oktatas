@@ -151,3 +151,4 @@ html{background:#03030b}
 #sets,#tour,#social,#press,#music{background:linear-gradient(95deg,#030310ed,#04051ab5 70%,#060416ac)}
 #sets,#tour,#social,#press{isolation:isolate}
 #booking{background:linear-gradient(transparent,#060513 14%,#03030b)}
+.fly img,.fly img:nth-child(even){border:1px solid #ffffff3d;border-radius:2px;box-shadow:0 24px 54px #020009bd;mask-image:linear-gradient(transparent,#000 9%,#000 85%,transparent)}

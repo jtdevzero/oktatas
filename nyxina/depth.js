@@ -31,50 +31,57 @@ function createDepth(canvas,wall){
    if(j===0||j===n)line(path,hue,level*.07,7)
   }
  }
- // Sample a curving centreline ahead of the camera in world coordinates.
+ // Blend overlapping shells in logarithmic depth, keeping the eclipse fixed at infinity.
  let distance=0
+ const cloud=new Image()
+ let texture
+ cloud.onload=()=>{
+  texture=document.createElement('canvas')
+  const n=texture.width=texture.height=lightMode?896:1400,c=texture.getContext('2d')
+  c.drawImage(cloud,0,0,n,n)
+  const mask=c.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2)
+  mask.addColorStop(0,'#0000');mask.addColorStop(.14,'#000');mask.addColorStop(.55,'#000');mask.addColorStop(1,'#0000')
+  c.globalCompositeOperation='destination-in';c.fillStyle=mask;c.fillRect(0,0,n,n)
+ }
+ cloud.src='corona.webp'
  function corridor(amount,dx,dy){
-  const z=distance+time*1.35
-  const n=lightMode?32:48,count=lightMode?24:32
-  const size=min(W,H),radius=size*1.22
-  const pathX=v=>sin(v*.19)*.14+sin(v*.074)*.12
-  const pathY=v=>cos(v*.145)*.12
-  const rings=[]
-  for(let j=0;j<count;j++){
-   const id=Math.floor(z)+1+j,d=id-z,r=radius/d
-   const x=ox+size*(pathX(id)-pathX(z)+dx*.12)*min(1,d/6)
-   const y=oy+size*(pathY(id)-pathY(z)+dy*.09)*min(1,d/6)
-   const angle=id*.13+time*.16+.17*sin(z*.23)
-   const pts=[]
-   for(let i=0;i<n;i++){
-    const a=tau*i/n+angle,k=r*(1+.061*sin(4*a-id*.46)+.042*cos(3*a+id*.25)+beat*.025)
-    pts.push([x+k*cos(a),y+k*sin(a)])
-   }
-   rings.push({id,d,x,y,pts})
-  }
-  const end={x:ox+size*(pathX(z+count)-pathX(z)+dx*.12),y:oy+size*(pathY(z+count)-pathY(z)+dy*.09)}
-  const glow=g.createRadialGradient(end.x,end.y,0,end.x,end.y,size*.38)
-  glow.addColorStop(0,'#03020d');glow.addColorStop(.2,'#4833bf');glow.addColorStop(1,'#13061600')
-  g.globalAlpha=amount*.48;g.fillStyle=glow;g.fillRect(0,0,W,H)
-  for(let i=0;i<n;i++){
-   const hue=i%8<4?'#ff3465':'#519fff'
-   const thread=rings.map(r=>r.pts[i])
-   line(thread,hue,amount*(i%4?.19:.63),i%4?.8:1.55)
-   if(i%4===0)line(thread,hue,amount*.09,9)
-   const j=((i*7-Math.floor(z))%count+count)%count
-   if(j>0&&j<count-1)line([thread[j],thread[j+1]],'#d3eaff',amount*.72*min(1,j/3,(count-1-j)/3),1.4)
-  }
-  for(const {id,d,pts} of rings.reverse()){
-   const strength=amount*ease((d-.55)/1.7)*ease((count-d)/(count*.61))
-   const hue=id%8<4?'#ff164f':'#266fff'
-   const width=min(3,5/d)
-   if(d<9)line(pts,hue,strength*.1,10*width,true)
-   line(pts,hue,strength*(id%3?.47:.95),width*1.35,true)
-   for(let j=0;j<4;j++){
-    const i=(j*n/4+id)%n
-    line([pts[i],pts[(i+1)%n]],'#ffcfe9',strength,width*.8)
+  const z=distance*.076+time*.085,size=min(W,H)
+  const X=ox+size*(.028*sin(z*1.6)+dx*.09),Y=oy+size*(.09*cos(z*1.34)+dy*.07)
+  const R=size*(.091+.004*sin(z*3)+beat*.004)
+  g.save()
+  g.translate(X,Y)
+  if(texture){
+   for(let j=0;j<3;j++){
+    const u=(z+j/3)%1,r=size*.33*2**(u*2.6)
+    g.save()
+    g.rotate(.22*z-.62*u+.36*sin((z-u)*3))
+    g.scale(1.05,.94)
+    g.globalAlpha=amount*.85*sin(Math.PI*u)**2
+    g.drawImage(texture,-r,-r,r*2,r*2)
+    g.restore()
    }
   }
+  for(let i=0;i<(lightMode?155:320);i++){
+   const u=(i*.618034+z*.65)%1,a=i*4.74+z*.24-u*.68
+   const r=R*12**u,l=r*(.008+.06*u*u)
+   const x=r*cos(a),y=r*sin(a)
+   g.globalAlpha=amount*sin(u*Math.PI)**2*(i%9?.4:.9)
+   g.strokeStyle=i%3?'#b7d6ff':'#ff9679'
+   g.lineWidth=(i%5?.7:1.55)
+   g.beginPath();g.moveTo(x,y);g.lineTo(x+l*cos(a-.35),y+l*sin(a-.35));g.stroke()
+  }
+  if(amount<.69){g.restore();return}
+  const intensity=ease((amount-.69)/.31)
+  const halo=g.createRadialGradient(0,0,0,0,0,R*2.5)
+  for(const [p,c] of [[0,'#010108'],[.382,'#04020b'],[.4,'#fff6dc'],[.413,'#ff815a'],[.45,'#f32936bb'],[.57,'#ad0e2844'],[1,'#ff192000']])halo.addColorStop(p,c)
+  g.globalCompositeOperation='source-over'
+  g.globalAlpha=intensity;g.fillStyle=halo;g.fillRect(-3*R,-3*R,6*R,6*R)
+  g.globalCompositeOperation='lighter'
+  g.rotate(-.8+z*.65)
+  g.drawImage(flare,R*.36,-R*.64,R*1.28,R*1.28)
+  g.drawImage(flare,-R,-R*.025,R*4,R*.05)
+  g.restore()
+  g.globalAlpha=1
  }
  // Position the light paths in the same cover coordinates as the portrait.
  const flare=document.createElement('canvas')
@@ -159,7 +166,7 @@ function createDepth(canvas,wall){
    if(!visible)continue
    const opacity=ease((delta+.71)/.5)*ease((.87-delta)/.53)
    const distance=1-delta*.77
-   const x=(small?22:27)*side/distance+dx*3
+   const x=(small?26:27)*side/distance+dx*3
    const y=((i%3-1)*(small?13:10)+dy*5+2.6*sin(time*1.37+i))/distance
    node.style.opacity=opacity
    node.style.transform='translate3d(calc(-50% + '+x+'vw),calc(-50% + '+y+'vh),0) scale('+(1/distance)+') perspective(760px) rotateY('+(-side*(34+delta*8))+'deg) rotateZ('+(side*3)+'deg)'
