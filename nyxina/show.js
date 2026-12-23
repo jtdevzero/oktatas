@@ -12,10 +12,8 @@ sky.addEventListener('webglcontextlost',e=>{e.preventDefault();sky.hidden=true;b
 sky.addEventListener('webglcontextrestored',()=>{gpu=space(sky);sky.hidden=!gpu;backup.hidden=!!gpu;request()})
 let audio,analyser,data,timer
 let step,nextBeat,noise,filter,master
-const settings={tempo:125,cut:9000,volume:65},layers={kick:true,bass:true,hat:true,keys:true}
 function syncPower(on){
- for(const el of [$('#sound'),$('#power')])el.setAttribute('aria-pressed',String(on))
- $('#power').textContent=on?'Ⅱ Beat':'▶ Beat'
+ $('#sound').setAttribute('aria-pressed',String(on))
  request()
 }
 function sequence(){
@@ -30,15 +28,15 @@ function sequence(){
    amp.gain.setValueAtTime(0,at);amp.gain.linearRampToValueAtTime(level,at+.004);amp.gain.exponentialRampToValueAtTime(.0001,at+duration)
    source.connect(amp).connect(filter);source.start(at);source.stop(at+duration+.01)
   }
-  if(layers.kick&&i%4===0)note(149,48,.26,.4)
-  if(layers.hat&&(i%4===2||i===15||i===29))note(0,0,i%4===2?.055:.025,.08)
-  if(layers.hat&&i%8===4)note(0,0,.048,.15)
-  if(layers.bass&&[2,6,9,10,14,18,22,25,27,30].includes(i)){
+  if(i%4===0)note(149,48,.26,.4)
+  if((i%4===2||i===15||i===29))note(0,0,i%4===2?.055:.025,.08)
+  if(i%8===4)note(0,0,.048,.15)
+  if([2,6,9,10,14,18,22,25,27,30].includes(i)){
    const hz=i<16?55:i<24?65.406:49
    note(hz,hz,.13,.21,'triangle')
   }
-  if(layers.keys&&(i===2||i===18))for(const hz of (i===2?[220,261.63,329.63]:[261.63,329.63,392]))note(hz,hz,.024,1.3)
-  step++;nextBeat+=15/settings.tempo
+  if((i===2||i===18))for(const hz of (i===2?[220,261.63,329.63]:[261.63,329.63,392]))note(hz,hz,.024,1.3)
+  step++;nextBeat+=.12
  }
 }
 function silence(){
@@ -46,12 +44,11 @@ function silence(){
 }
 $('#sound').onclick=async()=>{
  if(audio)return silence()
- $('#audioStatus').textContent=''
  $('#embed').replaceChildren();$('#setPlayer').replaceChildren();$('#screen').hidden=false
- if(!window.AudioContext){$('#audioStatus').textContent='Web Audio unavailable';return}
+ if(!window.AudioContext)return
  audio=new AudioContext();analyser=audio.createAnalyser();analyser.fftSize=2048
- filter=audio.createBiquadFilter();filter.frequency.value=settings.cut
- master=audio.createGain();master.gain.value=settings.volume/100
+ filter=audio.createBiquadFilter();filter.frequency.value=9000
+ master=audio.createGain();master.gain.value=.65
  filter.connect(master).connect(analyser)
  data=new Uint8Array(512);analyser.connect(audio.destination)
  const instance=audio;try{await instance.resume()}catch{if(instance===audio)silence();return}if(instance!==audio)return
@@ -90,7 +87,7 @@ function control(el,visible){
 }
 function playback(visible){control(video,visible);if(document.hidden){control(second,false);control(transition,false)}}
 let quality=navigator.connection?.saveData ? .58 : lightMode ? .72 : 1,slow=0,flight,low=0
-let lastScroll=-1,totalScroll,w,h,stops,labTop,position,prev,frame=0,time=0
+let lastScroll=-1,totalScroll,w,h,stops,position,prev,frame=0,time=0
 const tracks=[...document.querySelectorAll('.track img')]
 function request(){if(!frame&&!document.hidden)frame=requestAnimationFrame(render)}
 function measure(){
@@ -102,7 +99,6 @@ function measure(){
  }
  lastScroll=-1
  totalScroll=Math.max(1,document.documentElement.scrollHeight-h)
- labTop=$('#lab').offsetTop
  stops=['#live','#music','#sets','#tour','#social','#press','#booking'].map(q=>$(q).offsetTop)
  request()
 }
@@ -113,23 +109,18 @@ function render(ms){
  const dt=prev==null?0:Math.min(.064,(ms-prev)/1000);prev=ms
  const [a,b,,,,press,d]=stops,s=Math.max(0,scrollY),reduce=motion.matches
  // Keep scrolling native. Stop the full-screen scene once the opaque sections cover it.
- const covered=s>=labTop-1
+ const covered=s>=stops[2]-1
  if(covered!==world.classList.contains('rest'))world.classList.toggle('rest',covered)
  if(s!==lastScroll){
   lastScroll=s
   $('.rail i').style.transform='scaleY('+clamp(s/totalScroll)+')'
-  const marker=String(stops.filter(offset=>s+h*.44>=offset).length+1+Number(s+h*.44>=labTop)).padStart(2,'0')
+  const marker=String(stops.filter(offset=>s+h*.44>=offset).length+1).padStart(2,'0')
   if($('.markers span').textContent!==marker)$('.markers span').textContent=marker
  }
  if(covered){
   position=2
   for(const el of active)control(el,false)
-  if(audio&&!reduce&&s<stops[2]){
-   analyser.getByteFrequencyData(data)
-   low+=(Math.max(...data.slice(1,6))/255-low)*Math.min(1,dt*14)
-   time+=dt;request()
-  }else low=0
-  if(s<stops[2]&&window.meterPaint)window.meterPaint(low,time)
+  low=0
   return
  }
  const target=s<a?s/a:s<b?1+(s-a)/(b-a):2+.32*clamp((s-b)/(press-b))
@@ -144,7 +135,6 @@ function render(ms){
   pulse=Math.max(...data.slice(1,6))/255
  }
  low+=(pulse-low)*Math.min(1,dt*14)
- if(window.meterPaint&&s+h>=labTop&&s<stops[2])window.meterPaint(low,time)
  const progress=fade(.12,.58)
  const iris=fade(.038,.24),focus=w/h<1.04?50:71
  const zoom=reduce?1:1.033+.48*iris+.025*Math.sin(time*1.09)+low*.018

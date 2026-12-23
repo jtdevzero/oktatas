@@ -4,39 +4,6 @@ $('.halo').decode().then(enter,enter)
 if(motion.matches||location.hash)enter()
 setTimeout(enter,1450)
 
-for(const [key,name,min,max,stepSize,unit] of [['tempo','Tempo',95,155,1,'BPM'],['cut','Low pass',100,16000,50,'Hz'],['volume','Master',0,100,1,'%']]){
- const label=document.createElement('label')
- label.innerHTML=name+'<b></b><input type="range" min="'+min+'" max="'+max+'" step="'+stepSize+'" value="'+settings[key]+'">'
- const range=label.querySelector('input')
- range.oninput=()=>{
-  settings[key]=Number(range.value)
-  label.querySelector('b').textContent=range.value+' '+unit
-  if(audio){
-   master.gain.setTargetAtTime(settings.volume/100,audio.currentTime,.025)
-   filter.frequency.setTargetAtTime(settings.cut,audio.currentTime,.025)
-  }
- }
- range.oninput();$('#knobs').append(label)
-}
-for(const pad of document.querySelectorAll('[data-layer]'))pad.onclick=()=>{
- const key=pad.dataset.layer
- layers[key]=!layers[key];pad.setAttribute('aria-pressed',String(layers[key]))
-}
-$('#power').onclick=()=>$('#sound').click()
-const meter=$('#meter').getContext('2d')
-let last=-1
-window.meterPaint=(power,t)=>{
- if(t-last<.03&&audio&&!motion.matches)return
- last=t
- meter.clearRect(0,0,500,96)
- for(let i=0;i<62;i++){
-  const h=audio&&!motion.matches?3+data[Math.floor(Math.pow(i/62,2)*315)]*.34:5+Math.abs(Math.sin(i*.22)*Math.cos(i*.51))*42
-  meter.fillStyle=i<24?'#ff3e67':'#82cfff'
-  meter.fillRect(i*8,48-h/2,4,h)
- }
- $('#lab').style.setProperty('--bass',motion.matches?0:power.toFixed(2))
-}
-window.meterPaint(0,0)
 function preview(){$('#review pre').textContent=brief()}
 form.addEventListener('input',preview)
 $('#review').ontoggle=preview

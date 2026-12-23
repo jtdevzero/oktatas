@@ -23,7 +23,7 @@ $('#gnext').onclick=()=>slide(1)
 $('#gprev').onclick=()=>slide(-1)
 const bursts=[],surface=$(lightMode?'#depth':'#dust'),ink=surface.getContext('2d')
 addEventListener('pointerdown',e=>{
- if(motion.matches||e.target.closest('button,a,input,dialog,summary,textarea')||scrollY>labTop)return
+ if(motion.matches||e.target.closest('button,a,input,dialog,summary,textarea')||scrollY>=stops[2])return
  const x=e.clientX/innerWidth,y=e.clientY/innerHeight
  if(bursts.length>3)bursts.shift()
  bursts.push({x,y,t:time})
