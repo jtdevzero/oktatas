@@ -58,6 +58,7 @@ const revealText=new IntersectionObserver(entries=>{
 })
 function lettering(){
  for(const title of document.querySelectorAll('.intro .tag,h2')){
+  if(title.closest('#booking'))continue
   const target=title.querySelector('.tr')||title
   const txt=target.dataset.original&&!target.classList.contains('tr')?target.dataset.original:target.textContent.replace(/\.$/,'')
   target.dataset.original=txt
@@ -77,3 +78,8 @@ document.addEventListener('translated',lettering)
 if(!lightMode&&!motion.matches&&!navigator.connection?.saveData)import('./flight.js').then(m=>{
  flight=m.createFlight($('#rays'));request()
 }).catch(()=>{$('#rays').hidden=true})
+const inView=new IntersectionObserver(entries=>{
+ for(const item of entries)item.target.classList.toggle('moving',item.isIntersecting)
+},{rootMargin:'100px'})
+inView.observe($('.contact'))
+inView.observe($('.hero'))

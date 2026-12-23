@@ -109,3 +109,39 @@ header{background:linear-gradient(#020513b5,transparent)}
  #world .clubshot:before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(112deg,transparent 23%,#599cff35 33%,transparent 42%),linear-gradient(248deg,transparent 23%,#ff305134 33%,transparent 43%);transform-origin:50% 0;animation:sweep 3s ease-in-out infinite alternate}
  @keyframes sweep{from{transform:skewX(-11deg)}to{transform:skewX(11deg)}}
 }
+/* The closing eclipse stays visible even on devices without WebGL. */
+#booking{isolation:isolate;overflow:clip;background:radial-gradient(ellipse at 18% 52%,#34091d66,transparent 58%),linear-gradient(155deg,#07060c,#050715 63%,#03030b)}
+.bookingGrid{width:100%;display:grid;grid-template-columns:45% minmax(0,1fr);align-items:center;gap:0 6%}
+.contact{position:relative;display:grid;place-items:center;aspect-ratio:1;isolation:isolate}
+.contactText{z-index:1}
+.contact p{color:#ffacbc}
+#booking .contact h2{font-size:clamp(46px,6.1vw,105px);margin:14px 0 24px}
+.contact .email{font-size:clamp(17px,1.52vw,28px)}
+.contact #copy{margin-top:14px}
+#booking #request{width:100%;margin:0 auto;position:relative;background:linear-gradient(135deg,#151423ef,#090914f7);box-shadow:0 18px 56px #02020b85}
+#booking footer{grid-column:1/-1}
+.eclipseDisc{position:absolute;width:94%;aspect-ratio:1;border-radius:50%;background:#ff683b;box-shadow:0 0 5px 1px #fff3da,0 0 14px 3px #ff4d21,0 0 44px 9px #ed123d,0 0 96px 19px #ac093b9e,0 0 150px 20px #cf003732}
+.eclipseDisc:before,.eclipseDisc:after,.eclipseDisc i,.eclipseDisc b{content:'';position:absolute;border-radius:50%}
+.eclipseDisc:before{inset:-1.3%;background:conic-gradient(#f11349,#ffbb60 7%,#ff2248 18%,#fc1237 32%,#ffda83 37%,#df143d 50%,#ff440b 61%,#ff9b43 72%,#fc0041 81%,#ffb766 89%,#f11349);filter:blur(7px)}
+.eclipseDisc:after{inset:.48%;background:radial-gradient(ellipse at 70% 22%,#161023,#07040e 48%,#010108 82%);box-shadow:0 0 3px 1px #fff6cf,0 0 12px #fff6a1,inset 0 0 10px #fa38177d}
+.eclipseDisc i{inset:0;z-index:1;transform:rotate(38deg)}
+.eclipseDisc i:before,.eclipseDisc i:after{content:'';position:absolute;top:-.5%;left:49%;width:2%;aspect-ratio:1;border-radius:100%;background:#fff;box-shadow:0 0 8px 4px #fff6bd,0 0 22px 10px #ff8e40,0 0 44px 13px #fa1e39}
+.eclipseDisc i:after{inset:auto 49% -.5% auto;opacity:.42}
+.eclipseDisc b{inset:-13%;border:1px solid #ff94891e;transform:rotate(-17deg) scaleY(.32);z-index:2;border-top-color:transparent;clip-path:inset(48% -4% -4% -4%)}
+@media(prefers-reduced-motion:no-preference){
+ .eclipseDisc i{animation:orbit93 28s linear infinite}
+ @keyframes orbit93{from{transform:rotate(38deg)}to{transform:rotate(398deg)}}
+}
+@media(max-width:980px){
+ #booking{padding-top:100px}
+ .bookingGrid{grid-template-columns:minmax(0,1fr);row-gap:52px}
+ .contact{width:min(84vw,440px);margin:auto}
+ #booking .contact h2{font-size:clamp(44px,13vw,74px);margin:12px 0 20px}
+ .contact .email{font-size:clamp(16px,4.7vw,22px)}
+ #booking footer{margin-top:0}
+}
+@media(max-width:360px){.contact p{margin-top:10px}.contact #copy{margin-top:7px}.contact #notice{font-size:9px}}
+#world.rest{visibility:hidden}
+#world.rest *, .contact:not(.moving) .eclipseDisc i,.contact:not(.moving) .eclipseDisc:before,
+.hero:not(.moving) .scroll span,.hero:not(.moving) .heroLinks i{animation-play-state:paused!important}
+#atlas img{aspect-ratio:640/420}

@@ -90,16 +90,17 @@ function control(el,visible){
 }
 function playback(visible){control(video,visible);if(document.hidden){control(second,false);control(transition,false)}}
 let quality=navigator.connection?.saveData ? .58 : lightMode ? .72 : 1,slow=0,flight,low=0
-let totalScroll,w,h,stops,labTop,position,prev,frame=0,time=0
+let lastScroll=-1,totalScroll,w,h,stops,labTop,position,prev,frame=0,time=0
 const tracks=[...document.querySelectorAll('.track img')]
 function request(){if(!frame&&!document.hidden)frame=requestAnimationFrame(render)}
 function measure(){
  w=world.clientWidth;h=world.clientHeight
  for(const el of lightMode?[$('#depth')]:[sky,backup,$('#dust'),$('#depth')]){
- const ratio=Math.min(devicePixelRatio,(el===sky?1050:1400)*quality/Math.max(w,h))
+ const ratio=Math.min(devicePixelRatio,(lightMode?1150:el===sky?1050:1400)*quality/Math.max(w,h))
  if(el.width!==Math.round(w*ratio))el.width=Math.round(w*ratio)
   if(el.height!==Math.round(h*ratio))el.height=Math.round(h*ratio)
  }
+ lastScroll=-1
  totalScroll=Math.max(1,document.documentElement.scrollHeight-h)
  labTop=$('#lab').offsetTop
  stops=['#live','#music','#sets','#tour','#social','#press','#booking'].map(q=>$(q).offsetTop)
@@ -107,15 +108,35 @@ function measure(){
 }
 function render(ms){
  frame=0
- if(!lightMode&&prev&&ms-prev>35&&ms-prev<200)slow++;else slow=Math.max(0,slow-1)
+ if(prev&&ms-prev>35&&ms-prev<200)slow++;else slow=Math.max(0,slow-1)
  if(slow>=15&&quality>.6){quality*=.75;slow=0;measure()}
- const dt=prev==null?0:Math.min(.09,(ms-prev)/1000);prev=ms
+ const dt=prev==null?0:Math.min(.064,(ms-prev)/1000);prev=ms
  const [a,b,,,,press,d]=stops,s=Math.max(0,scrollY),reduce=motion.matches
- const target=s<a?s/a:s<b?1+(s-a)/(b-a):s<press?2+.32*clamp((s-b)/(press-b)):2.32+.68*clamp((s-press)/(d-press))
- if(reduce||position==null)position=target
+ // Keep scrolling native. Stop the full-screen scene once the opaque sections cover it.
+ const covered=s>=labTop-1
+ if(covered!==world.classList.contains('rest'))world.classList.toggle('rest',covered)
+ if(s!==lastScroll){
+  lastScroll=s
+  $('.rail i').style.transform='scaleY('+clamp(s/totalScroll)+')'
+  const marker=String(stops.filter(offset=>s+h*.44>=offset).length+1+Number(s+h*.44>=labTop)).padStart(2,'0')
+  if($('.markers span').textContent!==marker)$('.markers span').textContent=marker
+ }
+ if(covered){
+  position=2
+  for(const el of active)control(el,false)
+  if(audio&&!reduce&&s<stops[2]){
+   analyser.getByteFrequencyData(data)
+   low+=(Math.max(...data.slice(1,6))/255-low)*Math.min(1,dt*14)
+   time+=dt;request()
+  }else low=0
+  if(s<stops[2]&&window.meterPaint)window.meterPaint(low,time)
+  return
+ }
+ const target=s<a?s/a:s<b?1+(s-a)/(b-a):2+.32*clamp((s-b)/(press-b))
+ if(reduce||position==null||Math.abs(position-target)>.6)position=target
  position+=(target-position)*(-Math.expm1(-dt/(lightMode ? .052 : .09)))
  const p=position,fade=(a,b)=>ease((p-a)/(b-a))
- if(!reduce){time+=dt;x+=(tx-x)*dt*6;y+=(ty-y)*dt*6;if(audio||s<labTop||s+h>press||Math.abs(position-target)>.0005)request()}
+ if(!reduce){time+=dt;x+=(tx-x)*dt*6;y+=(ty-y)*dt*6;request()}
  else{x=y=0}
  let pulse=0
  if(audio&&!reduce){
@@ -130,24 +151,22 @@ function render(ms){
  const flightIn=fade(.37,.56)*(1-fade(.77,.925))
  if(flight)flight(w,h,quality,progress,x,y,time,low,reduce?0:fade(.07,.22)*(1-fade(.43,.58)))
  const tunnel=reduce?0:fade(.06,.32)*(1-fade(.63,.98))+.48*fade(1.7,1.94)*(1-fade(2.21,2.77))
- const ring=fade(2.28,2.94)
+ const ring=0
  depth(time,p,x,y,pulse,ring,p<1?flightIn:tunnel,reduce,1-fade(.065,.19),fade(.12,.25)*(1-fade(.39,.5)),zoom)
  if(!lightMode)dust(time,p,x,y,pulse,ring,tunnel,reduce)
- const marker=String(stops.filter(offset=>s+h*.44>=offset).length+1+Number(s+h*.44>=labTop)).padStart(2,'0')
- if($('.markers span').textContent!==marker)$('.markers span').textContent=marker
- if(!lightMode&&((p>.37&&p<1.28)||p>1.7)){const paint=sky.hidden?fallback:gpu;paint(time,p*17,x,y,0,pulse,ring)}
+ if(!lightMode&&((p>.52&&p<1.28)||p>1.7)){const paint=sky.hidden?fallback:gpu;paint(time,p*17,x,y,0,pulse,ring)}
 
- playback(!document.hidden&&!reduce&&p>.92&&p<1.14)
- control(second,!document.hidden&&!reduce&&p>1.01&&p<1.53)
+ playback(!document.hidden&&!reduce&&p>.92&&p<1.105)
+ control(second,!document.hidden&&!reduce&&p>1.105&&p<1.53)
  control(transition,!document.hidden&&!reduce&&p>.28&&p<.57)
  const arena=$('.clubshot'),portrait=$('.ghost')
  arena.style.opacity=reduce?0:(lightMode?iris:1)*(1-fade(.44,.67))
  arena.style.clipPath=lightMode||iris>=1?'none':'circle('+(iris*100)+'% at '+(focus+(50-focus)*iris)+'% 39%)'
- arena.style.transform='translate3d('+x*14+'px,'+y*10+'px,0) scale('+(1.025+.62*progress)+')'
+ if(p>.025&&p<.69)arena.style.transform='translate3d('+x*14+'px,'+y*10+'px,0) scale('+(1.025+.62*progress)+')'
  transition.style.opacity=fade(.31,.47)
  portrait.style.opacity=1-fade(.17,.26)
- portrait.style.transform='translate3d('+x*12+'px,'+y*10+'px,0) scale('+zoom+')'
- $('.face').style.setProperty('--video',reduce?0:fade(.96,1.04)*(1-fade(1.05,1.15)))
+ if(p<.27)portrait.style.transform='translate3d('+x*12+'px,'+y*10+'px,0) scale('+zoom+')'
+ video.style.opacity=reduce?0:fade(.96,1.04)*(1-fade(1.05,1.15))
  if(window.sparks)window.sparks(time,low,reduce)
  if(window.shelfMotion&&p>1.5&&p<2.2)window.shelfMotion(reduce?1:fade(1.76,2))
  const face=fade(.75,.97)*(1-fade(1,1.31))
@@ -164,11 +183,12 @@ function render(ms){
  if($('.film output').value!==shot)$('.film output').value=shot
  $('.film').style.opacity=fade(1.18,1.34)*(1-fade(1.68,1.86))
  const intro=$('.intro')
+ if(p<.18||!intro.inert){
  $('.scroll').style.opacity=1-fade(0,.068)
  intro.style.opacity=1-fade(.02,.14);intro.inert=p>.155
  intro.style.transform='translateY('+Math.min(s,h)*.75+'px)'
  $('h1').style.transform='scale('+(reduce?1:1+fade(0,.19)*.34)+')'
- $('.rail i').style.transform='scaleY('+clamp(s/totalScroll)+')'
+ }
  if(p<1.38||p>2.24)return
  const drift=clamp((2-p)*3)
  $('.sleeve').style.transform=reduce?'none':'translateY('+(drift*16)+'vh) rotateX('+(10+drift*35-y*9)+'deg) rotateY('+(-9+drift*24+x*14)+'deg) rotateZ('+(-4-drift*11)+'deg)'

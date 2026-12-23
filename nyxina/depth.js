@@ -32,10 +32,10 @@ function createDepth(canvas,wall){
   }
  }
  function corridor(p,amount,dx,dy){
-  const z=36*p+.86*time,roll=.15*sin(z*.45)+dx*.12
+  const z=28*p+.72*time,roll=.15*sin(z*.45)+dx*.12
   const radius=min(W*.97,H*.82)
-  const sections=[],strands=lightMode?24:36
-  for(let j=0;j<=(lightMode?16:27);j++){
+  const sections=[],strands=lightMode?20:36
+  for(let j=0;j<=(lightMode?14:27);j++){
    const id=Math.floor(z)+j+1,d=id-z
    const scale=radius/d
    const twist=roll+id*.103+time*.19
@@ -53,7 +53,7 @@ function createDepth(canvas,wall){
   const bloom=g.createRadialGradient(ox,oy,0,ox,oy,radius*.58)
   bloom.addColorStop(0,'#939eff');bloom.addColorStop(.09,'#5016b1');bloom.addColorStop(1,'#13061600')
   g.globalAlpha=amount*.48;g.fillStyle=bloom;g.fillRect(0,0,W,H)
-  for(let i=0;i<strands;i++){
+  for(let i=0;i<strands;i+=lightMode?2:1){
    const path=sections.slice(1).map(s=>s.pts[i])
    const hue=i%6===0?'#ff8baf':'#6aaaff'
    line(path,hue,amount*(i%3===0?.37:.11),i%3===0?1.4:.75)
@@ -63,10 +63,10 @@ function createDepth(canvas,wall){
    if(strength<.005)continue
    const hue=id%4<2?'#ff144d':'#266dff'
    const w=min(4,6/d)
-   if(!lightMode||d<4)line(pts,hue,strength*.065,22*w,true)
-   line(pts,hue,strength*.21,5*w,true)
+   if(!lightMode||d<3)line(pts,hue,strength*.065,22*w,true)
+   if(!lightMode||d<8)line(pts,hue,strength*.21,5*w,true)
    line(pts,hue,strength*.85,w*1.8,true)
-   for(let j=0;j<6;j++){
+   for(let j=0;j<(lightMode?3:6);j++){
     const i=(j*6+id)%strands
     line([pts[i],pts[(i+1)%strands]],'#fbefff',strength,w*.73)
    }
@@ -74,6 +74,12 @@ function createDepth(canvas,wall){
   g.restore()
  }
  // Position the light paths in the same cover coordinates as the portrait.
+ const flare=document.createElement('canvas')
+ flare.width=192;flare.height=192
+ const brush=flare.getContext('2d')
+ const glow=brush.createRadialGradient(96,96,0,96,96,96)
+ glow.addColorStop(0,'#fff6b8');glow.addColorStop(.14,'#ff4a26');glow.addColorStop(1,'#ff133000')
+ brush.fillStyle=glow;brush.fillRect(0,0,192,192)
  function solar(level,dx,dy,zoom){
   const narrow=W/H<=1.03,iw=max(W,H*1672/941),ih=iw*941/1672
   const mx=iw*.704+(W-iw)*(narrow?.78:.68),my=ih*.366+(H-ih)*(narrow?.4:.32)
@@ -97,10 +103,8 @@ function createDepth(canvas,wall){
     }
     const px=rad*cos(b+.2),py=rad*sin(b+.2)
     if(j%2===0){
-     g.save();g.translate(px,py);g.scale(1,.17)
-     const glow=g.createRadialGradient(0,0,0,0,0,r*.39)
-     glow.addColorStop(0,'#fff6b8');glow.addColorStop(.14,'#ff4a26');glow.addColorStop(1,'#ff133000')
-     g.fillStyle=glow;g.globalAlpha=alpha;g.fillRect(-r*.4,-r*.4,r*.8,r*.8);g.restore()
+     g.globalAlpha=alpha
+     g.drawImage(flare,px-r*.39,py-r*.066,r*.78,r*.132)
     }
    }
   }
@@ -108,15 +112,19 @@ function createDepth(canvas,wall){
    const u=(i*.618+time*(.17+.08*sin(i)))%1
    const a=i*2.4+u*.36+time*.12,dist=r*(1.02+u*u*.89)
    const alpha=level*sin(u*Math.PI)*ease((abs(cos(a))-.25)*3)
-   line([[cos(a)*dist,sin(a)*dist],[cos(a+.007)*dist*(1+.025*u),sin(a+.007)*dist*(1+.025*u)]],i%4?'#ff6339':'#ffeeb0',alpha,1.3)
+   if(alpha<.02)continue
+   g.beginPath();g.moveTo(cos(a)*dist,sin(a)*dist)
+   g.lineTo(cos(a+.007)*dist*(1+.025*u),sin(a+.007)*dist*(1+.025*u))
+   g.strokeStyle=i%4?'#ff6339':'#ffeeb0';g.globalAlpha=alpha;g.lineWidth=1.3;g.stroke()
   }
   g.restore()
   // Crossing wave ribbons are kept below the wordmark.
   for(let k=0;k<2;k++){
    for(let j=0;j<(lightMode?8:13);j++){
     const pts=[]
-    for(let i=0;i<=72;i++){
-     const u=i/72,f=j/(lightMode?8:13)
+    const samples=lightMode?40:72
+    for(let i=0;i<=samples;i++){
+     const u=i/samples,f=j/(lightMode?8:13)
      const phase=u*8+time*(k?1.18:-1.38)+f*1.6
      const v=(narrow?.895:.81)+(.035+.021*beat)*sin(phase)+.016*cos(phase*1.7)+f*.037
      pts.push([W*u,H*v])
