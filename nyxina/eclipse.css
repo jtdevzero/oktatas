@@ -145,3 +145,9 @@ header{background:linear-gradient(#020513b5,transparent)}
 #world.rest *, .contact:not(.moving) .eclipseDisc i,.contact:not(.moving) .eclipseDisc:before,
 .hero:not(.moving) .scroll span,.hero:not(.moving) .heroLinks i{animation-play-state:paused!important}
 #atlas img{aspect-ratio:640/420}
+#world.rest #depth{visibility:visible}
+#world.rest{background:#03030b}
+html{background:#03030b}
+#sets,#tour,#social,#press,#music{background:linear-gradient(95deg,#030310ed,#04051ab5 70%,#060416ac)}
+#sets,#tour,#social,#press{isolation:isolate}
+#booking{background:linear-gradient(transparent,#060513 14%,#03030b)}

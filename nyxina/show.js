@@ -102,13 +102,17 @@ function measure(){
  stops=['#live','#music','#sets','#tour','#social','#press','#booking'].map(q=>$(q).offsetTop)
  request()
 }
+let travel=0,lastY=null,depthTarget=0
 function render(ms){
  frame=0
  if(prev&&ms-prev>35&&ms-prev<200)slow++;else slow=Math.max(0,slow-1)
  if(slow>=15&&quality>.6){quality*=.75;slow=0;measure()}
  const dt=prev==null?0:Math.min(.064,(ms-prev)/1000);prev=ms
  const [a,b,,,,press,d]=stops,s=Math.max(0,scrollY),reduce=motion.matches
- // Keep scrolling native. Stop the full-screen scene once the opaque sections cover it.
+ // Native scrolling adds forward momentum in either direction.
+ if(lastY!==null&&!reduce)depthTarget+=Math.min(.6,Math.abs(s-lastY)/h)*5.2
+ lastY=s
+ travel+=(depthTarget-travel)*(-Math.expm1(-dt/.145))
  const covered=s>=stops[2]-1
  if(covered!==world.classList.contains('rest'))world.classList.toggle('rest',covered)
  if(s!==lastScroll){
@@ -121,6 +125,9 @@ function render(ms){
   position=2
   for(const el of active)control(el,false)
   low=0
+  const level=.68*(1-ease((s-d+h)/h))
+  if(!reduce&&level>.001){time+=dt;request()}
+  depth(time,2.4,0,0,0,0,level,reduce,0,0,1,travel)
   return
  }
  const target=s<a?s/a:s<b?1+(s-a)/(b-a):2+.32*clamp((s-b)/(press-b))
@@ -142,7 +149,7 @@ function render(ms){
  if(flight)flight(w,h,quality,progress,x,y,time,low,reduce?0:fade(.07,.22)*(1-fade(.43,.58)))
  const tunnel=reduce?0:fade(.06,.32)*(1-fade(.63,.98))+.48*fade(1.7,1.94)*(1-fade(2.21,2.77))
  const ring=0
- depth(time,p,x,y,pulse,ring,p<1?flightIn:tunnel,reduce,1-fade(.065,.19),fade(.12,.25)*(1-fade(.39,.5)),zoom)
+ depth(time,p,x,y,pulse,ring,Math.min(1,.16+.84*flightIn+.46*fade(1.42,1.79)+.06*fade(1.94,2)),reduce,1-fade(.065,.19),fade(.12,.25)*(1-fade(.39,.5)),zoom,travel)
  if(!lightMode)dust(time,p,x,y,pulse,ring,tunnel,reduce)
  if(!lightMode&&((p>.52&&p<1.28)||p>1.7)){const paint=sky.hidden?fallback:gpu;paint(time,p*17,x,y,0,pulse,ring)}
 

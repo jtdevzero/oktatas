@@ -31,47 +31,50 @@ function createDepth(canvas,wall){
    if(j===0||j===n)line(path,hue,level*.07,7)
   }
  }
- function corridor(p,amount,dx,dy){
-  const z=28*p+.72*time,roll=.15*sin(z*.45)+dx*.12
-  const radius=min(W*.97,H*.82)
-  const sections=[],strands=lightMode?20:36
-  for(let j=0;j<=(lightMode?14:27);j++){
-   const id=Math.floor(z)+j+1,d=id-z
-   const scale=radius/d
-   const twist=roll+id*.103+time*.19
-   const cx=ox+scale*(sin(id*.32)*.19-dx*.29)
-   const cy=oy+scale*(cos(id*.24)*.16+dy*.2)
+ // Sample a curving centreline ahead of the camera in world coordinates.
+ let distance=0
+ function corridor(amount,dx,dy){
+  const z=distance+time*1.35
+  const n=lightMode?32:48,count=lightMode?24:32
+  const size=min(W,H),radius=size*1.22
+  const pathX=v=>sin(v*.19)*.14+sin(v*.074)*.12
+  const pathY=v=>cos(v*.145)*.12
+  const rings=[]
+  for(let j=0;j<count;j++){
+   const id=Math.floor(z)+1+j,d=id-z,r=radius/d
+   const x=ox+size*(pathX(id)-pathX(z)+dx*.12)*min(1,d/6)
+   const y=oy+size*(pathY(id)-pathY(z)+dy*.09)*min(1,d/6)
+   const angle=id*.13+time*.16+.17*sin(z*.23)
    const pts=[]
-   for(let i=0;i<strands;i++){
-    const a=i*tau/strands+twist
-    const r=scale*(1+.10*cos(6*a-twist*8)+beat*.033)
-    pts.push([cx+r*cos(a),cy+r*sin(a)])
+   for(let i=0;i<n;i++){
+    const a=tau*i/n+angle,k=r*(1+.061*sin(4*a-id*.46)+.042*cos(3*a+id*.25)+beat*.025)
+    pts.push([x+k*cos(a),y+k*sin(a)])
    }
-   sections.push({id,d,pts})
+   rings.push({id,d,x,y,pts})
   }
-  g.save()
-  const bloom=g.createRadialGradient(ox,oy,0,ox,oy,radius*.58)
-  bloom.addColorStop(0,'#939eff');bloom.addColorStop(.09,'#5016b1');bloom.addColorStop(1,'#13061600')
-  g.globalAlpha=amount*.48;g.fillStyle=bloom;g.fillRect(0,0,W,H)
-  for(let i=0;i<strands;i+=lightMode?2:1){
-   const path=sections.slice(1).map(s=>s.pts[i])
-   const hue=i%6===0?'#ff8baf':'#6aaaff'
-   line(path,hue,amount*(i%3===0?.37:.11),i%3===0?1.4:.75)
+  const end={x:ox+size*(pathX(z+count)-pathX(z)+dx*.12),y:oy+size*(pathY(z+count)-pathY(z)+dy*.09)}
+  const glow=g.createRadialGradient(end.x,end.y,0,end.x,end.y,size*.38)
+  glow.addColorStop(0,'#03020d');glow.addColorStop(.2,'#4833bf');glow.addColorStop(1,'#13061600')
+  g.globalAlpha=amount*.48;g.fillStyle=glow;g.fillRect(0,0,W,H)
+  for(let i=0;i<n;i++){
+   const hue=i%8<4?'#ff3465':'#519fff'
+   const thread=rings.map(r=>r.pts[i])
+   line(thread,hue,amount*(i%4?.19:.63),i%4?.8:1.55)
+   if(i%4===0)line(thread,hue,amount*.09,9)
+   const j=((i*7-Math.floor(z))%count+count)%count
+   if(j>0&&j<count-1)line([thread[j],thread[j+1]],'#d3eaff',amount*.72*min(1,j/3,(count-1-j)/3),1.4)
   }
-  for(const {id,d,pts} of sections.slice().reverse()){
-   const strength=amount*ease((d-.55)/1.8)*ease((sections.length-1-d)/(lightMode?11:19))
-   if(strength<.005)continue
-   const hue=id%4<2?'#ff144d':'#266dff'
-   const w=min(4,6/d)
-   if(!lightMode||d<3)line(pts,hue,strength*.065,22*w,true)
-   if(!lightMode||d<8)line(pts,hue,strength*.21,5*w,true)
-   line(pts,hue,strength*.85,w*1.8,true)
-   for(let j=0;j<(lightMode?3:6);j++){
-    const i=(j*6+id)%strands
-    line([pts[i],pts[(i+1)%strands]],'#fbefff',strength,w*.73)
+  for(const {id,d,pts} of rings.reverse()){
+   const strength=amount*ease((d-.55)/1.7)*ease((count-d)/(count*.61))
+   const hue=id%8<4?'#ff164f':'#266fff'
+   const width=min(3,5/d)
+   if(d<9)line(pts,hue,strength*.1,10*width,true)
+   line(pts,hue,strength*(id%3?.47:.95),width*1.35,true)
+   for(let j=0;j<4;j++){
+    const i=(j*n/4+id)%n
+    line([pts[i],pts[(i+1)%n]],'#ffcfe9',strength,width*.8)
    }
   }
-  g.restore()
  }
  // Position the light paths in the same cover coordinates as the portrait.
  const flare=document.createElement('canvas')
@@ -162,9 +165,10 @@ function createDepth(canvas,wall){
    node.style.transform='translate3d(calc(-50% + '+x+'vw),calc(-50% + '+y+'vh),0) scale('+(1/distance)+') perspective(760px) rotateY('+(-side*(34+delta*8))+'deg) rotateZ('+(side*3)+'deg)'
   }
  }
- return (t,p,x,y,power,ring,tunnel,still,hero,stage,zoom)=>{
+ return (t,p,x,y,power,ring,tunnel,still,hero,stage,zoom,travel)=>{
 
   if(!still&&t-previous<.007&&abs(lastP-p)<.00015)return
+  distance=travel
   previous=t;lastP=p
   W=canvas.width;H=canvas.height;f=min(W,H)*.65
   ox=W*.5-x*H*.028;oy=H*.48+y*H*.028;time=t;beat=power
@@ -177,7 +181,7 @@ function createDepth(canvas,wall){
    const level=ring*(W/H<.85?.64:.91)
    wave(-1,level,x*.11);wave(1,level,x*.11)
   }
-  if(tunnel>.004&&!still)corridor(p,tunnel,x,y)
+  if(tunnel>.004&&!still)corridor(tunnel,x,y)
   if(lightMode&&!still&&p<2.3){
    // A single transparent canvas handles sparks and atmospheric dust on touch screens.
    g.globalAlpha=.55
