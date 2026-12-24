@@ -1,6 +1,24 @@
 {
  "events": [
   {
+   "time": "2026-12-25T00:50:44+01:00",
+   "type": "törölt járat",
+   "text": "W6 2251 (Wizz Air, induló, Koppenhága) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3532964863-W62251.html"
+  },
+  {
+   "time": "2026-12-25T00:50:44+01:00",
+   "type": "törölt járat",
+   "text": "W6 2467 (Wizz Air, induló, Varsó WAW) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3532964308-W62467.html"
+  },
+  {
+   "time": "2026-12-25T00:50:44+01:00",
+   "type": "törölt járat",
+   "text": "W6 2229 (Wizz Air, induló, Szkopje) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3532961535-W62229A.html"
+  },
+  {
    "time": "2026-12-24T20:43:48+01:00",
    "type": "törölt járat",
    "text": "W6 2316 (Wizz Air, érkező, Berlin BER) törölve",
@@ -581,24 +599,6 @@
    "type": "légi késés ≥60 perc",
    "text": "FR 197 (Ryanair, induló, Berlin BER): 65 perc várható késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3524958550-FR197.html"
-  },
-  {
-   "time": "2026-12-20T09:36:52+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 4278 (Ryanair, érkező, Szaloniki): 134 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3524948558-FR4278.html"
-  },
-  {
-   "time": "2026-12-20T09:36:52+01:00",
-   "type": "helyreállt",
-   "text": "Hírek: a forrás ismét elérhető.",
-   "url": null
-  },
-  {
-   "time": "2026-12-20T03:22:49+01:00",
-   "type": "forráshiba",
-   "text": "Hírek: HTTP 403 – telex.hu",
-   "url": null
   }
  ]
 }
