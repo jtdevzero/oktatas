@@ -1,6 +1,24 @@
 {
  "events": [
   {
+   "time": "2026-12-24T06:59:01+01:00",
+   "type": "törölt járat",
+   "text": "W6 2301 (Wizz Air, induló, Dzsidda) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3531726420-W62301.html"
+  },
+  {
+   "time": "2026-12-24T06:59:01+01:00",
+   "type": "törölt járat",
+   "text": "W6 2468 (Wizz Air, érkező, Varsó WAW) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3531502585-W62468.html"
+  },
+  {
+   "time": "2026-12-24T06:59:01+01:00",
+   "type": "forráshiba",
+   "text": "Hírek: HTTP 403 – telex.hu",
+   "url": null
+  },
+  {
    "time": "2026-12-24T01:05:02+01:00",
    "type": "törölt járat",
    "text": "W6 2467 (Wizz Air, induló, Varsó WAW) törölve",
@@ -581,24 +599,6 @@
    "type": "légi késés ≥60 perc",
    "text": "FR 6887 (Ryanair, induló, Tirana): 91 perc várható késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3523946843-FR6887.html"
-  },
-  {
-   "time": "2026-12-19T18:43:45+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 8858 (Ryanair, érkező, Lisszabon): 99 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3524119981-FR8858.html"
-  },
-  {
-   "time": "2026-12-19T18:43:45+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "W6 2494 (Wizz Air, érkező, Tenerife TFS): 165 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3522820881-W62494.html"
-  },
-  {
-   "time": "2026-12-19T18:43:45+01:00",
-   "type": "forráshiba",
-   "text": "Hírek: HTTP 403 – telex.hu",
-   "url": null
   }
  ]
 }
