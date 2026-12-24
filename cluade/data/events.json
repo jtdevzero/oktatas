@@ -1,6 +1,14 @@
 {
  "events": [
   {
+   "time": "2026-12-24T21:46:55+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2268 (Wizz Air, Bázel → Budapest): 50 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3532569765-W62268.html"
+  },
+  {
    "time": "2026-12-24T16:24:12+01:00",
    "group": "flights",
    "kind": "késés",
@@ -631,15 +639,7 @@
    "level": "warn",
    "text": "Friss címek: a forrás nem érhető el – a legutóbbi megbízható adat maradt kint. (HTTP 403 – https://telex.hu/rss)",
    "url": null
-  },
-  {
-   "time": "2026-12-20T22:43:16+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 1422 (Ryanair, Budapest → Barcelona): 135 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3525869193-FR1422.html"
   }
  ],
- "updated_at": "2026-12-24T16:24:12+01:00"
+ "updated_at": "2026-12-24T21:46:55+01:00"
 }
