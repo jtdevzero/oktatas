@@ -1,6 +1,30 @@
 {
  "events": [
   {
+   "time": "2026-12-24T14:42:13+01:00",
+   "type": "törölt járat",
+   "text": "W6 2315 (Wizz Air, induló, Berlin BER) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3532440337-W62315.html"
+  },
+  {
+   "time": "2026-12-24T14:42:13+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2267 (Wizz Air, induló, Bázel): 75 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3531620115-W62267.html"
+  },
+  {
+   "time": "2026-12-24T14:42:13+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 3586 (Ryanair, induló, Milánó BGY): 85 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3531928245-FR3586.html"
+  },
+  {
+   "time": "2026-12-24T14:42:13+01:00",
+   "type": "helyreállt",
+   "text": "Hírek: a forrás ismét elérhető.",
+   "url": null
+  },
+  {
    "time": "2026-12-24T06:59:01+01:00",
    "type": "törölt járat",
    "text": "W6 2301 (Wizz Air, induló, Dzsidda) törölve",
@@ -575,30 +599,6 @@
    "type": "helyreállt",
    "text": "Hírek: a forrás ismét elérhető.",
    "url": null
-  },
-  {
-   "time": "2026-12-19T18:43:45+01:00",
-   "type": "törölt járat",
-   "text": "W6 2330 (Wizz Air, érkező, Tel-Aviv TLV) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3524313526-W62330.html"
-  },
-  {
-   "time": "2026-12-19T18:43:45+01:00",
-   "type": "törölt járat",
-   "text": "W6 2302 (Wizz Air, érkező, Dzsidda) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3524311310-W62302.html"
-  },
-  {
-   "time": "2026-12-19T18:43:45+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 2517 (Ryanair, induló, London STN): 66 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3523953506-FR2517.html"
-  },
-  {
-   "time": "2026-12-19T18:43:45+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 6887 (Ryanair, induló, Tirana): 91 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3523946843-FR6887.html"
   }
  ]
 }
