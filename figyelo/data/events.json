@@ -1,6 +1,30 @@
 {
  "events": [
   {
+   "time": "2026-12-24T20:43:48+01:00",
+   "type": "törölt járat",
+   "text": "W6 2316 (Wizz Air, érkező, Berlin BER) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3532577446-W62316.html"
+  },
+  {
+   "time": "2026-12-24T20:43:48+01:00",
+   "type": "törölt járat",
+   "text": "W6 2372 (Wizz Air, érkező, Madrid MAD) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3532574857-W62372.html"
+  },
+  {
+   "time": "2026-12-24T20:43:48+01:00",
+   "type": "törölt járat",
+   "text": "W6 2500 (Wizz Air, érkező, Baku) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3532574302-W62500.html"
+  },
+  {
+   "time": "2026-12-24T20:43:48+01:00",
+   "type": "törölt járat",
+   "text": "W6 2302 (Wizz Air, érkező, Dzsidda) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3532571986-W62302.html"
+  },
+  {
    "time": "2026-12-24T14:42:13+01:00",
    "type": "törölt járat",
    "text": "W6 2315 (Wizz Air, induló, Berlin BER) törölve",
@@ -574,30 +598,6 @@
    "time": "2026-12-20T03:22:49+01:00",
    "type": "forráshiba",
    "text": "Hírek: HTTP 403 – telex.hu",
-   "url": null
-  },
-  {
-   "time": "2026-12-19T21:37:47+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 2518 (Ryanair, érkező, London STN): 65 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3524253465-FR2518.html"
-  },
-  {
-   "time": "2026-12-19T21:37:47+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 5713 (Ryanair, érkező, Madrid MAD): 66 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3524315746-FR5713.html"
-  },
-  {
-   "time": "2026-12-19T21:37:47+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 5248 (Ryanair, induló, Cagliari): 68 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3524122199-FR5248.html"
-  },
-  {
-   "time": "2026-12-19T21:37:47+01:00",
-   "type": "helyreállt",
-   "text": "Hírek: a forrás ismét elérhető.",
    "url": null
   }
  ]
