@@ -1,6 +1,18 @@
 {
  "events": [
   {
+   "time": "2026-12-25T05:38:43+01:00",
+   "type": "törölt járat",
+   "text": "W6 2252 (Wizz Air, érkező, Koppenhága) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3533213209-W62252.html"
+  },
+  {
+   "time": "2026-12-25T05:38:43+01:00",
+   "type": "törölt járat",
+   "text": "W6 2468 (Wizz Air, érkező, Varsó WAW) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3533118641-W62468.html"
+  },
+  {
    "time": "2026-12-25T00:50:44+01:00",
    "type": "törölt járat",
    "text": "W6 2251 (Wizz Air, induló, Koppenhága) törölve",
@@ -587,18 +599,6 @@
    "type": "légi késés ≥60 perc",
    "text": "W6 2205 (Wizz Air, induló, London LTN): 105 perc várható késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3525534920-W62205.html"
-  },
-  {
-   "time": "2026-12-20T15:52:56+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "W6 2202 (Wizz Air, érkező, London LTN): 325 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3525056255-W62202.html"
-  },
-  {
-   "time": "2026-12-20T09:36:52+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 197 (Ryanair, induló, Berlin BER): 65 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3524958550-FR197.html"
   }
  ]
 }
