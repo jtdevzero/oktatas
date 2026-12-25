@@ -4,54 +4,29 @@
    "status": "ok",
    "data": {
     "current": {
-     "time": "2026-12-25T19:15",
-     "temp": 4.4,
-     "apparent": 2.0,
+     "time": "2026-12-26T00:00",
+     "temp": 2.7,
+     "apparent": 0.3,
      "code": 0,
      "text": "Derült",
-     "wind": 5.8,
-     "wind_dir": 26,
-     "gust": 10.8
+     "wind": 2.5,
+     "wind_dir": 64,
+     "gust": 4.3
     },
     "hourly": [
      {
-      "time": "2026-12-25T19:00",
-      "temp": 4.5,
-      "pop": 4
-     },
-     {
-      "time": "2026-12-25T20:00",
-      "temp": 4.1,
-      "pop": 1
-     },
-     {
-      "time": "2026-12-25T21:00",
-      "temp": 3.7,
-      "pop": 0
-     },
-     {
-      "time": "2026-12-25T22:00",
-      "temp": 3.6,
-      "pop": 0
-     },
-     {
-      "time": "2026-12-25T23:00",
-      "temp": 3.5,
-      "pop": 0
-     },
-     {
       "time": "2026-12-26T00:00",
-      "temp": 3.0,
+      "temp": 2.7,
       "pop": 0
      },
      {
       "time": "2026-12-26T01:00",
-      "temp": 2.4,
+      "temp": 2.3,
       "pop": 0
      },
      {
       "time": "2026-12-26T02:00",
-      "temp": 2.7,
+      "temp": 2.4,
       "pop": 0
      },
      {
@@ -71,23 +46,48 @@
      },
      {
       "time": "2026-12-26T06:00",
-      "temp": 1.7,
+      "temp": 1.5,
       "pop": 0
      },
      {
       "time": "2026-12-26T07:00",
-      "temp": 1.9,
+      "temp": 1.8,
       "pop": 0
      },
      {
       "time": "2026-12-26T08:00",
-      "temp": 2.0,
+      "temp": 1.9,
+      "pop": 0
+     },
+     {
+      "time": "2026-12-26T09:00",
+      "temp": 2.9,
+      "pop": 0
+     },
+     {
+      "time": "2026-12-26T10:00",
+      "temp": 3.7,
+      "pop": 0
+     },
+     {
+      "time": "2026-12-26T11:00",
+      "temp": 4.5,
+      "pop": 0
+     },
+     {
+      "time": "2026-12-26T12:00",
+      "temp": 5.3,
+      "pop": 0
+     },
+     {
+      "time": "2026-12-26T13:00",
+      "temp": 5.9,
       "pop": 0
      }
     ]
    },
-   "data_time": "2026-12-25T19:15:00",
-   "last_success": "2026-12-25T19:18:54+01:00",
+   "data_time": "2026-12-26T00:00:00",
+   "last_success": "2026-12-26T00:08:01+01:00",
    "fail_count": 0,
    "stale_after_min": 60,
    "sources": [
@@ -97,7 +97,7 @@
     ]
    ],
    "label": "Időjárás",
-   "last_attempt": "2026-12-25T19:18:54+01:00",
+   "last_attempt": "2026-12-26T00:08:01+01:00",
    "error": null
   },
   "hungaria": {
@@ -130,7 +130,7 @@
     "partial_errors": []
    },
    "data_time": null,
-   "last_success": "2026-12-25T19:19:04+01:00",
+   "last_success": "2026-12-26T00:08:14+01:00",
    "fail_count": 0,
    "stale_after_min": 50,
    "sources": [
@@ -148,7 +148,7 @@
     ]
    ],
    "label": "Hungária körút",
-   "last_attempt": "2026-12-25T19:19:04+01:00",
+   "last_attempt": "2026-12-26T00:08:14+01:00",
    "error": null
   },
   "closures": {
@@ -202,7 +202,7 @@
     "partial_errors": []
    },
    "data_time": "2026-12-14T09:16:00",
-   "last_success": "2026-12-25T19:19:04+01:00",
+   "last_success": "2026-12-26T00:08:14+01:00",
    "fail_count": 0,
    "stale_after_min": 50,
    "sources": [
@@ -216,7 +216,7 @@
     ]
    ],
    "label": "Lezárások és BKK-változások",
-   "last_attempt": "2026-12-25T19:19:04+01:00",
+   "last_attempt": "2026-12-26T00:08:14+01:00",
    "error": null
   },
   "danube": {
@@ -1024,7 +1024,7 @@
     }
    },
    "data_time": "2026-12-22T15:00:41+01:00",
-   "last_success": "2026-12-25T19:19:07+01:00",
+   "last_success": "2026-12-26T00:08:17+01:00",
    "fail_count": 0,
    "stale_after_min": 60,
    "sources": [
@@ -1038,7 +1038,7 @@
     ]
    ],
    "label": "Hajózás",
-   "last_attempt": "2026-12-25T19:19:07+01:00",
+   "last_attempt": "2026-12-26T00:08:17+01:00",
    "error": null
   },
   "flights": {
@@ -1046,17 +1046,6 @@
    "data": {
     "delayed": [],
     "cancelled": [
-     {
-      "id": "M3533812683",
-      "flight": "W6 2403",
-      "airline": "Wizz Air",
-      "direction": "induló",
-      "city": "Stockholm ARN",
-      "planned": "2026-12-25T17:45:00+01:00",
-      "status": "Törölve",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3533812683-W62403.html",
-      "last_update": "19:19"
-     },
      {
       "id": "M3534088531",
       "flight": "W6 3320",
@@ -1066,7 +1055,7 @@
       "planned": "2026-12-25T22:00:00+01:00",
       "status": "Törölve",
       "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3534088531-W63320A.html",
-      "last_update": "19:20"
+      "last_update": "00:08"
      },
      {
       "id": "M3534106703",
@@ -1077,7 +1066,7 @@
       "planned": "2026-12-25T22:50:00+01:00",
       "status": "Törölve",
       "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3534106703-W62404.html",
-      "last_update": "19:20"
+      "last_update": "00:08"
      },
      {
       "id": "M3534135770",
@@ -1088,21 +1077,21 @@
       "planned": "2026-12-25T23:25:00+01:00",
       "status": "Törölve",
       "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3534135770-W62330.html",
-      "last_update": "19:20"
+      "last_update": "00:08"
      }
     ],
     "checked_counts": {
-     "Wizz Air": 52,
-     "Ryanair": 0
+     "Wizz Air": 31,
+     "Ryanair": 4
     },
     "threshold_min": 30,
-    "window_from": "2026-12-25T15:18:54+01:00",
-    "window_to": "2026-12-26T01:18:54+01:00",
-    "source_last_update": "19:21",
+    "window_from": "2026-12-25T20:08:01+01:00",
+    "window_to": "2026-12-26T06:08:01+01:00",
+    "source_last_update": "00:10",
     "partial_errors": []
    },
-   "data_time": "2026-12-25T19:21:19+01:00",
-   "last_success": "2026-12-25T19:21:19+01:00",
+   "data_time": "2026-12-26T00:10:28+01:00",
+   "last_success": "2026-12-26T00:10:28+01:00",
    "fail_count": 0,
    "stale_after_min": 50,
    "sources": [
@@ -1112,15 +1101,15 @@
     ]
    ],
    "label": "Légi késések",
-   "last_attempt": "2026-12-25T19:21:19+01:00",
+   "last_attempt": "2026-12-26T00:10:28+01:00",
    "error": null
   },
   "overflights": {
    "status": "ok",
    "data": {
-    "snapshot_time": "2026-12-25T19:21:19+01:00",
+    "snapshot_time": "2026-12-26T00:10:28+01:00",
     "source": "adsb.lol",
-    "airborne_checked": 1,
+    "airborne_checked": 0,
     "hits": [],
     "recent": [],
     "max_dist_m": 300,
@@ -1129,8 +1118,8 @@
      "length_km": 9.43
     }
    },
-   "data_time": "2026-12-25T19:21:19+01:00",
-   "last_success": "2026-12-25T19:21:19+01:00",
+   "data_time": "2026-12-26T00:10:28+01:00",
+   "last_success": "2026-12-26T00:10:28+01:00",
    "fail_count": 0,
    "stale_after_min": 50,
    "sources": [
@@ -1148,7 +1137,7 @@
     ]
    ],
    "label": "Átrepülések",
-   "last_attempt": "2026-12-25T19:21:19+01:00",
+   "last_attempt": "2026-12-26T00:10:28+01:00",
    "error": null
   },
   "cameras": {
@@ -1183,69 +1172,69 @@
    "data": {
     "items": [
      {
+      "title": "Az USA Európai Parancsnoksága szerint az orosz–ukrán tűzszünet nagyobb csapások nélkül ért véget",
+      "url": "https://telex.hu/kulfold/2026/12/25/orosz-ukran-tuzszunet-nagyobb-csapasok-nelkul",
+      "published": "2026-12-25T23:19:28+01:00",
+      "category": "Külföld"
+     },
+     {
+      "title": "Bruce Willis már nem képes elmondani azt, hogy „Jippijájé”",
+      "url": "https://telex.hu/after/2026/12/25/bruce-willis-nem-kepes-elmondani-die-hard-jippijaje",
+      "published": "2026-12-25T23:02:26+01:00",
+      "category": "After"
+     },
+     {
+      "title": "Míg Dél-Amerika az El Niño miatti brutális esőzésekkel küzd, az előrejelzések újabb árvizekre figyelmeztetnek",
+      "url": "https://telex.hu/kulfold/2026/12/25/del-amerika-esozesek-el-nino-halalos-aldozatok-peru-paraguay",
+      "published": "2026-12-25T22:25:38+01:00",
+      "category": "Külföld"
+     },
+     {
+      "title": "Magyar Péter szerint a választás éjszakáján nem sokat mosolygott, akkor érezte meg a felelősség súlyát",
+      "url": "https://telex.hu/belfold/2026/12/25/magyar-peter-szily-nora-interju-elozetes",
+      "published": "2026-12-25T22:15:12+01:00",
+      "category": "Belföld"
+     },
+     {
+      "title": "A sebhelyes homlokú kisfiú visszatért, és meglepően jó újra látni",
+      "url": "https://telex.hu/after/2026/12/25/harry-potter-es-a-bolcsek-kove-hbo-sorozat-kritika",
+      "published": "2026-12-25T21:31:19+01:00",
+      "category": "After"
+     },
+     {
+      "title": "A szerb elnökjelölt szerint túl korai Oroszországot hibáztatni a gyárrobbanás miatt",
+      "url": "https://telex.hu/kulfold/2026/12/25/radomir-saicic-szerbiai-gyarrobbanas-tul-korai-oroszorszagot-hibaztatni-a-gyarrobbanas-miatt",
+      "published": "2026-12-25T21:28:10+01:00",
+      "category": "Külföld"
+     },
+     {
+      "title": "Hegedűs Zsolt szerint a sürgősségin meghalt nőről téves következtetések jelentek meg a médiában",
+      "url": "https://telex.hu/belfold/2026/12/25/hegedus-zsolt-szerint-a-surgossegin-meghalt-norol-teves-kovetkeztetesek-jelentek-meg-a-mediaban",
+      "published": "2026-12-25T20:48:16+01:00",
+      "category": "Belföld"
+     },
+     {
+      "title": "Egy kis olasz település lehet az első Európában, amely önálló jogokat ad a méheknek mint érző lényeknek",
+      "url": "https://telex.hu/techtud/2026/12/25/olasz-telepules-mehek-onallo-joga-erzo-lenyek-peru",
+      "published": "2026-12-25T20:48:06+01:00",
+      "category": "Techtud"
+     },
+     {
+      "title": "A hatóságok még keresik a gödi Samsung-gyár művezetőjét, akit a súlyosan megégett áldozat most megtalált egy közösségi oldalon",
+      "url": "https://telex.hu/belfold/2026/12/25/samsung-godi-gyar-magyar-villanyszerelo-6900-volt-del-koreai-muvezeto-megtalalta",
+      "published": "2026-12-25T19:22:58+01:00",
+      "category": "Belföld"
+     },
+     {
       "title": "2027-ben 286 ezer orosz állampolgárt hívnak be kötelező katonai szolgálatra",
       "url": "https://telex.hu/kulfold/2026/12/25/2027-ben-286-ezer-orosz-allampolgart-hivnak-be-kotelezo-katonai-szolgalatra",
       "published": "2026-12-25T19:17:30+01:00",
       "category": "Külföld"
-     },
-     {
-      "title": "A finnországi robotrepülős eset után az EU Moszkva vakmerő provokációiról beszél",
-      "url": "https://telex.hu/kulfold/2026/12/25/a-finnorszagi-robotrepulos-eset-utan-az-eu-moszkva-vakmero-provokacioirol-beszel",
-      "published": "2026-12-25T18:51:30+01:00",
-      "category": "Külföld"
-     },
-     {
-      "title": "Szenteste több étterem és cukrászda bejáratát is megrongálták Újlipótvárosban",
-      "url": "https://telex.hu/belfold/2026/12/25/ujlipotvaros-szenteste-rongalas-ettermek-cukraszdak-ajtaja-rendorseg",
-      "published": "2026-12-25T18:47:48+01:00",
-      "category": "Belföld"
-     },
-     {
-      "title": "Nyugatról mindig vaníliaillatot hozott a szél",
-      "url": "https://telex.hu/belfold/2026/12/25/gyori-kekszgyar-kiallitas-szechenyi-istvan-egyetem",
-      "published": "2026-12-25T18:41:03+01:00",
-      "category": "Belföld"
-     },
-     {
-      "title": "December 25-én egyetlen Ryanair-gép sem száll fel a világon",
-      "url": "https://telex.hu/gazdasag/2026/12/25/ryanair-karacsony-december-25-szunet-jarat-nem-indul",
-      "published": "2026-12-25T18:26:31+01:00",
-      "category": "Gazdaság"
-     },
-     {
-      "title": "A sürgősségin meghalt nő férje szerint a várótermi kamerafelvételen látható, hogy több nővér rá se hederített a feleségére",
-      "url": "https://telex.hu/belfold/2026/12/25/bajcsy-zsilinszky-korhaz-halaleset-47-eves-no-ferje-hegedus-zsolt",
-      "published": "2026-12-25T18:04:33+01:00",
-      "category": "Belföld"
-     },
-     {
-      "title": "Három és fél év börtönt kapott egy orosz kutatónő, mert ötezer forintnyi összeggel támogatott egy korrupcióellenes alapítványt",
-      "url": "https://telex.hu/kulfold/2026/12/25/3-5-fel-ev-buntetes-otezer-forintyi-tamogatasert-oroszorszag",
-      "published": "2026-12-25T18:01:52+01:00",
-      "category": "Külföld"
-     },
-     {
-      "title": "A Liverpool edzője szerint Szoboszlai értékét igazolta az, hogy legutóbb jobbhátvédként játszatta",
-      "url": "https://telex.hu/sport/2026/12/25/iraola-szoboszlai-jobbhatved-szerepe-sokoldalu-jatekos",
-      "published": "2026-12-25T16:43:17+01:00",
-      "category": "Sport"
-     },
-     {
-      "title": "Nagyobb szükségünk van rá, mint a napra",
-      "url": "https://telex.hu/techtud/2026/12/25/levegoszennyezes-nyugat-balkan-banyaszat-szen-matteo-trevisan",
-      "published": "2026-12-25T16:09:06+01:00",
-      "category": "Techtud"
-     },
-     {
-      "title": "Újra megnyitották a cigándi tározó zsilipeit, 1,5 millió köbméter vizet juttathatnak vissza a tájba",
-      "url": "https://telex.hu/belfold/2026/12/25/gajdos-laszlo-cigandi-tarozo-megnyitottak",
-      "published": "2026-12-25T15:45:00+01:00",
-      "category": "Belföld"
      }
     ]
    },
-   "data_time": "2026-12-25T19:17:30+01:00",
-   "last_success": "2026-12-25T19:21:19+01:00",
+   "data_time": "2026-12-25T23:19:28+01:00",
+   "last_success": "2026-12-26T00:10:28+01:00",
    "fail_count": 0,
    "stale_after_min": 60,
    "sources": [
@@ -1255,18 +1244,18 @@
     ]
    ],
    "label": "Hírek",
-   "last_attempt": "2026-12-25T19:21:19+01:00",
+   "last_attempt": "2026-12-26T00:10:28+01:00",
    "error": null
   }
  },
  "schema": 1,
- "generated_at": "2026-12-25T19:21:19+01:00",
- "fingerprint": "cf65b61906fbe8bd",
+ "generated_at": "2026-12-26T00:10:28+01:00",
+ "fingerprint": "0cdde055412069f1",
  "write_reason": "érdemi változás",
  "agent": {
   "interval_min": 10,
   "heartbeat_min": 30,
   "page": "https://jtdevzero.github.io/oktatas/figyelo/",
-  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/51828067204"
+  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/51861958922"
  }
 }
