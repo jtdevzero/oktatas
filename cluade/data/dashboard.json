@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "generated_at": "2026-12-26T05:31:46+01:00",
- "heartbeat_at": "2026-12-26T05:31:46+01:00",
+ "generated_at": "2026-12-26T12:13:37+01:00",
+ "heartbeat_at": "2026-12-26T12:13:37+01:00",
  "agent": {
   "version": "1.0.0",
   "runner": "GitHub Actions",
-  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/51897110210",
+  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/51939578263",
   "schedule": "*/10 – GitHub Actions cron (best effort)"
  },
  "groups": {
@@ -22,60 +22,25 @@
    "status": "ok",
    "data": {
     "current": {
-     "time": "2026-12-26T05:30",
-     "temp": 1.4,
-     "apparent": -1.2,
+     "time": "2026-12-26T12:00",
+     "temp": 4.5,
+     "apparent": 2.2,
      "code": 0,
      "condition": "Derült",
-     "wind": 3.6,
-     "wind_dir": 145,
-     "gusts": 8.3,
-     "is_day": 0
+     "wind": 2.9,
+     "wind_dir": 19,
+     "gusts": 12.6,
+     "is_day": 1
     },
     "hourly": [
      {
-      "time": "2026-12-26T05:00",
-      "temp": 1.3,
-      "precip_prob": 0
-     },
-     {
-      "time": "2026-12-26T06:00",
-      "temp": 1.7,
-      "precip_prob": 0
-     },
-     {
-      "time": "2026-12-26T07:00",
-      "temp": 2.0,
-      "precip_prob": 0
-     },
-     {
-      "time": "2026-12-26T08:00",
-      "temp": 2.0,
-      "precip_prob": 0
-     },
-     {
-      "time": "2026-12-26T09:00",
-      "temp": 2.9,
-      "precip_prob": 0
-     },
-     {
-      "time": "2026-12-26T10:00",
-      "temp": 3.3,
-      "precip_prob": 0
-     },
-     {
-      "time": "2026-12-26T11:00",
-      "temp": 4.0,
-      "precip_prob": 0
-     },
-     {
       "time": "2026-12-26T12:00",
-      "temp": 4.9,
+      "temp": 4.5,
       "precip_prob": 0
      },
      {
       "time": "2026-12-26T13:00",
-      "temp": 5.9,
+      "temp": 5.7,
       "precip_prob": 0
      },
      {
@@ -85,20 +50,55 @@
      },
      {
       "time": "2026-12-26T15:00",
-      "temp": 6.3,
+      "temp": 6.5,
       "precip_prob": 0
      },
      {
       "time": "2026-12-26T16:00",
-      "temp": 5.6,
+      "temp": 5.9,
+      "precip_prob": 0
+     },
+     {
+      "time": "2026-12-26T17:00",
+      "temp": 4.6,
+      "precip_prob": 0
+     },
+     {
+      "time": "2026-12-26T18:00",
+      "temp": 3.1,
+      "precip_prob": 0
+     },
+     {
+      "time": "2026-12-26T19:00",
+      "temp": 2.5,
+      "precip_prob": 0
+     },
+     {
+      "time": "2026-12-26T20:00",
+      "temp": 2.2,
+      "precip_prob": 0
+     },
+     {
+      "time": "2026-12-26T21:00",
+      "temp": 1.8,
+      "precip_prob": 0
+     },
+     {
+      "time": "2026-12-26T22:00",
+      "temp": 1.5,
+      "precip_prob": 0
+     },
+     {
+      "time": "2026-12-26T23:00",
+      "temp": 1.3,
       "precip_prob": 0
      }
     ],
     "note": "Modellalapú adat (Open-Meteo), nem állomási mérés."
    },
-   "data_time": "2026-12-26T05:30:00+01:00",
-   "last_success": "2026-12-26T05:31:46+01:00",
-   "last_attempt": "2026-12-26T05:31:46+01:00",
+   "data_time": "2026-12-26T12:00:00+01:00",
+   "last_success": "2026-12-26T12:13:37+01:00",
+   "last_attempt": "2026-12-26T12:13:37+01:00",
    "error": null
   },
   "hungaria": {
@@ -125,17 +125,16 @@
     "checked_sources": [
      "police.hu baleseti hírek",
      "police.hu forgalmirend-változások",
-     "BKK forgalmi hírek"
+     "BKK forgalmi hírek",
+     "Telex RSS (sajtó)"
     ],
-    "partial_errors": [
-     "HTTP 403 – https://telex.hu/rss"
-    ],
+    "partial_errors": [],
     "window_hours": 72,
     "note": "Kulcsszavas szűrés („Hungária”) a felsorolt forrásokban. Ha nincs találat, az csak azt jelenti, hogy ezek a források nem közöltek ilyen hírt – nem bizonyítja, hogy nincs baleset vagy korlátozás."
    },
-   "data_time": "2026-12-26T05:31:46+01:00",
-   "last_success": "2026-12-26T05:31:46+01:00",
-   "last_attempt": "2026-12-26T05:31:46+01:00",
+   "data_time": "2026-12-26T12:13:37+01:00",
+   "last_success": "2026-12-26T12:13:37+01:00",
+   "last_attempt": "2026-12-26T12:13:37+01:00",
    "error": null
   },
   "closures": {
@@ -203,9 +202,9 @@
     "partial_errors": [],
     "note": "A rendőrségi tételek közül a budapesti, rendezvényhez köthető forgalmirend-változásokat mutatjuk; a BKK-tételek a közösségi közlekedés előre tervezett változásai. Az időszakot a közlemény szövegéből olvassuk ki – mindig a hivatkozott közlemény az irányadó."
    },
-   "data_time": "2026-12-26T05:31:46+01:00",
-   "last_success": "2026-12-26T05:31:46+01:00",
-   "last_attempt": "2026-12-26T05:31:46+01:00",
+   "data_time": "2026-12-26T12:13:37+01:00",
+   "last_success": "2026-12-26T12:13:37+01:00",
+   "last_attempt": "2026-12-26T12:13:37+01:00",
    "error": null
   },
   "danube": {
@@ -1809,9 +1808,9 @@
     ],
     "note": "A budapesti szakaszt kb. az 1630–1660 fkm közötti Duna-szakasznak és a fővárosi mellékágaknak tekintjük. A helyet a hirdetmény címéből és – ahol a PDF szövege feldolgozható volt – a hirdetmény szövegéből olvassuk ki; a visszavont hirdetményeket kihagyjuk."
    },
-   "data_time": "2026-12-26T05:31:46+01:00",
-   "last_success": "2026-12-26T05:31:46+01:00",
-   "last_attempt": "2026-12-26T05:31:46+01:00",
+   "data_time": "2026-12-26T12:13:37+01:00",
+   "last_success": "2026-12-26T12:13:37+01:00",
+   "last_attempt": "2026-12-26T12:13:37+01:00",
    "error": null
   },
   "flights": {
@@ -1826,36 +1825,107 @@
    "stale_after_min": 60,
    "status": "ok",
    "data": {
-    "delayed": [],
+    "delayed": [
+     {
+      "flight": "FR 8393",
+      "carrier": "Ryanair",
+      "direction": "indulás",
+      "route": "Budapest → Barcelona",
+      "scheduled": "2026-12-26T12:20:00+01:00",
+      "status": "Késik",
+      "status_type": "delayed",
+      "source_updated": "12:14",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3534922018-FR8393.html",
+      "time": "2026-12-26T13:30:00+01:00",
+      "time_kind": "várható",
+      "delay_min": 70
+     },
+     {
+      "flight": "FR 8394",
+      "carrier": "Ryanair",
+      "direction": "érkezés",
+      "route": "Barcelona → Budapest",
+      "scheduled": "2026-12-26T11:55:00+01:00",
+      "status": "Késik",
+      "status_type": "delayed",
+      "source_updated": "12:14",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3534901088-FR8394.html",
+      "time": "2026-12-26T13:00:00+01:00",
+      "time_kind": "várható",
+      "delay_min": 65
+     },
+     {
+      "flight": "W6 2214",
+      "carrier": "Wizz Air",
+      "direction": "érkezés",
+      "route": "Hurghada → Budapest",
+      "scheduled": "2026-12-26T14:50:00+01:00",
+      "status": "Késik",
+      "status_type": "delayed",
+      "source_updated": "12:15",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3535165544-W62214.html",
+      "time": "2026-12-26T15:26:00+01:00",
+      "time_kind": "várható",
+      "delay_min": 36
+     },
+     {
+      "flight": "FR 3571",
+      "carrier": "Ryanair",
+      "direction": "indulás",
+      "route": "Budapest → Málaga",
+      "scheduled": "2026-12-26T10:00:00+01:00",
+      "status": "Felszállt",
+      "status_type": "departed",
+      "source_updated": "12:13",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3534729676-FR3571.html",
+      "time": "2026-12-26T10:35:00+01:00",
+      "time_kind": "tényleges",
+      "delay_min": 35
+     },
+     {
+      "flight": "FR 6279",
+      "carrier": "Ryanair",
+      "direction": "érkezés",
+      "route": "Catania CTA → Budapest",
+      "scheduled": "2026-12-26T11:50:00+01:00",
+      "status": "Késik",
+      "status_type": "delayed",
+      "source_updated": "12:14",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3534898870-FR6279.html",
+      "time": "2026-12-26T12:25:00+01:00",
+      "time_kind": "várható",
+      "delay_min": 35
+     }
+    ],
     "cancelled": [
      {
-      "flight": "W6 2487",
+      "flight": "W6 2301",
       "carrier": "Wizz Air",
       "direction": "indulás",
-      "route": "Budapest → Ankara ESB",
-      "scheduled": "2026-12-26T06:50:00+01:00",
+      "route": "Budapest → Dzsidda",
+      "scheduled": "2026-12-26T11:55:00+01:00",
       "status": "Törölve",
       "status_type": "cancelled",
-      "source_updated": "05:32",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3534519871-W62487A.html"
+      "source_updated": "12:13",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3534900533-W62301.html"
      }
     ],
     "counts": {
-     "Wizz Air": 26,
-     "Ryanair": 28
+     "Wizz Air": 57,
+     "Ryanair": 57
     },
     "threshold_min": 30,
     "window": {
-     "from": "2026-12-26T02:00:00+01:00",
-     "to": "2026-12-26T10:00:00+01:00"
+     "from": "2026-12-26T10:00:00+01:00",
+     "to": "2026-12-26T18:00:00+01:00"
     },
     "requests_ok": 8,
     "partial_errors": [],
     "note": "A Budapest Airport nyilvános járatinformációs oldalának adatai (bud.hu). Felszállt/leszállt járatnál a repülőtér által közölt tényleges, egyébként a várható időt mutatjuk. A késés = (tényleges vagy várható idő) − menetrendi idő."
    },
-   "data_time": "2026-12-26T05:31:46+01:00",
-   "last_success": "2026-12-26T05:31:46+01:00",
-   "last_attempt": "2026-12-26T05:31:46+01:00",
+   "data_time": "2026-12-26T12:13:37+01:00",
+   "last_success": "2026-12-26T12:13:37+01:00",
+   "last_attempt": "2026-12-26T12:13:37+01:00",
    "error": null
   },
   "overflights": {
@@ -1879,7 +1949,7 @@
    "status": "ok",
    "data": {
     "snapshot": {
-     "time": "2026-12-26T05:33:16+01:00",
+     "time": "2026-12-26T12:15:17+01:00",
      "aircraft_in_radius": 0,
      "radius_nm": 4,
      "hits": [],
@@ -1891,9 +1961,9 @@
     "partial_errors": [],
     "note": "Mintavételes megfigyelés: csak a 10 percenkénti lekérdezés pillanatában a körút tengelyétől legfeljebb 300 m-re jelzett, levegőben lévő gépeket rögzítjük. A két lekérdezés közötti átrepülések kimaradnak; a pozíció a gép által sugárzott ADS-B (vagy MLAT) adat, pontatlansága a megadott értékig terjedhet. A lefedettség a közösségi vevőktől függ, katonai és nem sugárzó gépek hiányozhatnak."
    },
-   "data_time": "2026-12-26T05:33:16+01:00",
-   "last_success": "2026-12-26T05:31:46+01:00",
-   "last_attempt": "2026-12-26T05:31:46+01:00",
+   "data_time": "2026-12-26T12:15:17+01:00",
+   "last_success": "2026-12-26T12:13:37+01:00",
+   "last_attempt": "2026-12-26T12:13:37+01:00",
    "error": null
   },
   "cameras": {
@@ -1924,14 +1994,14 @@
      "configured": false,
      "cameras": [],
      "error": null,
-     "checked": "2026-12-26T05:31:46+01:00"
+     "checked": "2026-12-26T12:13:37+01:00"
     },
     "band_m": 400,
     "note": "Csak a kamera képét és időbélyegét mutatjuk; a képből nem vonunk le következtetést (különösen nem sérülések súlyosságára). A Windy-képlinkek rövid ideig érvényesek, ezért a kamera Windy-oldalára is hivatkozunk."
    },
-   "data_time": "2026-12-26T05:31:46+01:00",
-   "last_success": "2026-12-26T05:31:46+01:00",
-   "last_attempt": "2026-12-26T05:31:46+01:00",
+   "data_time": "2026-12-26T12:13:37+01:00",
+   "last_success": "2026-12-26T12:13:37+01:00",
+   "last_attempt": "2026-12-26T12:13:37+01:00",
    "error": null
   },
   "news": {
@@ -1944,64 +2014,64 @@
     }
    ],
    "stale_after_min": 120,
-   "status": "error",
-   "error": "HTTP 403 – https://telex.hu/rss",
-   "last_attempt": "2026-12-26T05:31:46+01:00",
+   "status": "ok",
    "data": {
     "items": [
      {
-      "title": "Az USA Európai Parancsnoksága szerint az orosz–ukrán tűzszünet nagyobb csapások nélkül ért véget",
-      "url": "https://telex.hu/kulfold/2026/12/25/orosz-ukran-tuzszunet-nagyobb-csapasok-nelkul",
-      "published": "2026-12-25T23:19:28+01:00",
-      "summary": "A két háborúban álló fél szerint ugyanakkor több mint 3500-szor sértették meg a tűzszünetet két nap alatt."
+      "title": "Nyugaton az emberek egyre pesszimistábbak a mesterséges intelligenciával kapcsolatban",
+      "url": "https://telex.hu/kulfold/2026/12/26/mesterseges-intelligencia-europa-amerikai-pesszimizmus-bizalmatlansag",
+      "published": "2026-12-26T12:12:34+01:00",
+      "summary": "A YouGov felmérése azt mutatja, alig bíznak az emberek abban, hogy hatékonyan szabályozhatják az MI-t."
      },
      {
-      "title": "Bruce Willis már nem képes elmondani azt, hogy „Jippijájé”",
-      "url": "https://telex.hu/after/2026/12/25/bruce-willis-nem-kepes-elmondani-die-hard-jippijaje",
-      "published": "2026-12-25T23:02:26+01:00",
-      "summary": "A demenciával küzdő színész felesége a Die Hardból ismert szöveg példáján keresztül hívta fel a figyelmet a betegség kezelésére."
+      "title": "Magyar Péter karácsonyra megígérte, hogy ő is törekedni fog a nyugodtabb kommunikációra",
+      "url": "https://telex.hu/belfold/2026/12/26/magyar-peter-szily-nora-interju-miniszterelnok",
+      "published": "2026-12-26T12:08:13+01:00",
+      "summary": "Bő egyórás karácsonyi interjút adott a miniszterelnök Szily Nórának, amelyben beszélt a facebookos kommunikációról, a döntések súlyáról, gyűlöletcunamiról, szabadidőről és arról, hogy mit hozhat a jövő."
      },
      {
-      "title": "Míg Dél-Amerika az El Niño miatti brutális esőzésekkel küzd, az előrejelzések újabb árvizekre figyelmeztetnek",
-      "url": "https://telex.hu/kulfold/2026/12/25/del-amerika-esozesek-el-nino-halalos-aldozatok-peru-paraguay",
-      "published": "2026-12-25T22:25:38+01:00",
-      "summary": "A Meteorológiai Világszervezet 2027 első három hónapjára még több csapadékot jósol."
+      "title": "A Szamosbazárban rikoltozó árusok helyett Babilon kapuja és a Mágusok tornya várja a betérőt",
+      "url": "https://telex.hu/szepkilatas/2026/12/26/erdely-romania-bihar-hegyseg-padis-fennsik-szamosbazar-tura-barlang",
+      "published": "2026-12-26T11:17:26+01:00",
+      "summary": "Gigantikus barlangtermek sorozatában jártunk, aminek az alján a patak csörög, a tetején pedig természetes bevilágító ablakokon dől be a fény, sugárnyalábszerűen megvilágítva a barlang egyes részeit. Leírni is nehéz, milyen érzés ezekben a kolosszális sziklacsarnokokban mozogni."
      },
      {
-      "title": "Magyar Péter szerint a választás éjszakáján nem sokat mosolygott, akkor érezte meg a felelősség súlyát",
-      "url": "https://telex.hu/belfold/2026/12/25/magyar-peter-szily-nora-interju-elozetes",
-      "published": "2026-12-25T22:15:12+01:00",
-      "summary": "Néhány rövid részletet megosztott a Szily Nórának adott interjúból, amelyben kommunikációs hibákról is beszéltek."
+      "title": "Magyar Pétert meglepték a karácsonyi élőzését követő indulatok, ezért inkább megosztotta, mit olvasott",
+      "url": "https://telex.hu/zacc/2026/12/26/magyar-peter-konyvek-olvasas-karacsony-elo-kozvetites",
+      "published": "2026-12-26T10:56:05+01:00",
+      "summary": "Arról is írt, milyen festmény lóg a falon."
      },
      {
-      "title": "A sebhelyes homlokú kisfiú visszatért, és meglepően jó újra látni",
-      "url": "https://telex.hu/after/2026/12/25/harry-potter-es-a-bolcsek-kove-hbo-sorozat-kritika",
-      "published": "2026-12-25T21:31:19+01:00",
-      "summary": "Az HBO új Harry Potter-sorozata körül hónapokig szinte csak a szereposztásról és J. K. Rowlingról folyt a vita. Az alkotóknak viszont sikerült megmutatniuk, hogy huszonöt évvel az első film bemutatója után is bőven van még mit felfedezni a varázsvilágban."
+      "title": "A feketepiac beköltözött a telefonunkba",
+      "url": "https://telex.hu/hirdetes/2026/12/26/a-feketepiac-bekoltozott-a-telefonunkba",
+      "published": "2026-12-26T10:55:02+01:00",
+      "summary": "Zsikla Árpád rendőr századossal, a Nemzeti Nyomozó Iroda kiberszakértőjével arról beszélgettünk, hogyan kerülhetnek a gyerekeink is az bűnözők célkeresztjébe."
      },
      {
-      "title": "A szerb elnökjelölt szerint túl korai Oroszországot hibáztatni a gyárrobbanás miatt",
-      "url": "https://telex.hu/kulfold/2026/12/25/radomir-saicic-szerbiai-gyarrobbanas-tul-korai-oroszorszagot-hibaztatni-a-gyarrobbanas-miatt",
-      "published": "2026-12-25T21:28:10+01:00",
-      "summary": "Radomir Saičić felelőtlennek nevezte az előzetes spekulációkat a 20 halálos áldozattal és 1700 sérülttel járó tragédia okairól."
+      "title": "Tippelj, mennyit költenek a magyarok karácsonyi ajándékra!",
+      "url": "https://telex.hu/tamogatott-tartalom/2026/12/26/tippelj-mennyit-koltenek-a-magyarok-karacsonyi-ajandekra-yettel",
+      "published": "2026-12-26T10:55:02+01:00",
+      "summary": "A családi karácsony megszervezése közben sok mindenben készek vagyunk alkalmazkodni, az ajándékoknál viszont nehezebben mondunk le az elképzeléseinkről."
      },
      {
-      "title": "Hegedűs Zsolt szerint a sürgősségin meghalt nőről téves következtetések jelentek meg a médiában",
-      "url": "https://telex.hu/belfold/2026/12/25/hegedus-zsolt-szerint-a-surgossegin-meghalt-norol-teves-kovetkeztetesek-jelentek-meg-a-mediaban",
-      "published": "2026-12-25T20:48:16+01:00",
-      "summary": "Az egészségügyi miniszter szerint a kamerafelvételek alapján nem szabad azt mondani, hogy a nő előtt elhaladó dolgozók tudatosan figyelmen kívül hagyták a segítségkérést."
+      "title": "Új társtulajdonosa lesz az Etele Plazának, 2029-től máshogy is fogják hívni",
+      "url": "https://telex.hu/gazdasag/2026/12/26/etele-plaza-bevasarlokozpont-ingatlan-vasarlas-big-shopping-centers-izrael",
+      "published": "2026-12-26T10:46:42+01:00",
+      "summary": "Az izraeli BIG Shopping Centers veszi meg a bevásárlóközpont 50 százalékos tulajdonrészét, így lesz majd belőle BIG Fashion Etele."
      },
      {
-      "title": "Egy kis olasz település lehet az első Európában, amely önálló jogokat ad a méheknek mint érző lényeknek",
-      "url": "https://telex.hu/techtud/2026/12/25/olasz-telepules-mehek-onallo-joga-erzo-lenyek-peru",
-      "published": "2026-12-25T20:48:06+01:00",
-      "summary": "Az élővilágban kulcsfontosságú szerepet betöltő méheknek elsőként Peruban adtak hasonló jogokat."
+      "title": "Bóka János: A Fidesz frakciója egyre jobban néz ki",
+      "url": "https://telex.hu/belfold/2026/12/26/boka-janos-2027-fidesz-igazsag-eve",
+      "published": "2026-12-26T10:21:04+01:00",
+      "summary": "Szerinte 2027 az ő évük lesz – röviden értékelt a frakcióvezető."
      }
     ],
     "note": "Automatikusan átvett legfrissebb címek a Telex RSS-csatornájából, időrendben – nem szerkesztői válogatás."
    },
-   "data_time": "2026-12-25T23:19:28+01:00",
-   "last_success": "2026-12-26T00:54:25+01:00"
+   "data_time": "2026-12-26T12:12:34+01:00",
+   "last_success": "2026-12-26T12:13:37+01:00",
+   "last_attempt": "2026-12-26T12:13:37+01:00",
+   "error": null
   },
   "featured": {
    "id": "featured",
@@ -2025,8 +2095,8 @@
     "link_ok": true
    },
    "data_time": "2026-12-03T08:38:00+01:00",
-   "last_success": "2026-12-26T05:31:46+01:00",
-   "last_attempt": "2026-12-26T05:31:46+01:00",
+   "last_success": "2026-12-26T12:13:37+01:00",
+   "last_attempt": "2026-12-26T12:13:37+01:00",
    "error": null
   }
  }
