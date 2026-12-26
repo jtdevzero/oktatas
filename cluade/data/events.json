@@ -1,6 +1,38 @@
 {
  "events": [
   {
+   "time": "2026-12-27T00:55:38+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 55 (Ryanair, Brüsszel CRL → Budapest): 35 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3535698143-FR55.html"
+  },
+  {
+   "time": "2026-12-27T00:55:38+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 4230 (Ryanair, Párizs BVA → Budapest): 35 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3535703716-FR4230.html"
+  },
+  {
+   "time": "2026-12-27T00:55:38+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2372 (Wizz Air, Madrid MAD → Budapest): 31 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3535697033-W62372.html"
+  },
+  {
+   "time": "2026-12-27T00:55:38+01:00",
+   "group": "news",
+   "kind": "forrás",
+   "level": "warn",
+   "text": "Friss címek: a forrás nem érhető el – a legutóbbi megbízható adat maradt kint. (HTTP 403 – https://telex.hu/rss)",
+   "url": null
+  },
+  {
    "time": "2026-12-26T21:31:26+01:00",
    "group": "flights",
    "kind": "késés",
@@ -607,39 +639,7 @@
    "level": "info",
    "text": "W6 2316 (Wizz Air, Berlin BER → Budapest): 40 perc tényleges késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3529224820-W62316.html"
-  },
-  {
-   "time": "2026-12-22T23:30:37+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 4133 (Ryanair, Bristol → Budapest): 36 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3529212576-FR4133.html"
-  },
-  {
-   "time": "2026-12-22T23:30:37+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 6713 (Ryanair, Madrid MAD → Budapest): 35 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3529209146-FR6713.html"
-  },
-  {
-   "time": "2026-12-22T23:30:37+01:00",
-   "group": "news",
-   "kind": "forrás",
-   "level": "warn",
-   "text": "Friss címek: a forrás nem érhető el – a legutóbbi megbízható adat maradt kint. (HTTP 403 – https://telex.hu/rss)",
-   "url": null
-  },
-  {
-   "time": "2026-12-22T18:43:54+01:00",
-   "group": "danube",
-   "kind": "új hirdetmény",
-   "level": "info",
-   "text": "PannonRIS 123/Du/2026 (egyéb): 123/Du/2026 - A téli kitűzésre történő átállásról a Duna 1708 fkm – 1560 fkm közötti szakaszán",
-   "url": "https://pannonris.hu/pdf/123_Du_2026"
   }
  ],
- "updated_at": "2026-12-26T21:31:26+01:00"
+ "updated_at": "2026-12-27T00:55:38+01:00"
 }
