@@ -1,6 +1,30 @@
 {
  "events": [
   {
+   "time": "2026-12-26T10:54:35+01:00",
+   "type": "törölt járat",
+   "text": "W6 2301 (Wizz Air, induló, Dzsidda) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3534900533-W62301.html"
+  },
+  {
+   "time": "2026-12-26T10:54:35+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 8247 (Ryanair, induló, Róma CIA): 62 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3534655105-FR8247.html"
+  },
+  {
+   "time": "2026-12-26T10:54:35+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 8394 (Ryanair, érkező, Barcelona): 65 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3534901088-FR8394.html"
+  },
+  {
+   "time": "2026-12-26T10:54:35+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 8393 (Ryanair, induló, Barcelona): 70 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3534922018-FR8393.html"
+  },
+  {
    "time": "2026-12-26T04:08:40+01:00",
    "type": "törölt járat",
    "text": "W6 2487 (Wizz Air, induló, Ankara ESB) törölve",
@@ -575,30 +599,6 @@
    "type": "légi késés ≥60 perc",
    "text": "FR 1243 (Ryanair, induló, Athén): 147 perc tényleges késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3525384896-FR1243.html"
-  },
-  {
-   "time": "2026-12-20T20:03:59+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "W6 2343 (Wizz Air, induló, Róma FCO): 175 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3525638530-W62343.html"
-  },
-  {
-   "time": "2026-12-20T20:03:59+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "W6 2419 (Wizz Air, induló, Krakkó): 280 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3525728882-W62419.html"
-  },
-  {
-   "time": "2026-12-20T15:52:56+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 4276 (Ryanair, érkező, Marseille): 63 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3525477130-FR4276.html"
-  },
-  {
-   "time": "2026-12-20T15:52:56+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 4134 (Ryanair, induló, Bristol): 65 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3525312946-FR4134.html"
   }
  ]
 }
