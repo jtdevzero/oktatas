@@ -1,6 +1,12 @@
 {
  "events": [
   {
+   "time": "2026-12-26T04:08:40+01:00",
+   "type": "törölt járat",
+   "text": "W6 2487 (Wizz Air, induló, Ankara ESB) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3534519871-W62487A.html"
+  },
+  {
    "time": "2026-12-25T19:21:19+01:00",
    "type": "törölt járat",
    "text": "W6 2330 (Wizz Air, érkező, Tel-Aviv TLV) törölve",
@@ -593,12 +599,6 @@
    "type": "légi késés ≥60 perc",
    "text": "FR 4134 (Ryanair, induló, Bristol): 65 perc várható késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3525312946-FR4134.html"
-  },
-  {
-   "time": "2026-12-20T15:52:56+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 4411 (Ryanair, induló, Gdańsk): 65 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3525264422-FR4411.html"
   }
  ]
 }
