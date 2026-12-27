@@ -1,6 +1,12 @@
 {
  "events": [
   {
+   "time": "2026-12-27T03:56:13+01:00",
+   "type": "törölt járat",
+   "text": "W6 3485 (Wizz Air, induló, Marosvásárhely) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3536071830-W63485A.html"
+  },
+  {
    "time": "2026-12-27T00:40:44+01:00",
    "type": "törölt járat",
    "text": "W6 2391 (Wizz Air, induló, Madrid MAD) törölve",
@@ -593,12 +599,6 @@
    "type": "légi késés ≥60 perc",
    "text": "W6 2206 (Wizz Air, érkező, London LTN): 93 perc várható késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3525884273-W62206.html"
-  },
-  {
-   "time": "2026-12-20T23:20:40+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "W6 2394 (Wizz Air, érkező, Lisszabon): 96 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3525905342-W62394.html"
   }
  ]
 }
