@@ -1,6 +1,22 @@
 {
  "events": [
   {
+   "time": "2026-12-28T02:31:56+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2394 (Wizz Air, Lisszabon → Budapest): 47 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3537367800-W62394.html"
+  },
+  {
+   "time": "2026-12-28T02:31:56+01:00",
+   "group": "news",
+   "kind": "forrás",
+   "level": "warn",
+   "text": "Friss címek: a forrás nem érhető el – a legutóbbi megbízható adat maradt kint. (HTTP 403 – https://telex.hu/rss)",
+   "url": null
+  },
+  {
    "time": "2026-12-27T22:31:00+01:00",
    "group": "flights",
    "kind": "késés",
@@ -623,23 +639,7 @@
    "level": "warn",
    "text": "Friss címek: a forrás nem érhető el – a legutóbbi megbízható adat maradt kint. (HTTP 403 – https://telex.hu/rss)",
    "url": null
-  },
-  {
-   "time": "2026-12-25T08:07:31+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "W4 2296 (Wizz Air, Memmingen → Budapest): 37 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3533075543-W42296.html"
-  },
-  {
-   "time": "2026-12-24T21:46:55+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "W6 2268 (Wizz Air, Bázel → Budapest): 50 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3532569765-W62268.html"
   }
  ],
- "updated_at": "2026-12-27T22:31:00+01:00"
+ "updated_at": "2026-12-28T02:31:56+01:00"
 }
