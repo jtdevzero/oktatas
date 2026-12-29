@@ -1,6 +1,14 @@
 {
  "log": [
   {
+   "time": "2026-12-29T11:02:32+01:00",
+   "kind": "alert",
+   "title": "4 kiemelt esemény (11:02)",
+   "channels": {
+    "GitHub-issue": "https://github.com/jtdevzero/oktatas/issues/45"
+   }
+  },
+  {
    "time": "2026-12-28T20:28:55+01:00",
    "kind": "alert",
    "title": "3 kiemelt esemény (20:28)",
@@ -231,20 +239,12 @@
    "channels": {
     "GitHub-issue": "https://github.com/jtdevzero/oktatas/issues/34#issuecomment-7842959402"
    }
-  },
-  {
-   "time": "2026-12-18T08:24:33+01:00",
-   "kind": "alert",
-   "title": "1 kiemelt esemény (08:24)",
-   "channels": {
-    "GitHub-issue": "https://github.com/jtdevzero/oktatas/issues/34"
-   }
   }
  ],
  "daily": {
-  "date": "2026-12-28",
-  "number": 44
+  "date": "2026-12-29",
+  "number": 45
  },
  "last_test_id": "proba-1",
- "updated_at": "2026-12-28T20:28:56+01:00"
+ "updated_at": "2026-12-29T11:02:32+01:00"
 }
