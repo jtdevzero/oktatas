@@ -1,6 +1,54 @@
 {
  "events": [
   {
+   "time": "2026-12-29T18:57:49+01:00",
+   "type": "törölt járat",
+   "text": "W6 2500 (Wizz Air, érkező, Baku) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3540116838-W62500.html"
+  },
+  {
+   "time": "2026-12-29T18:57:49+01:00",
+   "type": "törölt járat",
+   "text": "W6 2296 (Wizz Air, érkező, Memmingen) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3540114067-W62296.html"
+  },
+  {
+   "time": "2026-12-29T18:57:49+01:00",
+   "type": "törölt járat",
+   "text": "W6 2302 (Wizz Air, érkező, Dzsidda) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3540114622-W62302.html"
+  },
+  {
+   "time": "2026-12-29T18:57:49+01:00",
+   "type": "törölt járat",
+   "text": "W6 2295 (Wizz Air, induló, Memmingen) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3539876697-W62295.html"
+  },
+  {
+   "time": "2026-12-29T18:57:49+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2377 (Wizz Air, induló, Barcelona): 71 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3539872157-W62377.html"
+  },
+  {
+   "time": "2026-12-29T18:57:49+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2307 (Wizz Air, induló, Kairó Giza SPX): 74 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3539868827-W62307.html"
+  },
+  {
+   "time": "2026-12-29T18:57:49+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2393 (Wizz Air, induló, Lisszabon): 77 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3539746423-W62393.html"
+  },
+  {
+   "time": "2026-12-29T18:57:49+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2343 (Wizz Air, induló, Róma FCO): 90 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3540053188-W62343.html"
+  },
+  {
    "time": "2026-12-29T11:02:32+01:00",
    "type": "törölt járat",
    "text": "W6 2428 (Wizz Air, érkező, Reykjavík KEF) törölve",
@@ -551,54 +599,6 @@
    "type": "légi késés ≥60 perc",
    "text": "W4 2335 (Wizz Air, induló, Milánó MXP): 75 perc tényleges késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530727620-W42335.html"
-  },
-  {
-   "time": "2026-12-23T20:57:09+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "W6 2495 (Wizz Air, induló, Málta): 87 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530539415-W62495.html"
-  },
-  {
-   "time": "2026-12-23T20:57:09+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "W6 2205 (Wizz Air, induló, London LTN): 88 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530536639-W62205.html"
-  },
-  {
-   "time": "2026-12-23T20:57:09+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 2273 (Ryanair, induló, Málaga): 101 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530554417-FR2273.html"
-  },
-  {
-   "time": "2026-12-23T20:57:09+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "W6 2343 (Wizz Air, induló, Róma FCO): 110 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530731506-W62343.html"
-  },
-  {
-   "time": "2026-12-23T20:57:09+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "W6 2353 (Wizz Air, induló, Catania CTA): 121 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530729840-W62353.html"
-  },
-  {
-   "time": "2026-12-23T20:57:09+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "W6 2264 (Wizz Air, érkező, Nizza): 127 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3530729285-W62264.html"
-  },
-  {
-   "time": "2026-12-23T15:02:15+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "W6 2422 (Wizz Air, érkező, Bergen): 60 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3530433984-W62422.html"
-  },
-  {
-   "time": "2026-12-23T15:02:15+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "W6 2291 (Wizz Air, induló, Dortmund): 66 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3530052280-W62291.html"
   }
  ]
 }
