@@ -1,6 +1,18 @@
 {
  "events": [
   {
+   "time": "2026-12-29T03:37:23+01:00",
+   "type": "törölt járat",
+   "text": "W6 2427 (Wizz Air, induló, Reykjavík KEF) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3539114798-W62427.html"
+  },
+  {
+   "time": "2026-12-29T03:37:23+01:00",
+   "type": "törölt járat",
+   "text": "W6 2373 (Wizz Air, induló, Ammán AMM) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3539079068-W62373.html"
+  },
+  {
    "time": "2026-12-28T20:28:55+01:00",
    "type": "törölt járat",
    "text": "FR 4244 (Ryanair, érkező, Porto) törölve",
@@ -587,18 +599,6 @@
    "type": "légi késés ≥60 perc",
    "text": "W6 2330 (Wizz Air, érkező, Tel-Aviv TLV): 80 perc tényleges késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3529225931-W62330.html"
-  },
-  {
-   "time": "2026-12-22T20:56:28+01:00",
-   "type": "törölt járat",
-   "text": "W6 2500 (Wizz Air, érkező, Baku) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3529217571-W62500.html"
-  },
-  {
-   "time": "2026-12-22T20:56:28+01:00",
-   "type": "törölt járat",
-   "text": "W6 2296 (Wizz Air, érkező, Memmingen) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3529214800-W62296.html"
   }
  ]
 }
