@@ -1,6 +1,22 @@
 {
  "events": [
   {
+   "time": "2026-12-31T12:39:26+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "FR 3572 (Ryanair, Málaga → Budapest): 38 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3542441969-FR3572.html"
+  },
+  {
+   "time": "2026-12-31T12:39:26+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2289 (Wizz Air, Budapest → Stuttgart): 30 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3542194244-W62289.html"
+  },
+  {
    "time": "2026-12-31T00:17:34+01:00",
    "group": "flights",
    "kind": "késés",
@@ -623,23 +639,7 @@
    "level": "info",
    "text": "FR 1023 (Ryanair, Dublin → Budapest): 90 perc várható késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3537274184-FR1023.html"
-  },
-  {
-   "time": "2026-12-27T18:25:29+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 4264 (Ryanair, Brüsszel CRL → Budapest): 89 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3537267978-FR4264.html"
-  },
-  {
-   "time": "2026-12-27T18:25:29+01:00",
-   "group": "flights",
-   "kind": "késés",
-   "level": "info",
-   "text": "FR 8375 (Ryanair, Manchester → Budapest): 74 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3537268533-FR8375.html"
   }
  ],
- "updated_at": "2026-12-31T00:17:34+01:00"
+ "updated_at": "2026-12-31T12:39:26+01:00"
 }
