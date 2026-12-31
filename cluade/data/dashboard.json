@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "generated_at": "2026-12-31T00:17:34+01:00",
- "heartbeat_at": "2026-12-31T00:17:34+01:00",
+ "generated_at": "2026-12-31T04:43:50+01:00",
+ "heartbeat_at": "2026-12-31T04:43:50+01:00",
  "agent": {
   "version": "1.0.0",
   "runner": "GitHub Actions",
-  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/52860505111",
+  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/52895941680",
   "schedule": "*/10 – GitHub Actions cron (best effort)"
  },
  "groups": {
@@ -22,83 +22,83 @@
    "status": "ok",
    "data": {
     "current": {
-     "time": "2026-12-31T00:15",
-     "temp": 5.9,
-     "apparent": 3.1,
+     "time": "2026-12-31T04:30",
+     "temp": 6.1,
+     "apparent": 2.9,
      "code": 3,
      "condition": "Borult",
-     "wind": 9.0,
-     "wind_dir": 182,
-     "gusts": 16.9,
+     "wind": 13.0,
+     "wind_dir": 191,
+     "gusts": 25.9,
      "is_day": 0
     },
     "hourly": [
      {
-      "time": "2026-12-31T00:00",
-      "temp": 5.8,
-      "precip_prob": 0
-     },
-     {
-      "time": "2026-12-31T01:00",
-      "temp": 6.0,
-      "precip_prob": 0
-     },
-     {
-      "time": "2026-12-31T02:00",
-      "temp": 6.0,
-      "precip_prob": 0
-     },
-     {
-      "time": "2026-12-31T03:00",
-      "temp": 6.0,
-      "precip_prob": 0
-     },
-     {
       "time": "2026-12-31T04:00",
-      "temp": 6.0,
+      "temp": 6.1,
       "precip_prob": 0
      },
      {
       "time": "2026-12-31T05:00",
-      "temp": 6.0,
-      "precip_prob": 4
+      "temp": 6.2,
+      "precip_prob": 7
      },
      {
       "time": "2026-12-31T06:00",
-      "temp": 6.5,
-      "precip_prob": 11
+      "temp": 6.9,
+      "precip_prob": 18
      },
      {
       "time": "2026-12-31T07:00",
-      "temp": 6.5,
-      "precip_prob": 22
+      "temp": 7.1,
+      "precip_prob": 33
      },
      {
       "time": "2026-12-31T08:00",
-      "temp": 6.5,
-      "precip_prob": 45
+      "temp": 6.9,
+      "precip_prob": 57
      },
      {
       "time": "2026-12-31T09:00",
-      "temp": 6.6,
-      "precip_prob": 72
+      "temp": 6.9,
+      "precip_prob": 85
      },
      {
       "time": "2026-12-31T10:00",
-      "temp": 6.8,
-      "precip_prob": 86
+      "temp": 7.0,
+      "precip_prob": 98
      },
      {
       "time": "2026-12-31T11:00",
-      "temp": 6.9,
-      "precip_prob": 73
+      "temp": 7.0,
+      "precip_prob": 82
+     },
+     {
+      "time": "2026-12-31T12:00",
+      "temp": 7.3,
+      "precip_prob": 51
+     },
+     {
+      "time": "2026-12-31T13:00",
+      "temp": 7.6,
+      "precip_prob": 25
+     },
+     {
+      "time": "2026-12-31T14:00",
+      "temp": 8.1,
+      "precip_prob": 11
+     },
+     {
+      "time": "2026-12-31T15:00",
+      "temp": 8.2,
+      "precip_prob": 3
      }
     ],
     "note": "Modellalapú adat (Open-Meteo), nem állomási mérés."
    },
-   "data_time": "2026-12-31T00:15:00+01:00",
-   "last_success": "2026-12-31T00:17:34+01:00",
-   "last_attempt": "2026-12-31T00:17:34+01:00",
+   "data_time": "2026-12-31T04:30:00+01:00",
+   "last_success": "2026-12-31T04:43:50+01:00",
+   "last_attempt": "2026-12-31T04:43:50+01:00",
    "error": null
   },
   "hungaria": {
@@ -132,9 +132,9 @@
     "window_hours": 72,
     "note": "Kulcsszavas szűrés („Hungária”) a felsorolt forrásokban. Ha nincs találat, az csak azt jelenti, hogy ezek a források nem közöltek ilyen hírt – nem bizonyítja, hogy nincs baleset vagy korlátozás."
    },
-   "data_time": "2026-12-31T00:17:34+01:00",
-   "last_success": "2026-12-31T00:17:34+01:00",
-   "last_attempt": "2026-12-31T00:17:34+01:00",
+   "data_time": "2026-12-31T04:43:50+01:00",
+   "last_success": "2026-12-31T04:43:50+01:00",
+   "last_attempt": "2026-12-31T04:43:50+01:00",
    "error": null
   },
   "closures": {
@@ -240,9 +240,9 @@
     "partial_errors": [],
     "note": "A rendőrségi tételek közül a budapesti, rendezvényhez köthető forgalmirend-változásokat mutatjuk; a BKK-tételek a közösségi közlekedés előre tervezett változásai. Az időszakot a közlemény szövegéből olvassuk ki – mindig a hivatkozott közlemény az irányadó."
    },
-   "data_time": "2026-12-31T00:17:34+01:00",
-   "last_success": "2026-12-31T00:17:34+01:00",
-   "last_attempt": "2026-12-31T00:17:34+01:00",
+   "data_time": "2026-12-31T04:43:50+01:00",
+   "last_success": "2026-12-31T04:43:50+01:00",
+   "last_attempt": "2026-12-31T04:43:50+01:00",
    "error": null
   },
   "danube": {
@@ -1800,9 +1800,9 @@
     ],
     "note": "A budapesti szakaszt kb. az 1630–1660 fkm közötti Duna-szakasznak és a fővárosi mellékágaknak tekintjük. A helyet a hirdetmény címéből és – ahol a PDF szövege feldolgozható volt – a hirdetmény szövegéből olvassuk ki; a visszavont hirdetményeket kihagyjuk."
    },
-   "data_time": "2026-12-31T00:17:34+01:00",
-   "last_success": "2026-12-31T00:17:34+01:00",
-   "last_attempt": "2026-12-31T00:17:34+01:00",
+   "data_time": "2026-12-31T04:43:50+01:00",
+   "last_success": "2026-12-31T04:43:50+01:00",
+   "last_attempt": "2026-12-31T04:43:50+01:00",
    "error": null
   },
   "flights": {
@@ -1817,106 +1817,7 @@
    "stale_after_min": 60,
    "status": "ok",
    "data": {
-    "delayed": [
-     {
-      "flight": "W6 2328",
-      "carrier": "Wizz Air",
-      "direction": "érkezés",
-      "route": "Tel-Aviv TLV → Budapest",
-      "scheduled": "2026-12-30T22:05:00+01:00",
-      "status": "Leszállt",
-      "status_type": "landed",
-      "source_updated": "00:18",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3541518966-W62328.html",
-      "time": "2026-12-30T23:27:00+01:00",
-      "time_kind": "tényleges",
-      "delay_min": 82
-     },
-     {
-      "flight": "W6 2378",
-      "carrier": "Wizz Air",
-      "direction": "érkezés",
-      "route": "Barcelona → Budapest",
-      "scheduled": "2026-12-30T23:30:00+01:00",
-      "status": "Késik",
-      "status_type": "delayed",
-      "source_updated": "00:18",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3541570024-W62378.html",
-      "time": "2026-12-31T00:33:00+01:00",
-      "time_kind": "várható",
-      "delay_min": 63
-     },
-     {
-      "flight": "W6 2386",
-      "carrier": "Wizz Air",
-      "direction": "érkezés",
-      "route": "Valencia → Budapest",
-      "scheduled": "2026-12-30T22:40:00+01:00",
-      "status": "Leszállt",
-      "status_type": "landed",
-      "source_updated": "00:18",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3541562728-W62386.html",
-      "time": "2026-12-30T23:38:00+01:00",
-      "time_kind": "tényleges",
-      "delay_min": 58
-     },
-     {
-      "flight": "W6 2242",
-      "carrier": "Wizz Air",
-      "direction": "érkezés",
-      "route": "Oslo → Budapest",
-      "scheduled": "2026-12-30T22:40:00+01:00",
-      "status": "Leszállt",
-      "status_type": "landed",
-      "source_updated": "00:18",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3541562172-W62242.html",
-      "time": "2026-12-30T23:24:00+01:00",
-      "time_kind": "tényleges",
-      "delay_min": 44
-     },
-     {
-      "flight": "W6 2366",
-      "carrier": "Wizz Air",
-      "direction": "érkezés",
-      "route": "Baku → Budapest",
-      "scheduled": "2026-12-31T01:05:00+01:00",
-      "status": "Késik",
-      "status_type": "delayed",
-      "source_updated": "00:18",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3541591981-W62366.html",
-      "time": "2026-12-31T01:48:00+01:00",
-      "time_kind": "várható",
-      "delay_min": 43
-     },
-     {
-      "flight": "W6 2398",
-      "carrier": "Wizz Air",
-      "direction": "érkezés",
-      "route": "Funchal → Budapest",
-      "scheduled": "2026-12-31T01:10:00+01:00",
-      "status": "Késik",
-      "status_type": "delayed",
-      "source_updated": "00:18",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3541592536-W62398.html",
-      "time": "2026-12-31T01:53:00+01:00",
-      "time_kind": "várható",
-      "delay_min": 43
-     },
-     {
-      "flight": "W6 2354",
-      "carrier": "Wizz Air",
-      "direction": "érkezés",
-      "route": "Catania CTA → Budapest",
-      "scheduled": "2026-12-30T23:35:00+01:00",
-      "status": "Leszállt",
-      "status_type": "landed",
-      "source_updated": "00:18",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3541571135-W62354.html",
-      "time": "2026-12-31T00:05:00+01:00",
-      "time_kind": "tényleges",
-      "delay_min": 30
-     }
-    ],
+    "delayed": [],
     "cancelled": [
      {
       "flight": "W6 2373",
@@ -1926,70 +1827,48 @@
       "scheduled": "2026-12-31T05:30:00+01:00",
       "status": "Törölve",
       "status_type": "cancelled",
-      "source_updated": "00:18",
+      "source_updated": "04:44",
       "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3541860482-W62373.html"
      },
      {
-      "flight": "W6 2213",
+      "flight": "W6 2467",
       "carrier": "Wizz Air",
       "direction": "indulás",
-      "route": "Budapest → Hurghada",
-      "scheduled": "2026-12-31T05:40:00+01:00",
+      "route": "Budapest → Varsó WAW",
+      "scheduled": "2026-12-31T06:30:00+01:00",
       "status": "Törölve",
       "status_type": "cancelled",
-      "source_updated": "00:18",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3541862147-W62213A.html"
+      "source_updated": "04:44",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3541920418-W62467.html"
      },
      {
-      "flight": "W6 2367",
-      "carrier": "Wizz Air",
-      "direction": "indulás",
-      "route": "Budapest → Párizs ORY",
-      "scheduled": "2026-12-31T05:45:00+01:00",
-      "status": "Törölve",
-      "status_type": "cancelled",
-      "source_updated": "00:18",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3541862702-W62367A.html"
-     },
-     {
-      "flight": "W6 2292",
+      "flight": "W6 2468",
       "carrier": "Wizz Air",
       "direction": "érkezés",
-      "route": "Dortmund → Budapest",
-      "scheduled": "2026-12-30T22:00:00+01:00",
+      "route": "Varsó WAW → Budapest",
+      "scheduled": "2026-12-31T09:30:00+01:00",
       "status": "Törölve",
       "status_type": "cancelled",
-      "source_updated": "00:18",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3541518411-W62292A.html"
-     },
-     {
-      "flight": "W6 2372",
-      "carrier": "Wizz Air",
-      "direction": "érkezés",
-      "route": "Madrid MAD → Budapest",
-      "scheduled": "2026-12-30T23:15:00+01:00",
-      "status": "Törölve",
-      "status_type": "cancelled",
-      "source_updated": "00:18",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3541567804-W62372.html"
+      "source_updated": "04:45",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3542057402-W62468.html"
      }
     ],
     "counts": {
-     "Wizz Air": 32,
-     "Ryanair": 14
+     "Wizz Air": 23,
+     "Ryanair": 25
     },
     "threshold_min": 30,
     "window": {
-     "from": "2026-12-30T22:00:00+01:00",
-     "to": "2026-12-31T06:00:00+01:00"
+     "from": "2026-12-31T02:00:00+01:00",
+     "to": "2026-12-31T10:00:00+01:00"
     },
     "requests_ok": 8,
     "partial_errors": [],
     "note": "A Budapest Airport nyilvános járatinformációs oldalának adatai (bud.hu). Felszállt/leszállt járatnál a repülőtér által közölt tényleges, egyébként a várható időt mutatjuk. A késés = (tényleges vagy várható idő) − menetrendi idő."
    },
-   "data_time": "2026-12-31T00:17:34+01:00",
-   "last_success": "2026-12-31T00:17:34+01:00",
-   "last_attempt": "2026-12-31T00:17:34+01:00",
+   "data_time": "2026-12-31T04:43:50+01:00",
+   "last_success": "2026-12-31T04:43:50+01:00",
+   "last_attempt": "2026-12-31T04:43:50+01:00",
    "error": null
   },
   "overflights": {
@@ -2013,8 +1892,8 @@
    "status": "ok",
    "data": {
     "snapshot": {
-     "time": "2026-12-31T00:19:06+01:00",
-     "aircraft_in_radius": 0,
+     "time": "2026-12-31T04:45:17+01:00",
+     "aircraft_in_radius": 1,
      "radius_nm": 4,
      "hits": [],
      "source": "adsb.lol",
@@ -2025,9 +1904,9 @@
     "partial_errors": [],
     "note": "Mintavételes megfigyelés: csak a 10 percenkénti lekérdezés pillanatában a körút tengelyétől legfeljebb 300 m-re jelzett, levegőben lévő gépeket rögzítjük. A két lekérdezés közötti átrepülések kimaradnak; a pozíció a gép által sugárzott ADS-B (vagy MLAT) adat, pontatlansága a megadott értékig terjedhet. A lefedettség a közösségi vevőktől függ, katonai és nem sugárzó gépek hiányozhatnak."
    },
-   "data_time": "2026-12-31T00:19:06+01:00",
-   "last_success": "2026-12-31T00:17:34+01:00",
-   "last_attempt": "2026-12-31T00:17:34+01:00",
+   "data_time": "2026-12-31T04:45:17+01:00",
+   "last_success": "2026-12-31T04:43:50+01:00",
+   "last_attempt": "2026-12-31T04:43:50+01:00",
    "error": null
   },
   "cameras": {
@@ -2058,14 +1937,14 @@
      "configured": false,
      "cameras": [],
      "error": null,
-     "checked": "2026-12-31T00:17:34+01:00"
+     "checked": "2026-12-31T04:43:50+01:00"
     },
     "band_m": 400,
     "note": "Csak a kamera képét és időbélyegét mutatjuk; a képből nem vonunk le következtetést (különösen nem sérülések súlyosságára). A Windy-képlinkek rövid ideig érvényesek, ezért a kamera Windy-oldalára is hivatkozunk."
    },
-   "data_time": "2026-12-31T00:17:34+01:00",
-   "last_success": "2026-12-31T00:17:34+01:00",
-   "last_attempt": "2026-12-31T00:17:34+01:00",
+   "data_time": "2026-12-31T04:43:50+01:00",
+   "last_success": "2026-12-31T04:43:50+01:00",
+   "last_attempt": "2026-12-31T04:43:50+01:00",
    "error": null
   },
   "news": {
@@ -2133,8 +2012,8 @@
     "note": "Automatikusan átvett legfrissebb címek a Telex RSS-csatornájából, időrendben – nem szerkesztői válogatás."
    },
    "data_time": "2026-12-31T00:07:32+01:00",
-   "last_success": "2026-12-31T00:17:34+01:00",
-   "last_attempt": "2026-12-31T00:17:34+01:00",
+   "last_success": "2026-12-31T04:43:50+01:00",
+   "last_attempt": "2026-12-31T04:43:50+01:00",
    "error": null
   },
   "featured": {
@@ -2159,8 +2038,8 @@
     "link_ok": true
    },
    "data_time": "2026-12-03T08:38:00+01:00",
-   "last_success": "2026-12-31T00:17:34+01:00",
-   "last_attempt": "2026-12-31T00:17:34+01:00",
+   "last_success": "2026-12-31T04:43:50+01:00",
+   "last_attempt": "2026-12-31T04:43:50+01:00",
    "error": null
   }
  }
