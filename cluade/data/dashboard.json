@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "generated_at": "2027-01-01T01:01:35+01:00",
- "heartbeat_at": "2027-01-01T01:01:35+01:00",
+ "generated_at": "2027-01-01T07:15:24+01:00",
+ "heartbeat_at": "2027-01-01T07:15:24+01:00",
  "agent": {
   "version": "1.0.0",
   "runner": "GitHub Actions",
-  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/53059135663",
+  "run_url": "https://github.com/jtdevzero/oktatas/actions/runs/53099283095",
   "schedule": "*/10 – GitHub Actions cron (best effort)"
  },
  "groups": {
@@ -22,83 +22,83 @@
    "status": "ok",
    "data": {
     "current": {
-     "time": "2027-01-01T01:00",
-     "temp": 7.0,
-     "apparent": 3.8,
+     "time": "2027-01-01T07:15",
+     "temp": 6.3,
+     "apparent": 3.7,
      "code": 3,
      "condition": "Borult",
-     "wind": 12.2,
-     "wind_dir": 314,
-     "gusts": 25.6,
+     "wind": 6.1,
+     "wind_dir": 249,
+     "gusts": 11.5,
      "is_day": 0
     },
     "hourly": [
      {
-      "time": "2027-01-01T01:00",
-      "temp": 7.0,
-      "precip_prob": 88
-     },
-     {
-      "time": "2027-01-01T02:00",
-      "temp": 6.7,
-      "precip_prob": 80
-     },
-     {
-      "time": "2027-01-01T03:00",
-      "temp": 6.4,
-      "precip_prob": 70
-     },
-     {
-      "time": "2027-01-01T04:00",
-      "temp": 6.4,
-      "precip_prob": 57
-     },
-     {
-      "time": "2027-01-01T05:00",
-      "temp": 6.0,
-      "precip_prob": 39
-     },
-     {
-      "time": "2027-01-01T06:00",
-      "temp": 6.4,
-      "precip_prob": 19
-     },
-     {
       "time": "2027-01-01T07:00",
       "temp": 6.3,
-      "precip_prob": 4
+      "precip_prob": 18
      },
      {
       "time": "2027-01-01T08:00",
-      "temp": 6.5,
-      "precip_prob": 0
+      "temp": 6.3,
+      "precip_prob": 8
      },
      {
       "time": "2027-01-01T09:00",
-      "temp": 7.0,
-      "precip_prob": 1
+      "temp": 6.7,
+      "precip_prob": 3
      },
      {
       "time": "2027-01-01T10:00",
       "temp": 7.4,
-      "precip_prob": 2
+      "precip_prob": 0
      },
      {
       "time": "2027-01-01T11:00",
       "temp": 7.9,
-      "precip_prob": 1
+      "precip_prob": 0
      },
      {
       "time": "2027-01-01T12:00",
       "temp": 8.5,
-      "precip_prob": 1
+      "precip_prob": 0
+     },
+     {
+      "time": "2027-01-01T13:00",
+      "temp": 8.6,
+      "precip_prob": 0
+     },
+     {
+      "time": "2027-01-01T14:00",
+      "temp": 8.8,
+      "precip_prob": 0
+     },
+     {
+      "time": "2027-01-01T15:00",
+      "temp": 8.8,
+      "precip_prob": 0
+     },
+     {
+      "time": "2027-01-01T16:00",
+      "temp": 7.7,
+      "precip_prob": 0
+     },
+     {
+      "time": "2027-01-01T17:00",
+      "temp": 6.7,
+      "precip_prob": 0
+     },
+     {
+      "time": "2027-01-01T18:00",
+      "temp": 6.0,
+      "precip_prob": 0
      }
     ],
     "note": "Modellalapú adat (Open-Meteo), nem állomási mérés."
    },
-   "data_time": "2027-01-01T01:00:00+01:00",
-   "last_success": "2027-01-01T01:01:35+01:00",
-   "last_attempt": "2027-01-01T01:01:35+01:00",
+   "data_time": "2027-01-01T07:15:00+01:00",
+   "last_success": "2027-01-01T07:15:24+01:00",
+   "last_attempt": "2027-01-01T07:15:24+01:00",
    "error": null
   },
   "hungaria": {
@@ -132,9 +132,9 @@
     "window_hours": 72,
     "note": "Kulcsszavas szűrés („Hungária”) a felsorolt forrásokban. Ha nincs találat, az csak azt jelenti, hogy ezek a források nem közöltek ilyen hírt – nem bizonyítja, hogy nincs baleset vagy korlátozás."
    },
-   "data_time": "2027-01-01T01:01:35+01:00",
-   "last_success": "2027-01-01T01:01:35+01:00",
-   "last_attempt": "2027-01-01T01:01:35+01:00",
+   "data_time": "2027-01-01T07:15:24+01:00",
+   "last_success": "2027-01-01T07:15:24+01:00",
+   "last_attempt": "2027-01-01T07:15:24+01:00",
    "error": null
   },
   "closures": {
@@ -220,9 +220,9 @@
     "partial_errors": [],
     "note": "A rendőrségi tételek közül a budapesti, rendezvényhez köthető forgalmirend-változásokat mutatjuk; a BKK-tételek a közösségi közlekedés előre tervezett változásai. Az időszakot a közlemény szövegéből olvassuk ki – mindig a hivatkozott közlemény az irányadó."
    },
-   "data_time": "2027-01-01T01:01:35+01:00",
-   "last_success": "2027-01-01T01:01:35+01:00",
-   "last_attempt": "2027-01-01T01:01:35+01:00",
+   "data_time": "2027-01-01T07:15:24+01:00",
+   "last_success": "2027-01-01T07:15:24+01:00",
+   "last_attempt": "2027-01-01T07:15:24+01:00",
    "error": null
   },
   "danube": {
@@ -1707,9 +1707,9 @@
     ],
     "note": "A budapesti szakaszt kb. az 1630–1660 fkm közötti Duna-szakasznak és a fővárosi mellékágaknak tekintjük. A helyet a hirdetmény címéből és – ahol a PDF szövege feldolgozható volt – a hirdetmény szövegéből olvassuk ki; a visszavont hirdetményeket kihagyjuk."
    },
-   "data_time": "2027-01-01T01:01:35+01:00",
-   "last_success": "2027-01-01T01:01:35+01:00",
-   "last_attempt": "2027-01-01T01:01:35+01:00",
+   "data_time": "2027-01-01T07:15:24+01:00",
+   "last_success": "2027-01-01T07:15:24+01:00",
+   "last_attempt": "2027-01-01T07:15:24+01:00",
    "error": null
   },
   "flights": {
@@ -1724,58 +1724,95 @@
    "stale_after_min": 60,
    "status": "ok",
    "data": {
-    "delayed": [],
+    "delayed": [
+     {
+      "flight": "W6 2325",
+      "carrier": "Wizz Air",
+      "direction": "indulás",
+      "route": "Budapest → Tel-Aviv TLV",
+      "scheduled": "2027-01-01T05:00:00+01:00",
+      "status": "Felszállt",
+      "status_type": "departed",
+      "source_updated": "07:15",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3543302554-W62325.html",
+      "time": "2027-01-01T06:09:00+01:00",
+      "time_kind": "tényleges",
+      "delay_min": 69
+     }
+    ],
     "cancelled": [
      {
-      "flight": "W6 2302",
+      "flight": "W6 2229",
       "carrier": "Wizz Air",
-      "direction": "érkezés",
-      "route": "Dzsidda → Budapest",
-      "scheduled": "2026-12-31T22:50:00+01:00",
+      "direction": "indulás",
+      "route": "Budapest → Szkopje",
+      "scheduled": "2027-01-01T06:05:00+01:00",
       "status": "Törölve",
       "status_type": "cancelled",
-      "source_updated": "01:02",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3543044747-W62302.html"
+      "source_updated": "07:15",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3543377116-W62229A.html"
      },
      {
-      "flight": "W6 2500",
+      "flight": "W6 2467",
       "carrier": "Wizz Air",
-      "direction": "érkezés",
-      "route": "Baku → Budapest",
-      "scheduled": "2026-12-31T23:05:00+01:00",
+      "direction": "indulás",
+      "route": "Budapest → Varsó WAW",
+      "scheduled": "2027-01-01T06:20:00+01:00",
       "status": "Törölve",
       "status_type": "cancelled",
-      "source_updated": "01:02",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3543046963-W62500.html"
+      "source_updated": "07:15",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3543384131-W62467.html"
      },
      {
-      "flight": "W6 2316",
+      "flight": "W6 2251",
       "carrier": "Wizz Air",
-      "direction": "érkezés",
-      "route": "Berlin BER → Budapest",
-      "scheduled": "2026-12-31T23:25:00+01:00",
+      "direction": "indulás",
+      "route": "Budapest → Koppenhága",
+      "scheduled": "2027-01-01T06:30:00+01:00",
       "status": "Törölve",
       "status_type": "cancelled",
-      "source_updated": "01:02",
-      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3543067309-W62316.html"
+      "source_updated": "07:15",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3543423266-W62251.html"
+     },
+     {
+      "flight": "W6 2468",
+      "carrier": "Wizz Air",
+      "direction": "érkezés",
+      "route": "Varsó WAW → Budapest",
+      "scheduled": "2027-01-01T09:30:00+01:00",
+      "status": "Törölve",
+      "status_type": "cancelled",
+      "source_updated": "07:16",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3543629141-W62468.html"
+     },
+     {
+      "flight": "W6 2252",
+      "carrier": "Wizz Air",
+      "direction": "érkezés",
+      "route": "Koppenhága → Budapest",
+      "scheduled": "2027-01-01T11:00:00+01:00",
+      "status": "Törölve",
+      "status_type": "cancelled",
+      "source_updated": "07:16",
+      "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3543746186-W62252.html"
      }
     ],
     "counts": {
-     "Wizz Air": 25,
-     "Ryanair": 10
+     "Wizz Air": 41,
+     "Ryanair": 55
     },
     "threshold_min": 30,
     "window": {
-     "from": "2026-12-31T22:00:00+01:00",
-     "to": "2027-01-01T06:00:00+01:00"
+     "from": "2027-01-01T04:00:00+01:00",
+     "to": "2027-01-01T12:00:00+01:00"
     },
     "requests_ok": 8,
     "partial_errors": [],
     "note": "A Budapest Airport nyilvános járatinformációs oldalának adatai (bud.hu). Felszállt/leszállt járatnál a repülőtér által közölt tényleges, egyébként a várható időt mutatjuk. A késés = (tényleges vagy várható idő) − menetrendi idő."
    },
-   "data_time": "2027-01-01T01:01:35+01:00",
-   "last_success": "2027-01-01T01:01:35+01:00",
-   "last_attempt": "2027-01-01T01:01:35+01:00",
+   "data_time": "2027-01-01T07:15:24+01:00",
+   "last_success": "2027-01-01T07:15:24+01:00",
+   "last_attempt": "2027-01-01T07:15:24+01:00",
    "error": null
   },
   "overflights": {
@@ -1799,7 +1836,7 @@
    "status": "ok",
    "data": {
     "snapshot": {
-     "time": "2027-01-01T01:03:04+01:00",
+     "time": "2027-01-01T07:16:58+01:00",
      "aircraft_in_radius": 0,
      "radius_nm": 4,
      "hits": [],
@@ -1811,9 +1848,9 @@
     "partial_errors": [],
     "note": "Mintavételes megfigyelés: csak a 10 percenkénti lekérdezés pillanatában a körút tengelyétől legfeljebb 300 m-re jelzett, levegőben lévő gépeket rögzítjük. A két lekérdezés közötti átrepülések kimaradnak; a pozíció a gép által sugárzott ADS-B (vagy MLAT) adat, pontatlansága a megadott értékig terjedhet. A lefedettség a közösségi vevőktől függ, katonai és nem sugárzó gépek hiányozhatnak."
    },
-   "data_time": "2027-01-01T01:03:04+01:00",
-   "last_success": "2027-01-01T01:01:35+01:00",
-   "last_attempt": "2027-01-01T01:01:35+01:00",
+   "data_time": "2027-01-01T07:16:58+01:00",
+   "last_success": "2027-01-01T07:15:24+01:00",
+   "last_attempt": "2027-01-01T07:15:24+01:00",
    "error": null
   },
   "cameras": {
@@ -1844,14 +1881,14 @@
      "configured": false,
      "cameras": [],
      "error": null,
-     "checked": "2027-01-01T01:01:35+01:00"
+     "checked": "2027-01-01T07:15:24+01:00"
     },
     "band_m": 400,
     "note": "Csak a kamera képét és időbélyegét mutatjuk; a képből nem vonunk le következtetést (különösen nem sérülések súlyosságára). A Windy-képlinkek rövid ideig érvényesek, ezért a kamera Windy-oldalára is hivatkozunk."
    },
-   "data_time": "2027-01-01T01:01:35+01:00",
-   "last_success": "2027-01-01T01:01:35+01:00",
-   "last_attempt": "2027-01-01T01:01:35+01:00",
+   "data_time": "2027-01-01T07:15:24+01:00",
+   "last_success": "2027-01-01T07:15:24+01:00",
+   "last_attempt": "2027-01-01T07:15:24+01:00",
    "error": null
   },
   "news": {
@@ -1867,6 +1904,24 @@
    "status": "ok",
    "data": {
     "items": [
+     {
+      "title": "Így változik meg az életünk 2027. január 1-jén",
+      "url": "https://telex.hu/belfold/2027/01/01/igy-valtozik-meg-az-eletunk-2027-januar-1-jen-minimalber-nyugdij-adozas-vagyonado",
+      "published": "2027-01-01T06:59:08+01:00",
+      "summary": "A minimálbér nő, az szja csökken, a kata átalakul, jön a sokat vitatott vagyonadó. A tűzoltók visszakapják a nevüket, eltűnnek az óriásplakátok Budapestről, új zöldhatósági csúcsszerv áll fel, átalakul a BKK és mostantól tilos ittasan rollerezni. Összeszedtük, mi változik már rögtön az év első…"
+     },
+     {
+      "title": "Hét újévi fogadalom, amit a világgazdaságnak tényleg be kellene tartania",
+      "url": "https://telex.hu/g7/penz/2027/01/01/vilaggazdasag-2027-energiaarak-kiszamithatosag-kamatemelesek",
+      "published": "2027-01-01T06:50:03+01:00",
+      "summary": "Tavaly annyi minden történt az energiapiaci sokkoktól a kereskedelmi konfliktusokig, hogy a világgazdaság lassan nem is újévi fogadalmakat, hanem teljes életmódváltást érdemelne."
+     },
+     {
+      "title": "Ezekért érdemes moziba menni január 1-től 8-ig",
+      "url": "https://telex.hu/after/2027/01/01/ezekert-erdemes-moziba-menni-januar-1-tol-8-ig",
+      "published": "2027-01-01T05:39:01+01:00",
+      "summary": "Itt a következő hét napra szóló Diszpó, a Telex rendszeres moziajánlója."
+     },
      {
       "title": "Baka András: Magyarország nem a választások győzteseié",
       "url": "https://telex.hu/belfold/2027/01/01/koztarsasagi-elnok-baka-andras-ujevi-beszed-koszonto",
@@ -1896,31 +1951,13 @@
       "url": "https://telex.hu/kulfold/2026/12/31/kulpolitika-ev-kepei-trump-zelenszkij-putyin-hszi-irani-orosz-ukran-haboru-dron-tuntetesek-unneplesek",
       "published": "2026-12-31T21:30:08+01:00",
       "summary": "Trump venezuelai katonai akciójával indult és kubai csapásával ért véget 2026. Orbán után Vučić is megbukott, náci hajóroncs került elő a rekordalacsony Dunából, a fiatalok tüntetések élére álltak Európa-szerte. A legfontosabb események emlékezetes képeken."
-     },
-     {
-      "title": "Majka nem vállalta a részvételt a Curtis-filmben. A filmet látva maximálisan megértem",
-      "url": "https://telex.hu/after/2026/12/31/curtis-film-a-legismertebb-senki-dokumentumfilm-szeki-attila",
-      "published": "2026-12-31T21:19:34+01:00",
-      "summary": "Dokumentumfilm és fikció bizarr keveréke lett a 120 millió forintos Curtis-portré, aminek a TV2-n volt a premierje. A film keményen dolgozik azért, hogy semmiképpen se mutassa meg az igazi Curtist. Kritika."
-     },
-     {
-      "title": "Kitiltották a kínai autókat az Egyesült Államokból 15 évre",
-      "url": "https://telex.hu/gazdasag/2026/12/31/kitiltottak-a-kinai-autokat-az-egyesult-allamokbol-15-evre",
-      "published": "2026-12-31T21:07:57+01:00",
-      "summary": "A jogszabály nem csak a kínai importot tiltja, a kínai cégek autógyárakat sem létesíthetnek az országban."
-     },
-     {
-      "title": "XIV. Leó: Fektessünk be a fiatalabb generációk oktatásába",
-      "url": "https://telex.hu/kulfold/2026/12/31/xiv-leo-fektessunk-be-a-fiatalabb-generaciok-oktatasaba",
-      "published": "2026-12-31T20:53:49+01:00",
-      "summary": "A pápa arra kérte a híveket szilveszteri hálaadó szertartásán, hogy a szenvedők szemével tekintsenek a világra."
      }
     ],
     "note": "Automatikusan átvett legfrissebb címek a Telex RSS-csatornájából, időrendben – nem szerkesztői válogatás."
    },
-   "data_time": "2027-01-01T00:19:17+01:00",
-   "last_success": "2027-01-01T01:01:35+01:00",
-   "last_attempt": "2027-01-01T01:01:35+01:00",
+   "data_time": "2027-01-01T06:59:08+01:00",
+   "last_success": "2027-01-01T07:15:24+01:00",
+   "last_attempt": "2027-01-01T07:15:24+01:00",
    "error": null
   },
   "featured": {
@@ -1945,8 +1982,8 @@
     "link_ok": true
    },
    "data_time": "2026-12-03T08:38:00+01:00",
-   "last_success": "2027-01-01T01:01:35+01:00",
-   "last_attempt": "2027-01-01T01:01:35+01:00",
+   "last_success": "2027-01-01T07:15:24+01:00",
+   "last_attempt": "2027-01-01T07:15:24+01:00",
    "error": null
   }
  }

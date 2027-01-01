@@ -1,6 +1,14 @@
 {
  "events": [
   {
+   "time": "2027-01-01T07:15:24+01:00",
+   "group": "flights",
+   "kind": "késés",
+   "level": "info",
+   "text": "W6 2325 (Wizz Air, Budapest → Tel-Aviv TLV): 69 perc tényleges késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3543302554-W62325.html"
+  },
+  {
    "time": "2026-12-31T19:59:25+01:00",
    "group": "flights",
    "kind": "késés",
@@ -631,15 +639,7 @@
    "level": "info",
    "text": "FR 6279 (Ryanair, Catania CTA → Budapest): 32 perc várható késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3537349528-FR6279.html"
-  },
-  {
-   "time": "2026-12-27T22:31:00+01:00",
-   "group": "news",
-   "kind": "forrás",
-   "level": "info",
-   "text": "Friss címek: a forrás ismét elérhető.",
-   "url": null
   }
  ],
- "updated_at": "2026-12-31T19:59:25+01:00"
+ "updated_at": "2027-01-01T07:15:24+01:00"
 }
