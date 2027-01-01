@@ -1,6 +1,24 @@
 {
  "events": [
   {
+   "time": "2027-01-01T03:01:19+01:00",
+   "type": "törölt járat",
+   "text": "W6 2251 (Wizz Air, induló, Koppenhága) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3543423266-W62251.html"
+  },
+  {
+   "time": "2027-01-01T03:01:19+01:00",
+   "type": "törölt járat",
+   "text": "W6 2467 (Wizz Air, induló, Varsó WAW) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3543384131-W62467.html"
+  },
+  {
+   "time": "2027-01-01T03:01:19+01:00",
+   "type": "törölt járat",
+   "text": "W6 2229 (Wizz Air, induló, Szkopje) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3543377116-W62229A.html"
+  },
+  {
    "time": "2026-12-31T22:21:00+01:00",
    "type": "törölt járat",
    "text": "W6 2316 (Wizz Air, érkező, Berlin BER) törölve",
@@ -581,24 +599,6 @@
    "type": "légi késés ≥60 perc",
    "text": "W4 2296 (Wizz Air, érkező, Memmingen): 76 perc tényleges késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3533075543-W42296.html"
-  },
-  {
-   "time": "2026-12-25T12:50:49+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "W4 2295 (Wizz Air, induló, Memmingen): 87 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3533118086-W42295.html"
-  },
-  {
-   "time": "2026-12-25T05:38:43+01:00",
-   "type": "törölt járat",
-   "text": "W6 2252 (Wizz Air, érkező, Koppenhága) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3533213209-W62252.html"
-  },
-  {
-   "time": "2026-12-25T05:38:43+01:00",
-   "type": "törölt járat",
-   "text": "W6 2468 (Wizz Air, érkező, Varsó WAW) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3533118641-W62468.html"
   }
  ]
 }
