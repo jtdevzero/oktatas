@@ -1,6 +1,42 @@
 {
  "events": [
   {
+   "time": "2027-01-02T11:41:43+01:00",
+   "type": "törölt járat",
+   "text": "W6 2327 (Wizz Air, induló, Tel-Aviv TLV) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3545657363-W62327.html"
+  },
+  {
+   "time": "2027-01-02T11:41:43+01:00",
+   "type": "törölt járat",
+   "text": "W6 2326 (Wizz Air, érkező, Tel-Aviv TLV) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3545508996-W62326.html"
+  },
+  {
+   "time": "2027-01-02T11:41:43+01:00",
+   "type": "törölt járat",
+   "text": "W6 2301 (Wizz Air, induló, Dzsidda) törölve",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3545499003-W62301.html"
+  },
+  {
+   "time": "2027-01-02T11:41:43+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 6713 (Ryanair, érkező, Madrid MAD): 62 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3545569135-FR6713.html"
+  },
+  {
+   "time": "2027-01-02T11:41:43+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "FR 8358 (Ryanair, érkező, Manchester): 62 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3545513434-FR8358.html"
+  },
+  {
+   "time": "2027-01-02T11:41:43+01:00",
+   "type": "légi késés ≥60 perc",
+   "text": "W6 2376 (Wizz Air, érkező, Barcelona): 65 perc várható késés",
+   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3545501779-W62376.html"
+  },
+  {
    "time": "2027-01-02T04:19:33+01:00",
    "type": "törölt járat",
    "text": "W6 2325 (Wizz Air, induló, Tel-Aviv TLV) törölve",
@@ -563,42 +599,6 @@
    "type": "légi késés ≥60 perc",
    "text": "FR 8375 (Ryanair, érkező, Manchester): 184 perc várható késés",
    "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3537268533-FR8375.html"
-  },
-  {
-   "time": "2026-12-27T10:56:27+01:00",
-   "type": "törölt járat",
-   "text": "FR 8859 (Ryanair, induló, Lisszabon) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3536746527-FR8859.html"
-  },
-  {
-   "time": "2026-12-27T03:56:13+01:00",
-   "type": "törölt járat",
-   "text": "W6 3485 (Wizz Air, induló, Marosvásárhely) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3536071830-W63485A.html"
-  },
-  {
-   "time": "2026-12-27T00:40:44+01:00",
-   "type": "törölt járat",
-   "text": "W6 2391 (Wizz Air, induló, Madrid MAD) törölve",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3535971028-W62391.html"
-  },
-  {
-   "time": "2026-12-27T00:40:44+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 1646 (Ryanair, induló, Liverpool): 69 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3535655424-FR1646.html"
-  },
-  {
-   "time": "2026-12-27T00:40:44+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 8326 (Ryanair, érkező, Milánó MXP): 71 perc várható késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/erkezo-jaratok/M3535703139-FR8326.html"
-  },
-  {
-   "time": "2026-12-27T00:40:44+01:00",
-   "type": "légi késés ≥60 perc",
-   "text": "FR 2273 (Ryanair, induló, Málaga): 105 perc tényleges késés",
-   "url": "https://www.bud.hu/jaratok-es-utazas/jaratinformacio/indulo-jaratok/M3535610121-FR2273.html"
   }
  ]
 }
